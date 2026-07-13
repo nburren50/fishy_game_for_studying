@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Werkstoffe und Fertigung — Fishy Trainer 🐟</title>
+<style>
+:root {
+--bg: #2b1420;
+--card: #3a1f2e;
+--card-border: #57344a;
+--text: #f5e6ee;
+--muted: #b98da6;
+--pink: #f472b6;
+--purple: #a78bfa;
+--green: #34d399;
+--red: #f87171;
+  }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+background: radial-gradient(ellipse at 30% 0%, #3a1a2c 0%, var(--bg) 60%);
+min-height: 100vh;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+color: var(--text);
+display: flex;
+justify-content: center;
+padding: 28px 16px 60px;
+overflow-x: hidden;
+  }
+.sparkle { position: fixed; pointer-events: none; opacity: .7; animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .25; transform: scale(.8);} 50% { opacity: .9; transform: scale(1.1);} }
+
+.container { width: 100%; max-width: 860px; }
+
+/* ── Top bar ─────────────────────────── */
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 17px; }
+.topbar .score { font-weight: 700; }
+.progress { height: 6px; background: #4a2a3c; border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+.progress-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #f472b6, #a78bfa); transition: width .4s ease; }
+
+/* ── Tank ────────────────────────────── */
+.tank-card {
+background: var(--card);
+border: 1px solid var(--card-border);
+border-radius: 22px;
+padding: 14px;
+margin-bottom: 22px;
+box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  }
+.tank-header { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px 12px; flex-wrap: wrap; gap: 8px;}
+.tank-title { font-weight: 700; font-size: 16px; }
+.tank-title small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px;}
+.tank-stats { display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--muted); }
+.stat-chip { background: #4a2a3c; border-radius: 99px; padding: 5px 12px; display: flex; gap: 6px; align-items: center; }
+.streak-dots span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #64405a; margin-left: 4px; transition: all .3s; }
+.streak-dots span.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.skull-dots span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #64405a; margin-left: 4px; transition: all .3s; }
+.skull-dots span.on { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+#tank {
+position: relative;
+height: 250px;
+border-radius: 14px;
+overflow: hidden;
+background: linear-gradient(180deg, #45d6c8 0%, #1fa9c0 50%, #0e7490 100%);
+box-shadow: inset 0 0 40px rgba(0,0,0,.35);
+  }
+#tank::before { /* water surface shimmer */
+content: ""; position: absolute; top: 34px; left: 0; right: 0; height: 12px;
+background: linear-gradient(180deg, rgba(255,255,255,.35), transparent);
+z-index: 1;
+  }
+.sky { position: absolute; top: 0; left: 0; right: 0; height: 34px; z-index: 1;
+background: linear-gradient(180deg, #c3ecff 0%, #97dcf6 70%, #74cfec 100%); }
+.cloud { position: absolute; font-size: 13px; z-index: 1; opacity: .85; animation: drift linear infinite; }
+@keyframes drift { from { transform: translateX(-60px); } to { transform: translateX(900px); } }
+.boat { position: absolute; top: 11px; font-size: 24px; z-index: 2; user-select: none;
+will-change: transform; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.sand { position: absolute; bottom: 0; left: 0; right: 0; height: 26px;
+background: linear-gradient(180deg, #c9a15f, #a87f42); border-radius: 40% 60% 0 0 / 30% 40% 0 0; }
+.decor { position: absolute; bottom: 14px; font-size: 26px; user-select: none; z-index: 2; }
+.decor.sway { animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
+@keyframes sway { 0%,100% { transform: rotate(-6deg);} 50% { transform: rotate(6deg);} }
+
+.fish { position: absolute; font-size: 30px; user-select: none; transition: opacity .3s; will-change: transform; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4));
+display: flex; flex-direction: column; align-items: center; z-index: 3; }
+.fish .tag { font-size: 10.5px; font-weight: 600; background: rgba(20,10,16,.65); color: #f5e6ee;
+padding: 1px 8px; border-radius: 99px; margin-bottom: 2px; white-space: nowrap; }
+.fish .body { line-height: 1; }
+.fish.spawn { animation: pop .6s ease; }
+@keyframes pop { 0% { opacity: 0; scale: 0; } 70% { scale: 1.25; } 100% { opacity: 1; scale: 1; } }
+.fish.dead { transition: transform 1.6s ease-in, opacity 1.6s ease-in; opacity: 0 !important; }
+.shark { position: absolute; font-size: 48px; z-index: 4; user-select: none; will-change: transform;
+filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+
+.food { position: absolute; font-size: 12px; line-height: 1; z-index: 3; user-select: none;
+filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+
+.bubble { position: absolute; border: 1.5px solid rgba(255,255,255,.35); border-radius: 50%;
+animation: rise linear infinite; bottom: -20px; }
+@keyframes rise { to { transform: translateY(-280px); opacity: 0; } }
+
+.float-note { position: absolute; font-size: 15px; pointer-events: none; animation: floatUp 1.2s ease-out forwards; }
+@keyframes floatUp { to { transform: translateY(-34px); opacity: 0; } }
+
+#toast {
+position: absolute; top: 12px; left: 50%; transform: translateX(-50%) translateY(-6px);
+background: rgba(20,10,16,.85); padding: 7px 16px; border-radius: 99px;
+font-size: 14px; font-weight: 600; opacity: 0; transition: all .35s; pointer-events: none; white-space: nowrap; z-index: 5;
+  }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Question card ───────────────────── */
+.q-card {
+background: var(--card);
+border: 1px solid var(--card-border);
+border-radius: 22px;
+padding: 26px 28px;
+box-shadow: 0 10px 40px rgba(0,0,0,.35);
+  }
+.badge { display: inline-block; background: #5b2d47; color: #f9a8d4; font-size: 13px; font-weight: 700;
+padding: 5px 12px; border-radius: 8px; margin-bottom: 16px; }
+.q-text { font-size: 22px; font-weight: 500; margin-bottom: 24px; line-height: 1.5; }
+
+.tf-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 540px) { .tf-options { grid-template-columns: 1fr; } }
+.opt {
+border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 700; letter-spacing: .04em;
+cursor: pointer; transition: all .15s; font-family: inherit; border: 1.5px solid;
+  }
+.opt:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.2); }
+.opt:disabled { cursor: default; opacity: .55; }
+.opt.true  { background: #0e3d2c; border-color: #1d7a58; color: #5eead4; }
+.opt.false { background: #47202a; border-color: #a4404f; color: #fda4af; }
+.opt.skip  { background: #43273a; border-color: #64405a; color: #c9a2ba; font-weight: 600; }
+
+/* feedback */
+#feedback { display: none; }
+.verdict {
+border: 1.5px solid; border-radius: 14px; padding: 16px 18px;
+font-size: 18px; font-weight: 700; margin-bottom: 14px;
+  }
+.verdict.ok  { background: #10362a; border-color: #1d7a58; color: #6ee7b7; }
+.verdict.bad { background: #3d1a22; border-color: #a4404f; color: #fda4af; }
+.verdict.meh { background: #43273a; border-color: #64405a; color: #c9a2ba; }
+.why {
+background: #45253a; border-left: 4px solid var(--pink); border-radius: 10px;
+padding: 15px 18px; font-size: 16px; line-height: 1.55; margin-bottom: 16px; color: #f0dce8;
+  }
+.why b { color: var(--pink); }
+.nextbtn {
+width: 100%; background: linear-gradient(90deg, #f472b6, #a78bfa); color: #fff; border: none;
+font-size: 17px; font-weight: 700; padding: 15px; border-radius: 14px; cursor: pointer;
+font-family: inherit; transition: transform .15s, filter .15s;
+  }
+.nextbtn:hover { transform: scale(1.01); filter: brightness(1.08); }
+.kbd-hint { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 18px; }
+.kbd-hint b { border: 1px solid #64405a; border-radius: 5px; padding: 1px 7px; font-weight: 500; }
+
+/* chapter picker */
+.chap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+@media (max-width: 540px) { .chap-grid { grid-template-columns: 1fr; } }
+.chapbtn { background: #43273a; border: 1.5px solid #64405a; color: #e9cfdd; border-radius: 12px;
+padding: 12px 14px; font-size: 14.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+transition: all .15s; text-align: left; }
+.chapbtn:hover { filter: brightness(1.2); transform: translateY(-1px); }
+.chapbtn small { color: var(--muted); font-weight: 400; }
+
+/* ── End screen ──────────────────────── */
+#endscreen { display: none; text-align: center; padding: 40px 20px; }
+#endscreen h2 { font-size: 30px; margin-bottom: 10px; }
+#endscreen p { color: var(--muted); font-size: 17px; margin-bottom: 6px; }
+#endscreen .big { font-size: 46px; margin: 18px 0; }
+.restart {
+background: linear-gradient(90deg, #f472b6, #a78bfa); color: #fff; border: none;
+font-size: 17px; font-weight: 700; padding: 14px 34px; border-radius: 14px; cursor: pointer; margin-top: 18px;
+font-family: inherit; transition: transform .15s;
+  }
+.restart:hover { transform: scale(1.04); }
+</style>
+</head>
+<body>
+
+<div class="sparkle" style="top:12%; left:6%;">✨</div>
+<div class="sparkle" style="top:30%; right:5%; animation-delay:1s;">🌟</div>
+<div class="sparkle" style="bottom:18%; left:10%; animation-delay:2s;">✨</div>
+<div class="sparkle" style="bottom:8%; right:12%; animation-delay:.5s;">✨</div>
+
+<div class="container">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button onclick="location.reload()" title="Back to main menu" style="background:none; border:none; font-size:22px; cursor:pointer; line-height:1; padding:0; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); transition:transform .15s;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">🐚</button>
+      <div id="qcounter">Welcome! 🌊</div>
+    </div>
+    <div class="score">Score: <span id="score">0</span></div>
+  </div>
+  <div class="progress"><div class="progress-fill" id="progressfill"></div></div>
+
+<!-- Fish tank -->
+  <div class="tank-card">
+    <div class="tank-header">
+      <div class="tank-title">🐟 Your study tank
+        <small>3 in a row → new fishy ✨ · 2 wrong → the shark comes 🦈</small>
+      </div>
+      <div class="tank-stats">
+        <div class="stat-chip">🐠 <span id="fishcount">2</span></div>
+        <div class="stat-chip streak-dots">streak <span></span><span></span><span></span></div>
+        <div class="stat-chip skull-dots">🦈 <span></span><span></span></div>
+      </div>
+    </div>
+    <div id="tank">
+      <div class="sky"></div>
+      <div class="cloud" style="top:3px; animation-duration:75s;">☁️</div>
+      <div class="cloud" style="top:10px; animation-duration:110s; animation-delay:-40s; font-size:10px;">☁️</div>
+      <div id="toast"></div>
+      <div class="decor sway" style="left:5%;">🌿</div>
+      <div class="decor sway" style="left:11%; animation-delay:1.2s; font-size:20px;">🌱</div>
+      <div class="decor sway" style="left:16%; animation-delay:2s; font-size:32px;">🪸</div>
+      <div class="decor sway" style="left:30%; animation-delay:.9s; font-size:19px;">🌿</div>
+      <div class="decor" style="left:24%; font-size:16px; bottom:10px;">🐚</div>
+      <div class="decor" style="left:40%; font-size:18px;">🐚</div>
+      <div class="decor sway" style="left:47%; animation-delay:1.6s; font-size:24px;">🪸</div>
+      <div class="decor" style="left:55%; font-size:15px; bottom:9px;">🐌</div>
+      <div class="decor sway" style="left:63%; animation-delay:.3s; font-size:21px;">🌱</div>
+      <div class="decor" style="left:70%; font-size:17px; bottom:11px;">⭐</div>
+      <div class="decor sway" style="right:18%; animation-delay:2.4s; font-size:30px;">🪸</div>
+      <div class="decor" style="right:22%; font-size:20px;">🪨</div>
+      <div class="decor sway" style="right:8%; animation-delay:.6s;">🌿</div>
+      <div class="decor sway" style="right:4%; animation-delay:1.8s; font-size:20px;">🌱</div>
+      <div class="decor" style="right:13%; font-size:14px; bottom:9px;">🐚</div>
+      <div class="sand"></div>
+    </div>
+  </div>
+
+<!-- Home: subject menu -->
+  <div class="q-card" id="homescreen" style="text-align:center; padding:40px 24px;">
+    <h2 style="font-size:26px; margin-bottom:10px;">What are we studying today? 📚</h2>
+    <p style="color:var(--muted); font-size:16px; margin-bottom:14px;">Pick a subject — the 🐚 up top always brings you back here.</p>
+    <div id="subjectlist"></div>
+  </div>
+
+<!-- Start screen -->
+  <div class="q-card" id="startscreen" style="display:none; text-align:center; padding:40px 24px;">
+    <h2 style="font-size:26px; margin-bottom:10px;" id="subjecttitle">Ready to study? 🐟</h2>
+    <p style="color:var(--muted); font-size:16px; margin-bottom:26px; line-height:1.5;">Wrong &amp; skipped questions land in your mistake pool 📕<br>Answer them correctly in a revision round and they go back into the all-pool ✨</p>
+    <button class="nextbtn" onclick="startGame('all')">Learn all questions (<span id="alltotal"></span>)</button>
+    <button class="nextbtn" id="wrongbtn" onclick="startGame('wrong')" style="margin-top:12px; background:linear-gradient(90deg,#f87171,#f472b6);">Revise my mistakes (<span id="wrongtotal"></span>)</button>
+    <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study a single chapter:</p>
+    <div class="chap-grid" id="chapgrid"></div>
+  </div>
+
+<!-- Question card -->
+  <div class="q-card" id="qcard" style="display:none;">
+    <span class="badge" id="qbadge"></span>
+    <div class="q-text" id="qtext"></div>
+    <div class="tf-options" id="options">
+      <button class="opt true"  onclick="answer(true)">TRUE</button>
+      <button class="opt false" onclick="answer(false)">FALSE</button>
+      <button class="opt skip"  onclick="answer(null)">Skip</button>
+    </div>
+    <div id="feedback">
+      <div class="verdict" id="verdict"></div>
+      <div class="why" id="why"></div>
+      <button class="nextbtn" onclick="next()">Next question →</button>
+    </div>
+    <div class="kbd-hint">Keyboard: <b>T</b> true · <b>F</b> false · <b>S</b> skip · <b>Enter</b> next</div>
+  </div>
+
+<!-- End screen -->
+  <div class="q-card" id="endscreen">
+    <h2>Quiz finished! 🎉</h2>
+    <div class="big" id="endfish"></div>
+    <p id="endscore"></p>
+    <p id="endmsg"></p>
+    <button class="restart" onclick="location.reload()">Play again</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   QUESTIONS — Werkstoffe und Fertigung Wahr/Falsch-Trainer
+   (Prüfung 151-0714-00L, FS2025 — alle Richtig/Falsch-Aussagen)
+   Format: { tag, q, a: true/false, why }
+   ════════════════════════════════════════════════════════════════ */
+const QUESTIONS_WF = [
+  { tag: "Q1 · Elastizität und Steifigkeit", a: true, q: "Der Elastizitätsmodul eines Materials ist proportional zur Krümmung des interatomaren Potenzials am Gleichgewichtsabstand.",
+why: "Der E-Modul spiegelt die Steifigkeit der atomaren Bindung wider. Die zweite Ableitung (Krümmung) des Potenzials am Gleichgewichtsabstand bestimmt, wie stark die Rückstellkraft bei kleinen Auslenkungen wächst — je stärker gekrümmt, desto steifer." },
+  { tag: "Q1 · Elastizität und Steifigkeit", a: false, q: "Der Elastizitätsmodul eines Materials ist proportional zum Gleichgewichtsabstand.",
+why: "Der Gleichgewichtsabstand selbst sagt nichts über die Steifigkeit aus. Entscheidend ist die Krümmung des Potenzials (bzw. die Steigung der Kraft-Abstand-Kurve) an dieser Stelle, nicht der Abstand." },
+  { tag: "Q1 · Elastizität und Steifigkeit", a: true, q: "Der Elastizitätsmodul eines Materials ist proportional zur Steigung der Kraft-Abstand-Kurve am Gleichgewichtsabstand.",
+why: "Die Kraft ist die erste Ableitung des Potenzials; ihre Steigung am Gleichgewichtsabstand entspricht der Krümmung des Potenzials — also der Bindungssteifigkeit und damit dem E-Modul." },
+  { tag: "Q1 · Elastizität und Steifigkeit", a: true, q: "Der Elastizitätsmodul ist typischerweise höher für Metalle als für Polymere.",
+why: "Metallische Bindungen sind viel steifer als die schwachen Van-der-Waals-/Sekundärbindungen zwischen Polymerketten. Metalle: ~50–400 GPa, Polymere: ~0.1–5 GPa." },
+  { tag: "Q3 · Elastizität und Steifigkeit", a: false, q: "Einkristallines Magnesium (hcp-Kristallstruktur) besitzt isotrope mechanische Eigenschaften.",
+why: "Einkristalle sind praktisch immer anisotrop — besonders hcp-Kristalle, die entlang der c-Achse ganz andere Eigenschaften haben als in der Basalebene. Isotropie entsteht erst durch viele zufällig orientierte Körner." },
+  { tag: "Q3 · Elastizität und Steifigkeit", a: false, q: "Eine polykristalline Probe eines Materials mit tetragonaler Kristallstruktur kann keine quasiisotropen mechanischen Eigenschaften haben.",
+why: "Auch bei anisotropen Einkristallen mitteln sich die Eigenschaften über viele zufällig orientierte Körner heraus — das Polykristall wird quasiisotrop, egal welche Kristallstruktur die Körner haben." },
+  { tag: "Q3 · Elastizität und Steifigkeit", a: false, q: "Eine polykristalline Probe eines Materials mit kubischer Kristallstruktur kann keine anisotropen mechanischen Eigenschaften haben.",
+why: "Doch, kann sie: Wenn die Körner eine Vorzugsorientierung (Textur) haben, z. B. nach dem Walzen, ist auch ein kubisches Polykristall anisotrop." },
+  { tag: "Q3 · Elastizität und Steifigkeit", a: true, q: "In einem gewalzten Blech liegen üblicherweise eine Walztextur und damit anisotrope mechanische Eigenschaften vor.",
+why: "Beim Walzen richten sich die Körner in einer Vorzugsorientierung aus (Walztextur). Dadurch unterscheiden sich die Eigenschaften in Walz-, Quer- und Dickenrichtung." },
+  { tag: "Q5 · Elastizität und Steifigkeit", a: true, q: "In der Voigt-Notation werden die Spannungs- und Dehnungstensoren als Vektoren dargestellt.",
+why: "Die Voigt-Notation nutzt die Symmetrie der Tensoren: Aus dem 3×3-Tensor wird ein 6×1-Vektor, und der Elastizitätstensor 4. Stufe wird zur 6×6-Matrix." },
+  { tag: "Q5 · Elastizität und Steifigkeit", a: false, q: "Der Spannungstensor ist für anisotrope Materialien asymmetrisch.",
+why: "Der Spannungstensor ist wegen des Momentengleichgewichts (Drehimpulserhaltung) immer symmetrisch — unabhängig davon, ob das Material isotrop oder anisotrop ist." },
+  { tag: "Q5 · Elastizität und Steifigkeit", a: false, q: "Der Elastizitätstensor eines Materials mit kubischer Symmetrie hat nur 6 von Null verschiedene Komponenten.",
+why: "Kubische Symmetrie hat 3 unabhängige Konstanten (C11, C12, C44), aber in der 6×6-Matrix sind 12 Einträge von Null verschieden (3×C11, 6×C12, 3×C44)." },
+  { tag: "Q5 · Elastizität und Steifigkeit", a: true, q: "Der Elastizitätstensor eines linear elastischen Materials hat maximal 21 von Null verschiedene unabhängige Komponenten.",
+why: "Durch die Symmetrien des Spannungs- und Dehnungstensors sowie die Energie-Symmetrie reduziert sich der Tensor 4. Stufe auf maximal 21 unabhängige Konstanten (triklines Material)." },
+  { tag: "Q7 · Plastizität I", a: false, q: "Die Bruchdehnung A umfasst den elastischen und plastischen Anteil.",
+why: "Die Bruchdehnung A wird nach dem Bruch an der zusammengelegten Probe gemessen — der elastische Anteil ist dann bereits zurückgefedert. A ist also nur der plastische Anteil." },
+  { tag: "Q7 · Plastizität I", a: true, q: "Die Einschnürung beginnt, wenn die Steigung des σw–εw-Diagramms (wahre Spannung/Dehnung) gleich der wahren Spannung ist.",
+why: "Das ist das Considère-Kriterium: dσw/dεw = σw. Ab hier kann die Verfestigung die geometrische Schwächung durch Querschnittsabnahme nicht mehr kompensieren → Einschnürung." },
+  { tag: "Q7 · Plastizität I", a: true, q: "Der Verfestigungsexponent n quantifiziert die Fähigkeit eines Materials, aufgrund von Kaltverfestigung fester zu werden.",
+why: "Im Ludwik/Hollomon-Gesetz σ = K·εⁿ beschreibt n, wie stark die Spannung mit der plastischen Dehnung ansteigt — also die Kaltverfestigungsfähigkeit." },
+  { tag: "Q7 · Plastizität I", a: false, q: "Nach Eintreten der Einschnürung ist die wahre Spannung kleiner als die nominelle Spannung.",
+why: "Umgekehrt: Die wahre Spannung σw = F/A(aktuell) ist grösser als die nominelle σ = F/A0, weil der Querschnitt in der Einschnürung stark abnimmt." },
+  { tag: "Q8 · Plastizität I", a: true, q: "Der Fliessort ist die Menge aller Spannungszustände im Spannungsraum, bei denen ein Material gerade beginnt, plastisch zu fliessen.",
+why: "Genau das ist die Definition: Die Fliessortfläche trennt elastische Spannungszustände (innen) von plastischem Fliessen (auf der Fläche)." },
+  { tag: "Q8 · Plastizität I", a: true, q: "Das Tresca-Fliesskriterium basiert auf der maximalen Schubspannung.",
+why: "Tresca: Fliessen beginnt, wenn die maximale Schubspannung τmax = (σ1−σ3)/2 einen kritischen Wert erreicht." },
+  { tag: "Q8 · Plastizität I", a: true, q: "Spannungszustände ausserhalb der Fliessortkurve sind nicht möglich.",
+why: "Bei Erreichen der Fliessortfläche fliesst das Material plastisch (die Fläche kann sich durch Verfestigung höchstens aufweiten). Zustände jenseits der aktuellen Fliessfläche sind physikalisch nicht erreichbar." },
+  { tag: "Q8 · Plastizität I", a: false, q: "Die von-Mises-Vergleichsspannung berücksichtigt den hydrostatischen Spannungsanteil.",
+why: "Von Mises basiert nur auf dem Spannungsdeviator (Gestaltänderungsenergie). Hydrostatischer Druck ändert das Volumen, verursacht aber kein plastisches Fliessen und geht nicht ein." },
+  { tag: "Q9 · Plastizität I", a: false, q: "Hexagonale Metalle besitzen mehr Gleitsysteme als kfz-Metalle.",
+why: "Umgekehrt: kfz hat 12 Gleitsysteme ({111}<110>), hcp nur 3 primäre (Basalebene). Deshalb sind hcp-Metalle wie Mg spröder/schlechter umformbar." },
+  { tag: "Q9 · Plastizität I", a: true, q: "Gleiten erfolgt bevorzugt auf dichtest gepackten Ebenen.",
+why: "Auf dichtest gepackten Ebenen ist der Abstand zwischen den Ebenen am grössten und die nötige Schubspannung (Peierls-Spannung) am kleinsten — dort gleiten Versetzungen am leichtesten." },
+  { tag: "Q9 · Plastizität I", a: false, q: "In krz-Metallen tritt Gleiten bevorzugt in <110>-Richtungen auf.",
+why: "In krz ist die dichtest gepackte Richtung <111> — das ist die Gleitrichtung. <110> ist die Gleitrichtung in kfz-Metallen." },
+  { tag: "Q9 · Plastizität I", a: true, q: "Das Gleitsystem mit dem grössten Schmid-Faktor wird zuerst aktiviert.",
+why: "Der Schmid-Faktor bestimmt, welcher Anteil der Zugspannung als Schubspannung auf dem Gleitsystem wirkt (τ = m·σ). Das System mit dem grössten m erreicht die kritische Schubspannung zuerst." },
+  { tag: "Q12 · Plastizität I", a: true, q: "Kohärente Ausscheidungen behindern die Versetzungsbewegung weniger stark als inkohärente Ausscheidungen.",
+why: "Kohärente Teilchen können von Versetzungen geschnitten werden; inkohärente Teilchen müssen umgangen werden (Orowan), was mehr Spannung erfordert." },
+  { tag: "Q12 · Plastizität I", a: true, q: "Der Schneidmechanismus tritt bei sehr kleinen, kohärenten Teilchen auf.",
+why: "Kleine kohärente Teilchen mit passendem Gitter können von Versetzungen durchschnitten werden — der Widerstand wächst mit der Teilchengrösse." },
+  { tag: "Q12 · Plastizität I", a: true, q: "Der Orowan-Mechanismus beschreibt das Umgehen von Teilchen durch Versetzungen.",
+why: "Bei grossen/inkohärenten Teilchen beult sich die Versetzung zwischen den Teilchen aus, umgeht sie und hinterlässt Orowan-Ringe. Die nötige Spannung sinkt mit wachsendem Teilchenabstand." },
+  { tag: "Q12 · Plastizität I", a: false, q: "Eine grössere Teilchengrösse führt immer zu einer höheren Festigkeit.",
+why: "Es gibt ein Optimum: Beim Schneiden steigt die Festigkeit mit der Teilchengrösse, beim Orowan-Umgehen sinkt sie wieder (grössere Teilchen = grössere Abstände bei gleichem Volumenanteil). „Immer\" ist falsch." },
+  { tag: "Q13 · Plastizität I", a: true, q: "Die Frank-Read-Quelle beschreibt die Multiplikation von Versetzungen durch das Ausbeulen einer zwischen zwei Hindernissen fixierten Versetzungslinie.",
+why: "Die zwischen zwei Punkten verankerte Versetzung beult sich unter Schubspannung aus, schnürt sich ab und erzeugt einen neuen Versetzungsring — immer wieder. So multiplizieren sich Versetzungen." },
+  { tag: "Q13 · Plastizität I", a: false, q: "Zwillingsbildung ist ein Mechanismus zur Erzeugung von Versetzungen.",
+why: "Zwillingsbildung ist ein eigenständiger, alternativer Verformungsmechanismus (Umklappen des Gitters in Spiegelorientierung) — sie erzeugt keine neuen Versetzungen." },
+  { tag: "Q13 · Plastizität I", a: false, q: "Versetzungen können durch Ausscheidungen direkt erzeugt werden.",
+why: "Ausscheidungen sind Hindernisse für Versetzungen, keine Quellen. Versetzungen entstehen z. B. an Frank-Read-Quellen, Korngrenzen oder Oberflächen." },
+  { tag: "Q13 · Plastizität I", a: false, q: "Neue Versetzungen können durch Versetzungsklettern erzeugt werden.",
+why: "Klettern ist eine Bewegungsart (senkrecht zur Gleitebene, mit Leerstellendiffusion) bestehender Versetzungen — es erzeugt keine neuen Versetzungen." },
+  { tag: "Q14 · Plastizität II", a: true, q: "Ferrit (α) ist eine sehr weiche Phase (im Vergleich zu Martensit).",
+why: "Ferrit ist krz-Eisen mit sehr wenig gelöstem Kohlenstoff — weich und duktil. Martensit ist durch den zwangsgelösten Kohlenstoff stark verspannt und sehr hart." },
+  { tag: "Q14 · Plastizität II", a: true, q: "Perlit ist ein Phasengemisch aus Ferrit und Zementit.",
+why: "Perlit entsteht bei der eutektoiden Umwandlung des Austenits und besteht aus abwechselnden Lamellen von Ferrit (α) und Zementit (Fe₃C)." },
+  { tag: "Q14 · Plastizität II", a: false, q: "Die mechanischen Eigenschaften von Ferrit sind stark vom Lamellenabstand abhängig.",
+why: "Ferrit ist eine einzelne Phase ohne Lamellen. Der Lamellenabstand ist eine Eigenschaft von Perlit — dort bestimmt er die Festigkeit (feiner = fester)." },
+  { tag: "Q14 · Plastizität II", a: true, q: "Martensit hat eine geringe Zähigkeit.",
+why: "Martensit ist zwar sehr hart und fest, aber durch die hohe Gitterverzerrung spröde — geringe Zähigkeit. Deshalb wird er meist angelassen." },
+  { tag: "Q16 · Plastizität II", a: true, q: "Für vollständige Substitutions-Mischkristalle sollten die beteiligten Elemente dieselbe Kristallstruktur aufweisen.",
+why: "Ohne gleiche Kristallstruktur kann kein lückenloser Übergang zwischen den Reinelementen existieren — eine der Hume-Rothery-Regeln." },
+  { tag: "Q16 · Plastizität II", a: true, q: "Für vollständige Substitutions-Mischkristalle sollten die beteiligten Elemente ähnliche Atomradien haben.",
+why: "Radienunterschied unter ca. 15 %: Sonst erzeugt jedes Fremdatom zu grosse Gitterverzerrungen und die Löslichkeit ist begrenzt." },
+  { tag: "Q16 · Plastizität II", a: false, q: "Für vollständige Substitutions-Mischkristalle sollten die beteiligten Elemente sehr unterschiedliche Elektronegativitäten aufweisen.",
+why: "Umgekehrt: Die Elektronegativitäten sollten ähnlich sein. Grosse Unterschiede begünstigen die Bildung intermetallischer Verbindungen statt Mischkristallen." },
+  { tag: "Q16 · Plastizität II", a: false, q: "Die Hume-Rothery-Regeln liefern hinreichende Bedingungen für vollständige Löslichkeit unabhängig von der Temperatur.",
+why: "Die Regeln sind notwendige, aber nicht hinreichende Bedingungen — und die Löslichkeit ist grundsätzlich temperaturabhängig." },
+  { tag: "Q17 · Plastizität II", a: true, q: "Bei der eutektischen Erstarrung kann sich ein faseriges Eutektikum ausbilden.",
+why: "Wenn eine Phase nur mit kleinem Volumenanteil vorliegt, bildet sie oft Fasern/Stäbchen in der Matrix der anderen Phase." },
+  { tag: "Q17 · Plastizität II", a: true, q: "Bei der eutektischen Erstarrung kann sich ein lamellares Eutektikum ausbilden.",
+why: "Die klassische eutektische Morphologie: Beide Phasen wachsen gekoppelt als abwechselnde Lamellen (z. B. Perlit-ähnlich)." },
+  { tag: "Q17 · Plastizität II", a: false, q: "Bei der eutektischen Erstarrung kann sich ein Widmanstätten-Eutektikum ausbilden.",
+why: "Widmanstätten-Strukturen entstehen bei Festphasenumwandlungen (nadelige Ausscheidung entlang bestimmter Kristallebenen), nicht bei eutektischer Erstarrung." },
+  { tag: "Q17 · Plastizität II", a: true, q: "Bei der eutektischen Erstarrung kann sich ein kugeliges/globulares Eutektikum ausbilden.",
+why: "Je nach Grenzflächenenergie und Erstarrungsbedingungen kann eine Phase auch kugelig/globular vorliegen (z. B. Kugelgraphit in Gusseisen)." },
+  { tag: "Q19 · Plastizität II", a: true, q: "Das Anlassen ist eine Wärmebehandlung, die die Härte gezielt reduziert und die Zähigkeit sowie Duktilität verbessert.",
+why: "Beim Anlassen von gehärtetem (martensitischem) Stahl scheidet sich Kohlenstoff als Karbide aus, innere Spannungen bauen sich ab — Härte sinkt etwas, Zähigkeit steigt deutlich." },
+  { tag: "Q19 · Plastizität II", a: false, q: "Das Ziel des Vergütens ist es, hohe Festigkeit und Zähigkeit zu erreichen, indem Martensit in Perlit umgewandelt wird.",
+why: "Vergüten = Härten + Anlassen. Dabei entsteht angelassener Martensit (mit feinen Karbiden), kein Perlit. Das Ziel (Festigkeit + Zähigkeit) stimmt, der Mechanismus nicht." },
+  { tag: "Q19 · Plastizität II", a: true, q: "Das Einsatzhärten erhöht den Kohlenstoffgehalt in der Oberfläche, um eine harte Aussenschicht und einen zähen Kern zu erzeugen.",
+why: "Beim Einsatzhärten (Aufkohlen + Abschrecken) diffundiert Kohlenstoff in die Randschicht — nur dort bildet sich harter Martensit, der Kern bleibt zäh." },
+  { tag: "Q19 · Plastizität II", a: true, q: "Die Aufhärtbarkeit hängt massgeblich vom Kohlenstoffgehalt des Stahls ab.",
+why: "Die maximal erreichbare Härte (Aufhärtbarkeit) wird primär vom C-Gehalt bestimmt — mehr Kohlenstoff = härterer Martensit. (Die Einhärtbarkeit/Tiefe hängt dagegen von Legierungselementen ab.)" },
+  { tag: "Q20 · Festigkeit bei hohen Temperaturen", a: true, q: "Die Aktivierungsenergie für die Diffusion entlang von Korngrenzen ist geringer als diejenige für die Diffusion durch das Kristallvolumen.",
+why: "Korngrenzen sind ungeordnete, „offene\" Bereiche — Atome springen dort leichter. Q(Oberfläche) < Q(Korngrenze) < Q(Volumen)." },
+  { tag: "Q20 · Festigkeit bei hohen Temperaturen", a: true, q: "Oberflächendiffusion kann bereits bei niedrigen homologen Temperaturen auftreten (typischerweise unterhalb T ≈ 0.4 Tm).",
+why: "Die Oberfläche hat die geringste Aktivierungsenergie aller Diffusionspfade — dort läuft Diffusion schon bei tiefen homologen Temperaturen ab." },
+  { tag: "Q20 · Festigkeit bei hohen Temperaturen", a: true, q: "Die Diffusion entlang von Versetzungen erfolgt mit vergleichbaren Geschwindigkeiten wie die Korngrenzendiffusion.",
+why: "Versetzungskerne („pipe diffusion\") sind wie Korngrenzen gestörte Gitterbereiche mit ähnlich abgesenkter Aktivierungsenergie — die Raten sind vergleichbar." },
+  { tag: "Q20 · Festigkeit bei hohen Temperaturen", a: false, q: "Die Volumendiffusion dominiert den Stofftransport erst bei ausreichend hohen Temperaturen, typischerweise oberhalb von T/Tm ≈ 0.9.",
+why: "Die Volumendiffusion übernimmt schon ab mittleren homologen Temperaturen (etwa T/Tm ≈ 0.5–0.6) die Dominanz, weil ihr Transportquerschnitt (das ganze Volumen) viel grösser ist als der der Korngrenzen." },
+  { tag: "Q21 · Festigkeit bei hohen Temperaturen", a: false, q: "Kriechen tritt nur bei Spannungen auf, die die Streckgrenze des Materials überschreiten.",
+why: "Kriechen ist zeitabhängige plastische Verformung bei hoher Temperatur und tritt gerade auch weit unterhalb der Streckgrenze auf — diffusionsgetrieben." },
+  { tag: "Q21 · Festigkeit bei hohen Temperaturen", a: true, q: "Während des primären Kriechbereichs nimmt die plastische Dehnrate kontinuierlich ab.",
+why: "Im Primärbereich verfestigt das Material (Versetzungsdichte steigt), die Kriechrate sinkt, bis sich im Sekundärbereich ein Gleichgewicht mit der Erholung einstellt." },
+  { tag: "Q21 · Festigkeit bei hohen Temperaturen", a: false, q: "Im sekundären Kriechbereich nimmt die Kriechrate bis zum Bruch stetig zu.",
+why: "Der Sekundärbereich ist der stationäre Bereich: Verfestigung und Erholung halten sich die Waage, die Kriechrate ist konstant (minimal). Der Anstieg bis zum Bruch ist der Tertiärbereich." },
+  { tag: "Q21 · Festigkeit bei hohen Temperaturen", a: false, q: "Im tertiären Kriechbereich nehmen sowohl die plastische Dehnung als auch die Dehnungsgeschwindigkeit stetig ab, bis ein stabiler Zustand erreicht ist.",
+why: "Genau umgekehrt: Im Tertiärbereich beschleunigt sich das Kriechen (Porenbildung, Einschnürung, Schädigung) bis zum Bruch — nichts wird stabil." },
+  { tag: "Q22 · Festigkeit bei hohen Temperaturen", a: true, q: "Erholung beruht auf der Vernichtung und Umordnung von Versetzungen, was zu einer Reduzierung der inneren Spannungen führt.",
+why: "Bei der Erholung annihilieren und ordnen sich Versetzungen (ohne neue Körner zu bilden) — innere Spannungen und gespeicherte Energie sinken." },
+  { tag: "Q22 · Festigkeit bei hohen Temperaturen", a: true, q: "Bei der Polygonisation ordnen sich Versetzungen gleichen Vorzeichens zu Kleinwinkelkorngrenzen an.",
+why: "Gleichsinnige Stufenversetzungen stapeln sich übereinander zu Wänden — das erzeugt Subkörner, die durch Kleinwinkelkorngrenzen getrennt sind." },
+  { tag: "Q22 · Festigkeit bei hohen Temperaturen", a: false, q: "Erholung beseitigt die Auswirkungen der Kaltverformung vollständig und stellt die ursprünglichen mechanischen Eigenschaften wieder her.",
+why: "Erholung baut nur einen Teil der Versetzungen und Spannungen ab. Die vollständige Beseitigung der Kaltverformung leistet erst die Rekristallisation (neue Körner)." },
+  { tag: "Q22 · Festigkeit bei hohen Temperaturen", a: true, q: "Versetzungsannihilation tritt auf, wenn zwei Versetzungen entgegengesetzten Vorzeichens auf die gleiche Gleitebene gelangen und sich vernichten.",
+why: "Zwei entgegengesetzte Versetzungen auf derselben Gleitebene ergeben zusammen wieder perfektes Gitter — sie löschen sich gegenseitig aus." },
+  { tag: "Q23 · Festigkeit bei hohen Temperaturen", a: true, q: "Rekristallisation beruht auf der Entstehung und Bewegung von Grosswinkelkorngrenzen.",
+why: "Neue, versetzungsarme Körner keimen und wachsen — ihre Grosswinkelkorngrenzen wandern durch das verformte Gefüge und „fressen\" es auf." },
+  { tag: "Q23 · Festigkeit bei hohen Temperaturen", a: false, q: "Rekristallisation findet bei Temperaturen unterhalb der Erholungstemperatur statt.",
+why: "Rekristallisation braucht höhere Temperaturen als Erholung. Beim Aufheizen kommt zuerst Erholung, dann Rekristallisation, dann Kornwachstum." },
+  { tag: "Q23 · Festigkeit bei hohen Temperaturen", a: true, q: "Rekristallisation eliminiert die Effekte der Kaltverformung vollständig.",
+why: "Die neu gebildeten Körner sind praktisch versetzungsfrei — Festigkeit und Duktilität kehren auf den Zustand vor der Kaltverformung zurück." },
+  { tag: "Q23 · Festigkeit bei hohen Temperaturen", a: true, q: "Die Triebkraft der Rekristallisation ist die Differenz der Versetzungsdichte vor und hinter der sich bewegenden Korngrenze.",
+why: "Die in den Versetzungen gespeicherte Verformungsenergie wird frei, wenn die Grenze vom versetzungsarmen neuen Korn ins versetzungsreiche verformte Material wandert — das treibt die Bewegung an." },
+  { tag: "Q24 · Festigkeit bei hohen Temperaturen", a: true, q: "Dynamische Reckalterung (DSA) tritt bei erhöhten Temperaturen auf, bei denen die Diffusion schnell genug ist, damit gelöste Atome mit beweglichen Versetzungen interagieren.",
+why: "Bei DSA diffundieren gelöste Atome (z. B. C, N) während der Verformung zu den kurzzeitig wartenden Versetzungen und pinnen sie — das erfordert ausreichende Diffusionsgeschwindigkeit." },
+  { tag: "Q24 · Festigkeit bei hohen Temperaturen", a: false, q: "DSA ist verantwortlich für die Ausbildung einer ausgeprägten Streckgrenze nach Vorverformung und anschliessender Ruhezeit vor dem Zugversuch.",
+why: "Das beschreibt die statische Reckalterung (Alterung in Ruhe nach Verformung). DSA passiert dynamisch während der laufenden Verformung." },
+  { tag: "Q24 · Festigkeit bei hohen Temperaturen", a: true, q: "Diskontinuierliches Fliessen, das sich als gezackte Spannungs-Dehnungs-Kurve äussert, ist eine typische Manifestation der DSA.",
+why: "Das wiederholte Pinnen und Losreissen der Versetzungen erzeugt Spannungszacken — der Portevin-Le-Chatelier-Effekt." },
+  { tag: "Q24 · Festigkeit bei hohen Temperaturen", a: true, q: "Während der DSA breitet sich die plastische Verformung lokalisiert entlang der Probenlänge aus.",
+why: "Die Verformung läuft in lokalisierten Bändern (PLC-Bänder), die durch die Probe wandern, statt homogen stattzufinden." },
+  { tag: "Q25 · Festigkeit bei hohen Temperaturen", a: false, q: "Coble-Kriechen ist der dominante Mechanismus in Materialien mit grosser Korngrösse.",
+why: "Coble-Kriechen läuft über Korngrenzendiffusion und dominiert bei kleinen Körnern (viel Korngrenzfläche). Bei groben Körnern dominiert eher Nabarro-Herring (Volumendiffusion)." },
+  { tag: "Q25 · Festigkeit bei hohen Temperaturen", a: true, q: "Nabarro-Herring- und Coble-Kriechen sind beides Diffusionskriechmechanismen.",
+why: "Beide beruhen auf gerichtetem Leerstellen-/Atomtransport: Nabarro-Herring durch das Kornvolumen, Coble entlang der Korngrenzen." },
+  { tag: "Q25 · Festigkeit bei hohen Temperaturen", a: true, q: "Sowohl Nabarro-Herring- als auch Coble-Kriechen zeigen eine lineare Spannungsabhängigkeit, d. h. ihr Spannungsexponent ist ungefähr 1.",
+why: "Beim Diffusionskriechen ist die Kriechrate proportional zur Spannung (n ≈ 1) — im Gegensatz zum Versetzungskriechen mit n ≈ 3–8." },
+  { tag: "Q25 · Festigkeit bei hohen Temperaturen", a: false, q: "Beide Kriechmechanismen treten bevorzugt bei hohen Spannungen auf, bei denen die Fliessspannung nahe der Streckgrenze des Materials liegt.",
+why: "Diffusionskriechen dominiert bei niedrigen Spannungen und hohen Temperaturen. Bei hohen Spannungen übernimmt das Versetzungskriechen." },
+  { tag: "Q27 · Festigkeit bei hohen Temperaturen", a: true, q: "Versetzungen können sich in zwei Partialversetzungen aufspalten, um ihre Gesamtenergie zu verringern, wobei ein Stapelfehler zwischen ihnen entsteht.",
+why: "Die Energie einer Versetzung skaliert mit b² — zwei Partialversetzungen mit kleineren Burgers-Vektoren sind energetisch günstiger; dazwischen liegt ein Stapelfehlerband." },
+  { tag: "Q27 · Festigkeit bei hohen Temperaturen", a: false, q: "Bei Materialien mit hoher Stapelfehlerenergie ist der Abstand zwischen den Partialversetzungen weit, was Quergleiten sehr schwierig macht.",
+why: "Umgekehrt: Hohe SFE → schmales Stapelfehlerband → die Partials können leicht rekombinieren → Quergleiten ist einfach (z. B. Aluminium)." },
+  { tag: "Q27 · Festigkeit bei hohen Temperaturen", a: true, q: "Quergleiten ermöglicht Schraubenversetzungen, Hindernisse zu umgehen.",
+why: "Schraubenversetzungen sind nicht an eine Gleitebene gebunden und können auf eine andere Ebene wechseln, um Hindernisse zu umgehen." },
+  { tag: "Q27 · Festigkeit bei hohen Temperaturen", a: true, q: "Materialien mit niedriger Stapelfehlerenergie begünstigen Rekristallisation gegenüber dynamischer Erholung während der Warmumformung.",
+why: "Bei niedriger SFE sind Quergleiten und Klettern erschwert → wenig dynamische Erholung → Versetzungen stauen sich auf, bis dynamische Rekristallisation einsetzt." },
+  { tag: "Q28 · Bruchzähigkeit", a: false, q: "Die Bruchzähigkeit ist ein Mass für die Intensität des Spannungsfeldes an der Spitze eines Risses.",
+why: "Das beschreibt den Spannungsintensitätsfaktor K (belastungsabhängig). Die Bruchzähigkeit K1c ist dessen kritischer Wert — ein Werkstoffkennwert für den Widerstand gegen Rissausbreitung." },
+  { tag: "Q28 · Bruchzähigkeit", a: false, q: "Metalle mit einer ausgeprägten plastischen Zone zeigen vor dem instabilen Bruch typischerweise kein stabiles Risswachstum.",
+why: "Gerade duktile Metalle zeigen stabiles (unterkritisches) Risswachstum: Die plastische Zone verbraucht Energie und der Riss wächst zunächst kontrolliert, bevor er instabil wird." },
+  { tag: "Q28 · Bruchzähigkeit", a: true, q: "Der Weibull-Modul ist eine Werkstoffkenngrösse, die die statistische Streuung der Festigkeit beschreibt.",
+why: "Vor allem bei Keramiken streut die Festigkeit stark (defektkontrolliert). Ein hoher Weibull-Modul m bedeutet geringe Streuung und damit zuverlässige Festigkeit." },
+  { tag: "Q28 · Bruchzähigkeit", a: false, q: "Die experimentell gemessene Bruchspannung von Fensterglas liegt nahe bei der theoretischen Bruchspannung.",
+why: "Reale Gläser versagen um Grössenordnungen unterhalb der theoretischen Festigkeit, weil Oberflächendefekte/Mikrorisse als Spannungskonzentratoren wirken (Griffith)." },
+  { tag: "Q29 · Bruchzähigkeit", a: true, q: "Duktiles Versagen beginnt in der Regel mit der Keimbildung, dem Wachstum und dem Verschmelzen von Mikroporen, die häufig an Einschlüssen oder Phasengrenzen entstehen.",
+why: "Das ist die klassische Sequenz des duktilen Bruchs: Porenbildung an Einschlüssen → Porenwachstum → Koaleszenz → Wabenbruchfläche (dimples)." },
+  { tag: "Q29 · Bruchzähigkeit", a: true, q: "Weiche Einschlüsse in Metallen sind für die Hohlraumbildung in der Regel weniger kritisch als harte, spröde Einschlüsse.",
+why: "Weiche Einschlüsse verformen sich mit der Matrix mit. Harte, spröde Einschlüsse brechen oder lösen sich von der Matrix ab und erzeugen so früh Hohlräume." },
+  { tag: "Q29 · Bruchzähigkeit", a: false, q: "Die Bildung von Mikroporen und fibrillären Brücken (Crazing) ist ein typisches Versagensmerkmal von Duroplasten.",
+why: "Crazing ist typisch für (amorphe) Thermoplaste wie PS oder PMMA. Stark vernetzte Duroplaste können keine fibrillären Brücken ausbilden — sie brechen spröde." },
+  { tag: "Q29 · Bruchzähigkeit", a: true, q: "Die Endstufe des duktilen Bruchs ist der Scherbruch des verbleibenden Restquerschnitts am Aussenrand der Probe.",
+why: "Nach der Porenkoaleszenz im Inneren schert der Restquerschnitt unter ~45° ab — daher die typische Kegel-Tasse-Bruchfläche („cup and cone\")." },
+  { tag: "Q30 · Bruchzähigkeit", a: true, q: "Das J-Integral ist ein wegunabhängiges Konturintegral, das zur Berechnung der Energiefreisetzungsrate bei der Ausbreitung eines Risses verwendet wird.",
+why: "Das J-Integral wird auf einer beliebigen Kontur um die Rissspitze ausgewertet und liefert die Energiefreisetzungsrate — sein Wert ist wegunabhängig." },
+  { tag: "Q30 · Bruchzähigkeit", a: true, q: "Für linear-elastische Materialien kann das J-Integral in Beziehung zum Spannungsintensitätsfaktor K1 gesetzt werden.",
+why: "Im linear-elastischen Fall gilt J = G = K1²/E′ — J ist dann äquivalent zur Energiefreisetzungsrate G und direkt mit K1 verknüpft." },
+  { tag: "Q30 · Bruchzähigkeit", a: true, q: "Das J-Integral ist insbesondere zur Beschreibung des Risswachstums in Werkstoffen geeignet, die sich elastisch-plastisch verformen.",
+why: "Das ist sein Hauptzweck: Wenn die plastische Zone zu gross für die LEBM ist, erweitert das J-Integral die Bruchmechanik auf elastisch-plastisches Verhalten." },
+  { tag: "Q30 · Bruchzähigkeit", a: true, q: "Das J-Integral erfasst Beiträge sowohl aus elastischen als auch aus plastischen Verformungen im Bereich der Rissspitze.",
+why: "J enthält die gesamte Verformungsenergiedichte um die Rissspitze — elastische und plastische Anteile." },
+  { tag: "Q32 · Ermüdung", a: true, q: "Ermüdungsrisse entstehen bevorzugt an Stellen mit lokalen Spannungskonzentrationen und strukturellen Schwachstellen.",
+why: "Kerben, Oberflächenrauheit, Einschlüsse und Poren erhöhen die lokale Spannung — dort startet die Rissinitiierung zuerst." },
+  { tag: "Q32 · Ermüdung", a: false, q: "Extrusionen und Intrusionen sind topographische Veränderungen der Oberfläche, die die Rissinitiierung hemmen.",
+why: "Extrusionen/Intrusionen entstehen durch persistente Gleitbänder und wirken als Mikro-Kerben an der Oberfläche — sie fördern die Rissinitiierung, statt sie zu hemmen." },
+  { tag: "Q32 · Ermüdung", a: false, q: "Die Anhäufung von Versetzungen in persistenten Gleitbändern führt zu einer lokalen elastischen Verformung, die Risskeime stabilisiert.",
+why: "In persistenten Gleitbändern lokalisiert sich plastische (irreversible) Verformung — nicht elastische. Genau diese lokale Plastizität erzeugt die Risskeime." },
+  { tag: "Q32 · Ermüdung", a: true, q: "Persistente Gleitbänder entstehen entlang spezifischer Gleitebenen innerhalb einzelner Körner.",
+why: "PSBs bilden sich durch zyklische Versetzungsbewegung auf günstig orientierten Gleitebenen innerhalb einzelner Körner aus." },
+  { tag: "Q33 · Ermüdung", a: true, q: "Im HCF-Bereich bildet sich an der Rissspitze während jedes Lastzyklus nur eine sehr kleine plastische Zone aus.",
+why: "HCF bedeutet niedrige Spannungsamplituden (makroskopisch elastisch) — die Plastizität beschränkt sich auf eine winzige Zone an der Rissspitze." },
+  { tag: "Q33 · Ermüdung", a: true, q: "Im LCF-Bereich ist die Rissinitiierung typischerweise früh abgeschlossen, sodass das Risswachstum den Grossteil der Lebensdauer bestimmt.",
+why: "Bei den hohen Amplituden des LCF entstehen Risse sehr schnell — die Lebensdauer wird dann fast vollständig vom Risswachstum bestimmt. (Im HCF ist es umgekehrt.)" },
+  { tag: "Q33 · Ermüdung", a: false, q: "Im HCF-Bereich ist die plastische Zone an der Rissspitze gross genug, um die Koaleszenz von Hohlräumen als dominierenden Risswachstumsmechanismus zu ermöglichen.",
+why: "Porenkoaleszenz braucht grossflächige Plastizität — das passiert allenfalls bei LCF/duktilem Restbruch. Im HCF wächst der Riss in kleinen Schritten (Striationen) bei minimaler plastischer Zone." },
+  { tag: "Q33 · Ermüdung", a: false, q: "Im LCF-Bereich liegt die zyklische Belastung typischerweise oberhalb der Zugfestigkeit des Materials.",
+why: "Oberhalb der Zugfestigkeit würde die Probe schon im ersten Zyklus versagen. LCF bedeutet Belastung oberhalb der Streckgrenze (plastische Zyklen), aber unterhalb von Rm." },
+  { tag: "Q35 · Ermüdung", a: true, q: "Die Paris-Gleichung beschreibt das stabile Ermüdungsrisswachstum im mittleren Bereich (Phase II) der da/dN–ΔK-Kurve.",
+why: "Im Bereich II ist log(da/dN) linear in log(ΔK): da/dN = C·(ΔK)^m — genau das ist das Paris-Gesetz." },
+  { tag: "Q35 · Ermüdung", a: false, q: "Die Paris-Gleichung ist ein fundamentales Modell der Bruchmechanik, das die Rissbildung modelliert.",
+why: "Sie ist ein empirisches Gesetz und beschreibt nur die Ausbreitung eines bereits existierenden Risses — nicht dessen Entstehung." },
+  { tag: "Q35 · Ermüdung", a: false, q: "Die Paris-Gleichung berücksichtigt sowohl die Rissinitiierung als auch die Rissausbreitung.",
+why: "Sie gilt erst ab einem vorhandenen Riss (Phase II der Ausbreitung). Die Initiierungsphase wird nicht erfasst." },
+  { tag: "Q35 · Ermüdung", a: true, q: "Der Exponent in der Paris-Gleichung ist materialabhängig und muss experimentell bestimmt werden.",
+why: "C und m sind empirische Materialparameter (für Metalle typisch m ≈ 2–4), die aus Risswachstumsversuchen gefittet werden." },
+  { tag: "Q36 · Ermüdung", a: false, q: "Eine rauere Oberfläche führt zu einer höheren Ermüdungsfestigkeit.",
+why: "Rauheitstäler wirken als Mikro-Kerben und erleichtern die Rissinitiierung. Polierte Oberflächen haben die höchste Ermüdungsfestigkeit." },
+  { tag: "Q36 · Ermüdung", a: false, q: "Eine Zugmittelspannung führt zu einer höheren Ermüdungsfestigkeit.",
+why: "Zugmittelspannungen halten Risse offen und fördern deren Wachstum — die ertragbare Amplitude sinkt (siehe Goodman-Diagramm). Druckmittelspannungen wären günstig." },
+  { tag: "Q36 · Ermüdung", a: true, q: "Wird ein Bauteil bei gleicher Geometrie proportional verkleinert, so erhöht sich seine Ermüdungsfestigkeit.",
+why: "Grösseneffekt: Ein kleineres Volumen bzw. eine kleinere Oberfläche enthält statistisch weniger kritische Defekte — die Ermüdungsfestigkeit steigt." },
+  { tag: "Q36 · Ermüdung", a: true, q: "Die Einführung von Druckeigenspannungen erhöht die Ermüdungsfestigkeit.",
+why: "Druckeigenspannungen an der Oberfläche (z. B. durch Kugelstrahlen) drücken Risse zu und verzögern Initiierung und Wachstum." },
+  { tag: "Q37 · Thermische Eigenschaften", a: false, q: "Typischerweise ist die Wärmekapazität bei konstantem Volumen (Cv) grösser als die Wärmekapazität bei konstantem Druck (Cp).",
+why: "Es gilt Cp ≥ Cv: Bei konstantem Druck muss zusätzlich Ausdehnungsarbeit geleistet werden, daher braucht man mehr Wärme pro Grad." },
+  { tag: "Q37 · Thermische Eigenschaften", a: true, q: "Nach dem Dulong-Petit-Gesetz nähert sich die molare Wärmekapazität vieler Festkörper bei hohen Temperaturen ungefähr 3R.",
+why: "Bei hohen Temperaturen sind alle 3 Schwingungsfreiheitsgrade (je kinetisch + potenziell) voll angeregt: Cm → 3R ≈ 25 J/(mol·K)." },
+  { tag: "Q37 · Thermische Eigenschaften", a: true, q: "Die Wärmekapazität beschreibt die Fähigkeit eines Materials, Wärme aufzunehmen.",
+why: "Definition: C = dQ/dT — wie viel Wärme nötig ist, um die Temperatur um 1 K zu erhöhen." },
+  { tag: "Q37 · Thermische Eigenschaften", a: false, q: "Bei Raumtemperatur besitzen Polymere im Allgemeinen eine geringere spezifische Wärmekapazität als Metalle und Keramiken.",
+why: "Pro Masse ist es umgekehrt: Polymere bestehen aus leichten Atomen (viele Mole pro kg) und haben typischerweise die höchste spezifische Wärmekapazität (~1–2 J/(g·K) vs. ~0.4–0.9 bei Metallen)." },
+  { tag: "Q38 · Thermische Eigenschaften", a: true, q: "Sowohl das Einstein- als auch das Debye-Modell nähern sich bei hohen Temperaturen dem Dulong-Petit-Gesetz an.",
+why: "Beide Modelle liefern im Hochtemperaturlimit die klassische Grenze 3R — sie unterscheiden sich nur bei tiefen Temperaturen." },
+  { tag: "Q38 · Thermische Eigenschaften", a: true, q: "Im Einstein-Modell haben die Schwingungen aller Teilchen dieselbe Frequenz.",
+why: "Einstein modelliert alle Atome als unabhängige Oszillatoren mit einer einzigen Frequenz ωE — das ist die zentrale (vereinfachende) Annahme." },
+  { tag: "Q38 · Thermische Eigenschaften", a: true, q: "Das Debye-Modell berücksichtigt ein kontinuierliches Spektrum von Schwingungsfrequenzen bis zu einer maximalen Debye-Frequenz.",
+why: "Debye behandelt die Gitterschwingungen als elastische Wellen mit kontinuierlicher Frequenzverteilung bis zur Abschneidefrequenz ωD." },
+  { tag: "Q38 · Thermische Eigenschaften", a: false, q: "Das Einstein-Modell sagt einen langsameren Abfall der Wärmekapazität bei tiefen Temperaturen voraus, als experimentell beobachtet wird.",
+why: "Das Einstein-Modell fällt bei tiefen T exponentiell — also zu schnell. Experimentell (und bei Debye) gilt das langsamere T³-Gesetz." },
+  { tag: "Q39 · Thermische Eigenschaften", a: true, q: "Die thermische Ausdehnung eines Materials ist die Folge der Asymmetrie des Bindungspotenzials.",
+why: "Weil die Potenzialmulde asymmetrisch ist, verschiebt sich der mittlere Atomabstand mit zunehmender Schwingungsamplitude (Temperatur) zu grösseren Werten. Ein perfekt symmetrisches Potenzial gäbe keine Ausdehnung." },
+  { tag: "Q39 · Thermische Eigenschaften", a: false, q: "Eine hohe Bindungsenergie korreliert mit einem hohen Wärmeausdehnungskoeffizienten.",
+why: "Umgekehrt: Tiefe, steile Potenzialmulden (starke Bindung, z. B. Keramiken, Wolfram) sind „symmetrischer\" und dehnen sich wenig aus. Schwach gebundene Stoffe dehnen sich stark aus." },
+  { tag: "Q39 · Thermische Eigenschaften", a: false, q: "Polymere weisen aufgrund ihrer starken C-C-Atombindungen typischerweise kleinere Wärmeausdehnungskoeffizienten auf als Metalle.",
+why: "Die Ausdehnung von Polymeren wird von den schwachen Bindungen zwischen den Ketten dominiert, nicht von den C-C-Bindungen entlang der Kette. Polymere haben deshalb deutlich grössere α als Metalle." },
+  { tag: "Q39 · Thermische Eigenschaften", a: false, q: "Der Wärmeausdehnungskoeffizient ist definitionsgemäss für alle Richtungen eines Materials gleich.",
+why: "α ist im Allgemeinen ein Tensor: Anisotrope Kristalle (z. B. hcp, Graphit) dehnen sich richtungsabhängig unterschiedlich aus. Nur isotrope Materialien haben ein richtungsunabhängiges α." },
+  { tag: "Q40 · Thermische Eigenschaften", a: true, q: "Die Thermoschockbeständigkeit (TSR) ist eine zusammengesetzte Eigenschaft, die von mehreren grundlegenden thermischen und mechanischen Merkmalen abhängt.",
+why: "TSR kombiniert Festigkeit, E-Modul, Ausdehnungskoeffizient und Wärmeleitfähigkeit: R ∝ σf·λ/(E·α)." },
+  { tag: "Q40 · Thermische Eigenschaften", a: false, q: "Eine hohe TSR wird durch ein hohes Elastizitätsmodul begünstigt.",
+why: "E steht im Nenner: Ein hoher E-Modul erzeugt bei gleicher behinderter Dehnung höhere Thermospannungen — schlecht für die Thermoschockbeständigkeit." },
+  { tag: "Q40 · Thermische Eigenschaften", a: false, q: "Die TSR ist umgekehrt proportional zur Versagensspannung.",
+why: "Die Versagensspannung steht im Zähler: Je mehr Spannung das Material erträgt, desto besser übersteht es Thermoschocks — TSR ist proportional zu σf." },
+  { tag: "Q40 · Thermische Eigenschaften", a: false, q: "Um einen grossen maximalen Temperatursprung zu ermöglichen, sollte der Wärmeausdehnungskoeffizient maximiert werden.",
+why: "α steht im Nenner: Grosse Ausdehnung erzeugt grosse Thermospannungen. Für hohe TSR braucht es ein möglichst kleines α (z. B. Quarzglas)." },
+  { tag: "Q42 · Thermische Eigenschaften", a: false, q: "Der Wärmeausdehnungskoeffizient kann direkt mit der Laser-Flash-Methode bestimmt werden.",
+why: "Laser-Flash misst den Temperaturverlauf der Rückseite nach einem Energiepuls — daraus folgt die Temperaturleitfähigkeit. Ausdehnung misst man mit einem Dilatometer." },
+  { tag: "Q42 · Thermische Eigenschaften", a: true, q: "Die Temperaturleitfähigkeit kann direkt mit der Laser-Flash-Methode bestimmt werden.",
+why: "Aus der Zeit bis zum halben Temperaturanstieg der Probenrückseite folgt direkt die Temperaturleitfähigkeit: a = 0.1388·d²/t½." },
+  { tag: "Q42 · Thermische Eigenschaften", a: false, q: "Die Wärmekapazität kann direkt mit der Laser-Flash-Methode bestimmt werden.",
+why: "cp geht nur indirekt ein (λ = a·ρ·cp) und muss separat bestimmt werden (z. B. per DSC oder Vergleichsprobe) — keine direkte Messgrösse des Laser-Flash." },
+  { tag: "Q42 · Thermische Eigenschaften", a: false, q: "Die Thermoschockbeständigkeit kann direkt mit der Laser-Flash-Methode bestimmt werden.",
+why: "TSR ist eine zusammengesetzte Kenngrösse aus mehreren Eigenschaften und keine direkte Messgrösse irgendeiner einzelnen Methode." },
+  { tag: "Q43 · Elektrische Eigenschaften", a: false, q: "Das Wiedemann-Franzsche Gesetz beschreibt das Verhältnis zwischen elektrischer und thermischer Leitfähigkeit in Halbleitern.",
+why: "Es gilt für Metalle, wo dieselben freien Elektronen Ladung und Wärme transportieren (λ/σ = L·T). In Halbleitern tragen Phononen wesentlich zur Wärmeleitung bei — das Gesetz gilt dort nicht." },
+  { tag: "Q43 · Elektrische Eigenschaften", a: false, q: "Im klassischen Drude-Modell der elektrischen Leitfähigkeit werden alle Elektronen in Metallen als freies Elektronengas beschrieben.",
+why: "Nur die Valenz- bzw. Leitungselektronen werden als freies Elektronengas behandelt — die Rumpfelektronen bleiben an die Ionen gebunden." },
+  { tag: "Q43 · Elektrische Eigenschaften", a: true, q: "Metalle weisen bei grösserer Korngrösse in der Regel eine höhere elektrische Leitfähigkeit auf.",
+why: "Korngrenzen streuen Elektronen. Grössere Körner = weniger Korngrenzen pro Weglänge = weniger Streuung = höhere Leitfähigkeit." },
+  { tag: "Q43 · Elektrische Eigenschaften", a: false, q: "Für die elektrische Leitfähigkeit von Halbleitern ist die Beweglichkeit der Ladungsträger wichtiger als deren Anzahl.",
+why: "Bei Halbleitern dominiert die Ladungsträgerdichte: Sie ändert sich mit Temperatur und Dotierung exponentiell über viele Grössenordnungen, die Beweglichkeit nur moderat." },
+  { tag: "Q44 · Elektrische Eigenschaften", a: false, q: "In Halbleitern entstehen freie Ladungsträger durch thermische Anregung von Elektronen aus dem Leitungsband in das Valenzband.",
+why: "Die Richtung ist vertauscht: Elektronen werden vom Valenzband ins Leitungsband angeregt (und hinterlassen Löcher im Valenzband)." },
+  { tag: "Q44 · Elektrische Eigenschaften", a: true, q: "Intrinsische Halbleiter stammen typischerweise aus der IV. Hauptgruppe des Periodensystems.",
+why: "Silizium und Germanium (Gruppe IV) sind die klassischen Elementhalbleiter — vier Valenzelektronen, kovalentes Diamantgitter." },
+  { tag: "Q44 · Elektrische Eigenschaften", a: false, q: "Halbleiter sind durch eine Bandlücke gekennzeichnet, die kleiner als etwa 20 eV ist.",
+why: "Die übliche Grenze liegt bei etwa 3 eV: Darunter Halbleiter, darüber Isolator. 20 eV ist viel zu gross — selbst typische Isolatoren liegen unter ~10 eV." },
+  { tag: "Q44 · Elektrische Eigenschaften", a: true, q: "Die Fermi-Energie liegt bei 0 K in einem (intrinsischen) Halbleiter typischerweise in der Mitte der Bandlücke.",
+why: "Bei 0 K ist das Valenzband voll, das Leitungsband leer — das Fermi-Niveau liegt beim intrinsischen Halbleiter (nahezu) in der Mitte der Bandlücke." },
+  { tag: "Q45 · Elektrische Eigenschaften", a: true, q: "Supraleitung tritt auf, wenn ein Material unterhalb einer kritischen Temperatur elektrischen Strom ohne Widerstand leitet.",
+why: "Unterhalb Tc verschwindet der elektrische Widerstand vollständig — das definierende Merkmal der Supraleitung." },
+  { tag: "Q45 · Elektrische Eigenschaften", a: false, q: "Der Effekt der Supraleitung ist von einem äusseren Magnetfeld unabhängig.",
+why: "Oberhalb eines kritischen Magnetfelds Hc bricht die Supraleitung zusammen. Tc, Hc und jc spannen gemeinsam den supraleitenden Zustandsraum auf." },
+  { tag: "Q45 · Elektrische Eigenschaften", a: true, q: "Es existiert eine maximale Stromdichte, oberhalb derer ein Supraleiter seinen supraleitenden Zustand verliert.",
+why: "Übersteigt die Stromdichte jc, erzeugt der Strom ein zu grosses Eigenfeld/zu viel Energie und der Supraleiter wird normalleitend." },
+  { tag: "Q45 · Elektrische Eigenschaften", a: false, q: "Reine supraleitende Metalle besitzen höhere kritische Temperaturen als intermetallische Supraleiter.",
+why: "Umgekehrt: Reine Metalle liegen bei wenigen Kelvin (Hg: 4.2 K, Nb: 9.3 K), intermetallische Verbindungen wie Nb₃Sn (~18 K) und erst recht keramische Supraleiter deutlich höher." },
+  { tag: "Q46 · Elektrische Eigenschaften", a: true, q: "Die Ionenpolarisation tritt in ionischen Kristallen auf, wenn sich positive und negative Ionen gegeneinander verschieben.",
+why: "Im E-Feld verschieben sich Kationen- und Anionen-Untergitter gegeneinander — das erzeugt ein Dipolmoment (Ionenpolarisation)." },
+  { tag: "Q46 · Elektrische Eigenschaften", a: false, q: "Die Elektronenpolarisation hat eine sehr kurze Relaxationszeit und ist damit der langsamste Polarisationsmechanismus.",
+why: "Der Satz widerspricht sich: Eine sehr kurze Relaxationszeit bedeutet, dass die Elektronenpolarisation der schnellste Mechanismus ist (folgt bis zu optischen Frequenzen)." },
+  { tag: "Q46 · Elektrische Eigenschaften", a: false, q: "Grenzflächenpolarisation tritt typischerweise nur bei hohen Frequenzen auf.",
+why: "Grenzflächen-/Raumladungspolarisation braucht die Wanderung von Ladungsträgern über grössere Distanzen — sie ist der langsamste Mechanismus und tritt nur bei niedrigen Frequenzen auf." },
+  { tag: "Q46 · Elektrische Eigenschaften", a: true, q: "Die Orientierungspolarisation zeigt eine starke Temperaturabhängigkeit und ist typisch für polare Moleküle wie Wasser.",
+why: "Permanente Dipole richten sich im Feld aus; thermische Bewegung wirkt dagegen (Curie-artiges 1/T-Verhalten) — typisch für polare Moleküle." },
+  { tag: "Q47 · Elektrische Eigenschaften", a: false, q: "Die Verbindung separat hergestellter n- und p-Halbleiter führt zu effizienteren Gleichrichtern als ein einzelner Kristall mit unterschiedlich dotierten Bereichen.",
+why: "Ein p-n-Übergang muss in einem durchgehenden Kristall dotiert werden. Zwei zusammengefügte Kristalle hätten eine defektreiche Grenzfläche, die die Funktion massiv verschlechtert." },
+  { tag: "Q47 · Elektrische Eigenschaften", a: false, q: "Der Lawinendurchbruch führt im Sperrbetrieb zu einem starken Anstieg der Leitfähigkeit des p-n-Übergangs.",
+why: "Laut Musterlösung falsch: Beim Lawinendurchbruch steigt der Sperrstrom schlagartig durch Stossionisation (Ladungsträgermultiplikation im Feld) — die Leitfähigkeit des Halbleitermaterials selbst ändert sich dabei nicht." },
+  { tag: "Q47 · Elektrische Eigenschaften", a: true, q: "Im Sperrbereich eines p-n-Übergangs ist der Stromfluss sehr gering.",
+why: "In Sperrrichtung verbreitert sich die Raumladungszone und nur ein winziger Sperrsättigungsstrom (Minoritätsträger) fliesst." },
+  { tag: "Q47 · Elektrische Eigenschaften", a: false, q: "Bei angelegter Durchlassspannung werden die Ladungsträger von der Grenzfläche weggezogen, was zu einer Polarisation führt.",
+why: "In Durchlassrichtung werden die Majoritätsträger zur Grenzfläche hin getrieben, die Raumladungszone schrumpft und Strom fliesst. Das Wegziehen der Träger beschreibt die Sperrrichtung." },
+  { tag: "Q48 · Elektrische Eigenschaften", a: false, q: "Innerhalb einer ferroelektrischen Domäne sind die Dipole antiparallel ausgerichtet.",
+why: "Innerhalb einer Domäne sind die Dipole parallel ausgerichtet — das definiert die Domäne. Antiparallele Ordnung wäre Antiferroelektrizität." },
+  { tag: "Q48 · Elektrische Eigenschaften", a: false, q: "Die Sättigungspolarisation ist der Anteil der Polarisation, der nach Entfernen des elektrischen Feldes bestehen bleibt.",
+why: "Das beschreibt die remanente Polarisation Pr. Die Sättigungspolarisation Ps ist der Maximalwert bei hohem Feld, wenn alle Domänen ausgerichtet sind." },
+  { tag: "Q48 · Elektrische Eigenschaften", a: true, q: "Der Übergang von ferroelektrischem zu paraelektrischem Verhalten erfolgt bei der Curie-Temperatur.",
+why: "Oberhalb der Curie-Temperatur verschwindet die spontane Polarisation (Strukturänderung) und das Material wird paraelektrisch — analog zum Ferromagnetismus." },
+  { tag: "Q48 · Elektrische Eigenschaften", a: true, q: "Ferroelektrika sind ein spezieller Fall des pyroelektrischen Verhaltens, welches wiederum eine Unterklasse des piezoelektrischen Verhaltens ist.",
+why: "Hierarchie: piezoelektrisch ⊃ pyroelektrisch ⊃ ferroelektrisch. Jedes Ferroelektrikum ist pyro- und piezoelektrisch, aber nicht umgekehrt." },
+  { tag: "Q49 · Magnetische Eigenschaften", a: false, q: "Das Bohrsche Magneton repräsentiert das magnetische Moment des Protons.",
+why: "Das Bohrsche Magneton μB = eħ/(2me) ist das elementare magnetische Moment des Elektrons. Das Kernmagneton (Proton) ist ~1836-mal kleiner." },
+  { tag: "Q49 · Magnetische Eigenschaften", a: true, q: "Das Bahnmoment entsteht durch die Bewegung der Elektronen um den Atomkern.",
+why: "Die Umlaufbewegung des Elektrons entspricht einem Kreisstrom, der ein magnetisches Bahnmoment erzeugt." },
+  { tag: "Q49 · Magnetische Eigenschaften", a: true, q: "Das magnetische Moment eines Materials ergibt sich im Wesentlichen aus den Spin- und Bahnmomenten der Elektronen.",
+why: "Spin- und Bahnmomente der Elektronen dominieren; Kernmomente sind um Grössenordnungen kleiner und praktisch vernachlässigbar." },
+  { tag: "Q49 · Magnetische Eigenschaften", a: true, q: "Beim Diamagnetismus gibt es kein permanentes magnetisches Moment.",
+why: "Diamagnete haben keine permanenten Momente — das äussere Feld induziert lediglich schwache, entgegengerichtete Momente (χ < 0, z. B. Cu, Bi, H₂O)." },
+  { tag: "Q50 · Magnetische Eigenschaften", a: false, q: "Ein Ferromagnet verliert oberhalb der Curie-Temperatur seine magnetische Ordnung und wird diamagnetisch.",
+why: "Oberhalb Tc wird er paramagnetisch (ungeordnete, aber vorhandene Momente, Curie-Weiss-Verhalten) — nicht diamagnetisch." },
+  { tag: "Q50 · Magnetische Eigenschaften", a: true, q: "Beim Ferromagnetismus richten sich die Momente im Feld parallel (domänenweise) aus und bleiben auch ohne Feld ausgerichtet.",
+why: "Die Austauschwechselwirkung hält die parallele Ordnung innerhalb der Domänen auch ohne äusseres Feld aufrecht — daher Remanenz." },
+  { tag: "Q50 · Magnetische Eigenschaften", a: true, q: "Eine positive Austauschwechselwirkung führt zu ferromagnetischer Ordnung.",
+why: "Positives Austauschintegral → parallele Spinausrichtung ist energetisch günstig → Ferromagnetismus. (Negativ → antiparallel → Antiferromagnetismus.)" },
+  { tag: "Q50 · Magnetische Eigenschaften", a: true, q: "Ferromagnetismus erfordert Atome mit teilweise gefüllten Orbitalen.",
+why: "Nur ungepaarte Elektronen (z. B. in den 3d-Schalen von Fe, Co, Ni) liefern permanente Nettomomente — volle Schalen kompensieren sich." },
+  { tag: "Q51 · Magnetische Eigenschaften", a: true, q: "Weichmagnetische Werkstoffe zeichnen sich durch eine sehr hohe relative Permeabilität aus.",
+why: "Weichmagnete lassen sich schon mit kleinen Feldern stark magnetisieren — µr bis 10⁵–10⁶ (z. B. Permalloy)." },
+  { tag: "Q51 · Magnetische Eigenschaften", a: false, q: "Die Koerzitivfeldstärke von Weichmagneten ist typischerweise hoch.",
+why: "„Weich\" bedeutet gerade kleine Koerzitivfeldstärke: leicht ummagnetisierbar, geringe Hystereseverluste. Hohe Hc kennzeichnet Hartmagnete." },
+  { tag: "Q51 · Magnetische Eigenschaften", a: true, q: "Permalloy und FeSi sind Beispiele für Weichmagnete.",
+why: "Permalloy (NiFe) und FeSi-Elektroblech sind klassische Weichmagnete für Trafos, Motoren und Abschirmungen." },
+  { tag: "Q51 · Magnetische Eigenschaften", a: true, q: "Weichmagnete haben enge Hystereseschleifen.",
+why: "Kleine Koerzitivfeldstärke = schmale Schleife = kleine eingeschlossene Fläche = geringe Ummagnetisierungsverluste pro Zyklus." },
+  { tag: "Q53 · Magnetische Eigenschaften", a: true, q: "Die magnetische Anisotropie beschreibt die Richtungsabhängigkeit der Magnetisierbarkeit eines Kristalls in Bezug auf seine Kristallachsen.",
+why: "Es gibt leichte und harte Magnetisierungsrichtungen relativ zu den Kristallachsen (z. B. Fe: <100> leicht, <111> hart)." },
+  { tag: "Q53 · Magnetische Eigenschaften", a: true, q: "Die magnetokristalline Energie ist die zusätzliche Energie, die erforderlich ist, um ein ferromagnetisches Material entlang einer magnetisch harten Kristallrichtung zu magnetisieren.",
+why: "Genau: Sie entspricht der Fläche zwischen den Magnetisierungskurven der leichten und der harten Richtung." },
+  { tag: "Q53 · Magnetische Eigenschaften", a: true, q: "Die Formanisotropie entsteht durch das Entmagnetisierungsfeld, das durch die Geometrie des Körpers und seine Oberfläche bestimmt wird.",
+why: "Die Probenform bestimmt das Entmagnetisierungsfeld: Entlang der langen Achse ist es klein — dort magnetisiert sich der Körper leichter." },
+  { tag: "Q53 · Magnetische Eigenschaften", a: false, q: "Magnetische Anisotropie tritt ausschliesslich in kristallinen Festkörpern auf und kann in amorphen Materialien nicht existieren.",
+why: "Auch amorphe Materialien zeigen Anisotropie — z. B. Formanisotropie oder spannungsinduzierte Anisotropie brauchen kein Kristallgitter." },
+  { tag: "Q54 · Magnetische Eigenschaften", a: false, q: "Magnetostriktion ist die irreversible Längenänderung eines Körpers beim Anlegen eines Magnetfelds.",
+why: "Magnetostriktion ist reversibel: Wird das Feld entfernt, geht die Längenänderung zurück. Es ist eine elastische Gitterverzerrung, keine bleibende Verformung." },
+  { tag: "Q54 · Magnetische Eigenschaften", a: true, q: "Die Beschreibung der Magnetostriktion ist in ihrer mathematischen Formulierung analog zum piezoelektrischen Effekt.",
+why: "Beide koppeln ein Feld an eine mechanische Dehnung mit analogen Tensor-Gleichungen — magnetisch statt elektrisch." },
+  { tag: "Q54 · Magnetische Eigenschaften", a: true, q: "Magnetostriktion wird verursacht durch die Umorientierung von Domänen.",
+why: "Beim Ausrichten der Domänen im Feld dreht sich die spontane Gitterverzerrung mit — makroskopisch ändert sich die Länge." },
+  { tag: "Q54 · Magnetische Eigenschaften", a: false, q: "Magnetostriktive Effekte treten nur bei sehr hohen Temperaturen auf.",
+why: "Magnetostriktion existiert im gesamten ferromagnetischen Bereich, also unterhalb der Curie-Temperatur — auch bei Raumtemperatur (z. B. Trafobrummen)." },
+  { tag: "Q55 · Optische Eigenschaften", a: true, q: "Die Strahlenoptik wird verwendet, um einfache optische Elemente wie Spiegel und Linsen zu beschreiben.",
+why: "Für Spiegel, Linsen und Prismen genügt die geometrische Optik (Strahlen + Brechungs-/Reflexionsgesetz) vollkommen." },
+  { tag: "Q55 · Optische Eigenschaften", a: false, q: "Die Strahlenoptik als Näherung der Wellenoptik ist in der Lage, Beugung zu erklären.",
+why: "Beugung ist ein reines Welleneffekt-Phänomen. Die Strahlenoptik vernachlässigt gerade den Wellencharakter und kann Beugung (und Interferenz) nicht beschreiben." },
+  { tag: "Q55 · Optische Eigenschaften", a: true, q: "Die Strahlenoptik ist anwendbar, wenn der Strahldurchmesser viel grösser als die Wellenlänge ist.",
+why: "Die geometrische Optik ist der Grenzfall λ → 0: Sie gilt, solange alle Abmessungen (Blenden, Strahldurchmesser) gross gegen die Wellenlänge sind." },
+  { tag: "Q55 · Optische Eigenschaften", a: true, q: "Inhomogene Medien zeichnen sich durch einen positionsabhängigen Brechungsindex aus.",
+why: "Definition: n = n(x). Lichtstrahlen laufen darin gekrümmt (z. B. Gradientenindexfasern, Luftflimmern)." },
+  { tag: "Q56 · Optische Eigenschaften", a: false, q: "Materialien, die Licht mit relativ geringer Absorption und Reflexion übertragen, werden als transluzent bezeichnet.",
+why: "Das beschreibt transparente Materialien. Transluzent bedeutet lichtdurchlässig, aber stark streuend — man sieht nicht klar hindurch." },
+  { tag: "Q56 · Optische Eigenschaften", a: false, q: "Undurchsichtige Materialien reflektieren praktisch das gesamte Licht.",
+why: "Opak heisst nur: nichts wird durchgelassen. Das Licht kann auch absorbiert statt reflektiert werden (z. B. schwarzer Lack: opak, reflektiert fast nichts)." },
+  { tag: "Q56 · Optische Eigenschaften", a: true, q: "Transluzente Materialien lassen Licht durch, streuen es jedoch im Inneren so stark, dass dahinterliegende Objekte nicht klar erkennbar sind.",
+why: "Genau die Definition von transluzent — z. B. Milchglas oder viele teilkristalline Polymere: hell, aber unscharf." },
+  { tag: "Q56 · Optische Eigenschaften", a: true, q: "Transparente Materialien sind durch sehr geringe Absorption und geringe Reflexion gekennzeichnet, sodass Licht weitgehend ungestreut hindurchtritt.",
+why: "Transparenz = wenig Absorption + wenig Reflexion + kaum Streuung → klares Durchsehen (z. B. Fensterglas)." },
+  { tag: "Q57 · Optische Eigenschaften", a: true, q: "Der Brechungsindex ist definiert als das Verhältnis der Lichtgeschwindigkeit im Vakuum zur Lichtgeschwindigkeit im Medium.",
+why: "n = c0/cMedium. Da Licht im Medium langsamer ist, ist n > 1." },
+  { tag: "Q57 · Optische Eigenschaften", a: true, q: "Der Brechungsindex eines Materials im sichtbaren Spektralbereich ist grösser als 1.",
+why: "Im Sichtbaren breitet sich Licht in Materie langsamer aus als im Vakuum → n > 1 (Glas ~1.5, Wasser 1.33, Diamant 2.42)." },
+  { tag: "Q57 · Optische Eigenschaften", a: false, q: "Ein hoher Brechungsindex impliziert, dass ein Material optisch transparent ist.",
+why: "n sagt nichts über Absorption aus. Metalle haben hohe (komplexe) Brechungsindizes und sind trotzdem undurchsichtig; hoher n erhöht sogar die Reflexion." },
+  { tag: "Q57 · Optische Eigenschaften", a: false, q: "Im Rahmen der klassischen Elektrodynamik ist der Brechungsindex gleich der Permittivitätszahl εr.",
+why: "Es gilt n = √(εr·µr) ≈ √εr (für µr ≈ 1) — also die Wurzel der Permittivitätszahl, nicht εr selbst." },
+  { tag: "Q58 · Optische Eigenschaften", a: true, q: "Zur Erzeugung einer Besetzungsinversion ist mindestens ein Drei-Niveau-Lasersystem erforderlich.",
+why: "Mit nur zwei Niveaus kann Pumpen höchstens Gleichbesetzung erreichen (Absorption = stimulierte Emission). Erst ein drittes Niveau ermöglicht Inversion." },
+  { tag: "Q58 · Optische Eigenschaften", a: true, q: "Stimulierte Emission führt zur Verstärkung einer kohärenten Lichtwelle gleicher Frequenz, Phase und Ausbreitungsrichtung.",
+why: "Das stimulierende und das emittierte Photon sind identisch in Frequenz, Phase, Polarisation und Richtung — Grundlage der Laserverstärkung." },
+  { tag: "Q58 · Optische Eigenschaften", a: false, q: "Für den Laserbetrieb muss die spontane Emission gegenüber der stimulierten Emission überwiegen.",
+why: "Umgekehrt: Laserbetrieb erfordert, dass die stimulierte Emission dominiert — spontane Emission ist inkohärent und nur Rauschen/Startsignal." },
+  { tag: "Q58 · Optische Eigenschaften", a: false, q: "Der Resonator ist ein optionales Bauteil, das lediglich der Frequenzselektion dient.",
+why: "Der Resonator ist essenziell: Er führt das Licht mehrfach durch das Verstärkungsmedium (Rückkopplung) und ermöglicht so erst die Selbstverstärkung zum Laserstrahl." },
+  { tag: "Q59 · Optische Eigenschaften", a: true, q: "Im Drude-Modell hängt die komplexe Permittivität eines Metalls wesentlich von der Plasmafrequenz ab, welche durch die Dichte der freien Elektronen bestimmt wird.",
+why: "ε(ω) = 1 − ωp²/ω² (kollisionsfrei), mit ωp² ∝ ne — die Elektronendichte legt die Plasmafrequenz und damit das optische Verhalten fest." },
+  { tag: "Q59 · Optische Eigenschaften", a: false, q: "Für Frequenzen oberhalb der Plasmafrequenz ist der Brechungsindex rein imaginär, was zu starker Reflexion führt.",
+why: "Vertauscht: Unterhalb ωp ist n imaginär → Totalreflexion (Metallglanz). Oberhalb ωp wird n reell → das Metall wird durchlässig (z. B. UV-Transparenz von Alkalimetallen)." },
+  { tag: "Q59 · Optische Eigenschaften", a: true, q: "Für ein kollisionsfreies Plasma wird der Reflexionsgrad gleich eins, sobald die Anregungsfrequenz unterhalb der Plasmafrequenz liegt.",
+why: "Für ω < ωp ist ε negativ, n rein imaginär — die Welle kann nicht eindringen und wird vollständig reflektiert (R = 1 ohne Dämpfung)." },
+  { tag: "Q59 · Optische Eigenschaften", a: false, q: "Metalle lassen sich leicht mit Lasern bearbeiten, weil ihre Plasmafrequenzen deutlich höher sind als die Frequenzen üblicher Laserstrahlung.",
+why: "Gerade weil ωLaser < ωp, reflektieren Metalle den Laserstrahl stark — das erschwert die Laserbearbeitung (nur der kleine absorbierte Anteil wirkt)." },
+  { tag: "Q62 · Degradation von Werkstoffen", a: true, q: "Die Stribeck-Kurve beschreibt die Abhängigkeit der Reibungszahl vom Schmierungszustand bzw. von Betriebsparametern wie Geschwindigkeit, Viskosität und Belastung.",
+why: "Die Stribeck-Kurve trägt die Reibungszahl über (η·v/F) auf und zeigt die Bereiche Grenz-, Misch- und hydrodynamische Schmierung." },
+  { tag: "Q62 · Degradation von Werkstoffen", a: true, q: "Im Bereich der hydrodynamischen Schmierung wird der Schmierstoff durch die Relativbewegung der Oberflächen in einen sich verengenden Spalt gezogen und baut dort einen tragenden Druck auf.",
+why: "Das ist das Prinzip des hydrodynamischen Schmierfilms: Der Keilspalt erzeugt Druck, der die Flächen vollständig trennt." },
+  { tag: "Q62 · Degradation von Werkstoffen", a: true, q: "Eine ausreichende Gleitgeschwindigkeit ist eine Voraussetzung für das Auftreten hydrodynamischer Schmierung.",
+why: "Ohne genügend Relativgeschwindigkeit wird nicht genug Schmierstoff in den Spalt gefördert — der Druckaufbau bricht zusammen (Mischreibung beim Anfahren)." },
+  { tag: "Q62 · Degradation von Werkstoffen", a: false, q: "Die Viskosität des Schmierstoffs hat keinen Einfluss auf den Aufbau des Schmierfilms.",
+why: "Die Viskosität ist ein zentraler Parameter der Stribeck-Kurve (η·v/F): Höhere Viskosität trägt mehr Last im hydrodynamischen Bereich." },
+  { tag: "Q63 · Degradation von Werkstoffen", a: true, q: "Adhäsiver Verschleiss entsteht durch die Bildung und das anschliessende Abscheren von Bindungen an den realen Kontaktflächen zweier Körper.",
+why: "An den Mikrokontakten verschweissen die Oberflächen lokal (Kaltverschweissung); beim Weitergleiten scheren diese Brücken ab und Material wird übertragen." },
+  { tag: "Q63 · Degradation von Werkstoffen", a: false, q: "Abrasiver Verschleiss basiert auf Ermüdung der Oberfläche durch wiederholte tribologische Beanspruchung.",
+why: "Das beschreibt Oberflächenzerrüttung (Ermüdungsverschleiss). Abrasion ist Mikropflügen/Mikrospanen durch harte Rauheitsspitzen oder Partikel." },
+  { tag: "Q63 · Degradation von Werkstoffen", a: true, q: "„Fressen\" ist eine typische Erscheinungsform des adhäsiven Verschleisses.",
+why: "Beim Fressen verschweissen die Flächen grossflächig adhäsiv (z. B. bei Schmierfilmabriss) — bis zum Blockieren des Kontakts." },
+  { tag: "Q63 · Degradation von Werkstoffen", a: true, q: "Tribochemische Reaktionen führen zur Bildung von Reaktionsschichten oder -partikeln.",
+why: "Reibenergie und frische Oberflächen aktivieren chemische Reaktionen mit dem Umgebungsmedium — es entstehen z. B. Oxidschichten oder Reaktionspartikel." },
+  { tag: "Q64 · Degradation von Werkstoffen", a: false, q: "Die reale Kontaktfläche ist oft um einen Faktor 10¹ bis 10⁴ grösser als die nominelle Fläche.",
+why: "Umgekehrt: Kontakt besteht nur an den Rauheitsspitzen — die reale Kontaktfläche ist um Faktor 10¹–10⁴ kleiner als die nominelle." },
+  { tag: "Q64 · Degradation von Werkstoffen", a: true, q: "Eine Metalloberfläche besteht im Querschnitt typischerweise aus mehreren Schichten, z. B. Adsorptionsschichten, Oxidschichten und der Beilby-Schicht.",
+why: "Reale Oberflächen sind geschichtet: aussen Adsorbate (Wasser, Kohlenwasserstoffe), darunter Oxid, dann die verformte Beilby-Schicht, dann Grundmaterial." },
+  { tag: "Q64 · Degradation von Werkstoffen", a: true, q: "Die nominelle Kontaktfläche entspricht der makroskopischen geometrischen Kontaktfläche der sich berührenden Körper.",
+why: "Die nominelle (scheinbare) Fläche ist die geometrische Überlappungsfläche — unabhängig davon, wo wirklich Kontakt besteht." },
+  { tag: "Q64 · Degradation von Werkstoffen", a: false, q: "Gestaltabweichungen 1. Ordnung beschreiben die Rauheit einer Oberfläche.",
+why: "1. Ordnung = Formabweichungen (Geradheit, Ebenheit). Welligkeit ist 2. Ordnung, Rauheit erst 3.–5. Ordnung." },
+  { tag: "Q65 · Degradation von Werkstoffen", a: true, q: "Lochfrass ist eine lokal begrenzte Form der Korrosion, die zu tiefen, punktförmigen Angriffen führen kann.",
+why: "Lochfrass (Pitting) entsteht bei lokal durchbrochener Passivschicht (oft durch Chloride) und bohrt tiefe, schwer erkennbare Löcher." },
+  { tag: "Q65 · Degradation von Werkstoffen", a: false, q: "Kontaktkorrosion tritt auf, wenn zwei Metalle mit gleichem elektrochemischem Potential elektrisch leitend miteinander verbunden sind.",
+why: "Kontaktkorrosion braucht unterschiedliche Potentiale: Das unedlere Metall wird zur Anode und löst sich auf. Bei gleichem Potential fliesst kein Korrosionsstrom." },
+  { tag: "Q65 · Degradation von Werkstoffen", a: true, q: "Spaltkorrosion entsteht häufig infolge eines Sauerstoffmangels im Inneren eines engen Spaltes.",
+why: "Im Spalt wird der Sauerstoff verbraucht und schlecht nachgeliefert — es bildet sich ein Belüftungselement, das den Spalt anodisch auflöst." },
+  { tag: "Q65 · Degradation von Werkstoffen", a: false, q: "Bei der Spaltkorrosion wirkt der sauerstoffreiche Bereich als Anode.",
+why: "Umgekehrt: Der sauerstoffreiche Bereich ist die Kathode (dort läuft die Sauerstoffreduktion), der sauerstoffarme Spalt ist die Anode und korrodiert." },
+  { tag: "Q66 · Degradation von Werkstoffen", a: true, q: "Die Wasserstoffabscheidung (Typ 2) tritt bevorzugt in sauren Elektrolyten auf.",
+why: "In sauren Lösungen sind viele H⁺-Ionen verfügbar: 2H⁺ + 2e⁻ → H₂ — die dominierende Kathodenreaktion bei niedrigem pH (Säurekorrosion)." },
+  { tag: "Q66 · Degradation von Werkstoffen", a: true, q: "Die Sauerstoffkorrosion (Typ 3) führt zur Bildung von Hydroxidionen OH⁻.",
+why: "O₂ + 2H₂O + 4e⁻ → 4OH⁻ — die Sauerstoffreduktion erzeugt Hydroxidionen (typisch in neutralen, belüfteten Medien)." },
+  { tag: "Q66 · Degradation von Werkstoffen", a: true, q: "Kathodische Metallabscheidung ist die Umkehrung der anodischen Metallauflösung.",
+why: "Me²⁺ + 2e⁻ → Me ist die Rückreaktion von Me → Me²⁺ + 2e⁻ (Prinzip der Galvanik)." },
+  { tag: "Q66 · Degradation von Werkstoffen", a: false, q: "In alkalischen Medien ist die Wasserstoffabscheidung die dominierende Reaktion.",
+why: "Bei hohem pH gibt es kaum H⁺ — dort dominiert die Sauerstoffreduktion. Wasserstoffabscheidung dominiert im Sauren." },
+  { tag: "Q67 · Degradation von Werkstoffen", a: true, q: "Verzunderung bezeichnet die Bildung vergleichsweise dicker Oxidschichten bei erhöhten Temperaturen.",
+why: "Zunder ist die dicke, oft mehrphasige Oxidschicht, die bei hohen Temperaturen auf Metallen (z. B. Stahl beim Schmieden) wächst." },
+  { tag: "Q67 · Degradation von Werkstoffen", a: false, q: "Eine Oxidationsreaktion verläuft spontan, wenn die freie Enthalpie ΔG0 der Reaktion positiv ist.",
+why: "Spontan läuft eine Reaktion bei negativem ΔG (thermodynamische Triebkraft). Positives ΔG bedeutet: läuft nicht freiwillig ab." },
+  { tag: "Q67 · Degradation von Werkstoffen", a: true, q: "Das parabolische Zeitgesetz beschreibt Oxidschichtwachstum, wenn der Stofftransport durch Diffusion durch die Oxidschicht kontrolliert wird.",
+why: "Je dicker die Schicht, desto länger der Diffusionsweg, desto langsamer das Wachstum: x² ∝ t — das parabolische Gesetz (dichte, schützende Schichten)." },
+  { tag: "Q67 · Degradation von Werkstoffen", a: true, q: "Das Wachstum sehr dünner Oxidschichten bei vielen Metallen bei vergleichsweise niedrigen Temperaturen (z. B. < 500 °C) lässt sich häufig durch ein logarithmisches Zeitgesetz beschreiben.",
+why: "Bei tiefen Temperaturen wachsen dünne Schichten (feldunterstützter Ionentransport) zunächst schnell und stagnieren dann — logarithmisches Zeitgesetz." },
+  { tag: "Q68 · Degradation von Werkstoffen", a: true, q: "Aktiver Korrosionsschutz kann durch die Auswahl geeigneter Werkstoffe erfolgen.",
+why: "Aktiver Schutz greift in das Korrosionssystem ein — dazu zählt die Wahl beständiger Werkstoffe (auch kathodischer Schutz, Inhibitoren, Mediengestaltung)." },
+  { tag: "Q68 · Degradation von Werkstoffen", a: true, q: "Passiver Korrosionsschutz isoliert die Oberfläche durch Überzüge von der Umgebung.",
+why: "Passiver Schutz trennt Werkstoff und Medium als Barriere: Lacke, Beschichtungen, Emaillierung, Verzinkung als Überzug." },
+  { tag: "Q68 · Degradation von Werkstoffen", a: false, q: "Inhibitoren zählen zum passiven Korrosionsschutz.",
+why: "Inhibitoren werden dem Medium zugesetzt und greifen aktiv in die elektrochemischen Reaktionen ein — sie gehören zum aktiven Korrosionsschutz." },
+  { tag: "Q68 · Degradation von Werkstoffen", a: true, q: "Eine korrosionsschutzgerechte Konstruktion vermeidet Toträume und stagnierende Medien.",
+why: "Toträume, Spalte und stehende Flüssigkeiten begünstigen Spalt- und Ablagerungskorrosion — gutes Design lässt Medien ablaufen und ist gut belüftet." }
+];
+
+const QUESTIONS_FD2 = [
+  { tag: "9.1 · Potentialströmungen", a: false, q: "Da die Laplace-Gleichung linear ist, dürfen Potential, Stromfunktion, Geschwindigkeitsfeld und auch das Druckfeld einzelner Potentialströmungen additiv zu einer neuen Lösung überlagert werden.",
+why: "Superposition gilt für Φ, Ψ und u, aber nicht für den Druck: Der Zusammenhang zwischen Druck und Geschwindigkeit über die Bernoulli-Gleichung ist nichtlinear (Term ½(∇Φ)²)." },
+  { tag: "9.2 · Potentialströmungen", a: false, q: "Der spezielle Satz von Bernoulli für drehungsfreie Strömungen gilt nur für reibungsfreie Fluide.",
+why: "Der Satz gilt für drehungsfreie Strömungen sowohl für reibungsfreie als auch für reibungsbehaftete Newtonsche Fluide — Bedingung ist rot u = 0, nicht Reibungsfreiheit. Der allgemeine Satz von Bernoulli dagegen setzt Reibungsfreiheit voraus." },
+  { tag: "9.3 · Potentialströmungen", a: false, q: "Beim allgemeinen Satz von Bernoulli ist die Bernoulli-Konstante im gesamten Strömungsfeld gleich.",
+why: "Der allgemeine Satz gilt nur entlang einer Stromlinie; die Konstante ist i.A. von Stromlinie zu Stromlinie verschieden. Nur bei drehungsfreier Strömung (Potentialströmung) ist B im ganzen Feld konstant." },
+  { tag: "9.4 · Potentialströmungen", a: true, q: "Mit einer Neumann-Randbedingung (Vorgabe von ∂Φ/∂n auf dem Rand) ist das Potential nur bis auf eine additive Konstante bestimmt — das Geschwindigkeitsfeld ist dennoch eindeutig.",
+why: "Die additive Konstante fällt beim Gradienten u = ∇Φ weg und ist physikalisch belanglos. Die Neumann-Bedingung entspricht der Vorgabe der Normalgeschwindigkeit n·u am Rand." },
+  { tag: "9.5 · Potentialströmungen", a: false, q: "An einer festen, ruhenden Wand erfüllt eine Potentialströmung sowohl die kinematische Bedingung u·n = 0 als auch die Haftbedingung.",
+why: "Nur die Normalkomponente verschwindet (Wand wird nicht durchströmt). Die Haftbedingung ist i.A. nicht erfüllbar: Die Tangentialkomponente bleibt endlich, das Fluid gleitet entlang der Wand." },
+  { tag: "9.6 · Potentialströmungen", a: true, q: "Jede Stromlinie einer Potentialströmung kann als feste Berandung eines Körpers aufgefasst werden.",
+why: "Da die Geschwindigkeitskomponente normal zur Stromlinie verschwindet, erfüllt jede Stromlinie die Wandbedingung u·n = 0. Darauf beruht die Konstruktion von Körperumströmungen durch Superposition (z.B. Halbkörper, Ogive, Zylinder)." },
+  { tag: "9.7 · Potentialströmungen", a: true, q: "Der Druckbeiwert cp steigt vom Wert 0 im Unendlichen auf seinen Maximalwert 1 im Staupunkt und kann stromab davon negative Werte annehmen.",
+why: "cp = 1 − |u|²/u∞². Im Staupunkt (u = 0) gilt cp = 1 (Maximum), im Unendlichen 0. Wo |u| > u∞ (z.B. am Dickenmaximum des Zylinders, |u| = 2u∞ → cp = −3) wird cp negativ." },
+  { tag: "9.8 · Potentialströmungen", a: false, q: "Für die Staustromlinie gilt stets Ψ = 0.",
+why: "Es gilt Ψ = Ψ(xs) = const — der Wert der Stromfunktion im Staupunkt, der nicht null sein muss. Die Stromfunktion ist ohnehin nur bis auf eine Konstante festgelegt." },
+  { tag: "9.9 · Potentialströmungen", a: false, q: "Der Volumenstrom zwischen zwei Stromlinien beträgt V̇ = b(Ψ₂ − Ψ₁) und ist immer unabhängig vom Integrationsweg.",
+why: "Die Formel gilt, aber wegunabhängig ist der Volumenstrom nur, wenn keine Singularitäten der Stromfunktion (z.B. Quellen) vorliegen. Je nachdem, auf welcher Seite des Weges eine Singularität liegt, ändert sich das Ergebnis." },
+  { tag: "9.10 · Potentialströmungen", a: true, q: "In einer ebenen Potentialströmung stehen Stromlinien und Potentiallinien senkrecht aufeinander, und es gilt |∇Φ| = |∇Ψ| = |u|.",
+why: "Aus ∇Φ·∇Ψ = −uv + vu = 0 folgt die Orthogonalität der beiden Kurvenscharen; beide Gradienten haben den Betrag der lokalen Geschwindigkeit." },
+  { tag: "9.11 · Potentialströmungen", a: false, q: "Die komplexe Geschwindigkeit ist definiert als w(z) = dF/dz und es gilt w = u + iv.",
+why: "w = dF/dz stimmt, aber w = u − iv (konjugiert komplexe Geschwindigkeit). In Polarkoordinaten: w = (ur − iuθ)e^(−iθ)." },
+  { tag: "9.12 · Potentialströmungen", a: true, q: "Die Parallelströmung ist die einzige Potentialströmung, die in der ganzen Ebene singularitätenfrei ist.",
+why: "In allen anderen Fällen wird die Geschwindigkeit irgendwo unendlich — sei es in einer Punktsingularität (Quelle, Wirbel, Dipol) oder im Unendlichen (z.B. Staupunktströmung)." },
+  { tag: "9.13 · Potentialströmungen", a: true, q: "Beim Potentialwirbel ist die Wirbelstärke für r > 0 überall null; die Drehungsfreiheit der Potentialströmung wird also nicht verletzt.",
+why: "ω = rot ∇Φ ≡ 0 ausserhalb des Zentrums; nur in der Singularität r = 0 wird die Wirbelstärke unendlich. Das Geschwindigkeitsfeld ist zwar ein 'Wirbel' im umgangssprachlichen Sinn, aber die Fluidteilchen drehen sich nicht um die eigene Achse — sie behalten ihre Orientierung bei." },
+  { tag: "9.14 · Potentialströmungen", a: false, q: "Die Zirkulation um eine geschlossene Kontur, die den Potentialwirbel nicht umschliesst, beträgt ebenfalls Γ.",
+why: "Nur Konturen, die die Singularität umschliessen, liefern Γc = Γ. Für Konturen ohne eingeschlossene Singularität verschwindet die Zirkulation nach dem Satz von Stokes, da ω = 0 im umschlossenen Gebiet." },
+  { tag: "9.15 · Potentialströmungen", a: true, q: "Quelle und Potentialwirbel unterscheiden sich im komplexen Potential nur um den Faktor i; dabei vertauschen Stromlinien und Potentiallinien ihre Rollen.",
+why: "F_Quelle = (Q/2π)·ln z, F_Wirbel = −(iΓ/2π)·ln z. Der Faktor i = e^(iπ/2) entspricht einer Drehung um π/2: Aus den radialen Stromlinien der Quelle werden die Kreis-Stromlinien des Wirbels." },
+  { tag: "9.16 · Potentialströmungen", a: false, q: "Beim Grenzübergang zum Dipol lässt man den Abstand ε von Quelle und Senke gegen null gehen und hält dabei die Quellstärke Q konstant.",
+why: "Bei konstantem Q würden sich Quelle und Senke gegenseitig auslöschen. Man hält das Produkt Q·ε konstant (Dipolmoment m = lim Q·ε/π), während Q → ∞ geht." },
+  { tag: "9.17 · Potentialströmungen", a: true, q: "Die Keilströmung F(z) = Cz² beschreibt die ebene Staupunktströmung mit Öffnungswinkel α = π/2.",
+why: "n = 2 liefert α = π/n = π/2, mit u = 2Cx, v = −2Cy und |u| = 2Cr. Der Staupunkt liegt im Ursprung." },
+  { tag: "9.18 · Potentialströmungen", a: false, q: "Bei der Umströmung einer konvexen Ecke (π < α < 2π, d.h. ½ < n < 1) bleiben Geschwindigkeit und Druck an der Ecke endlich.",
+why: "An der Ecke gilt |u| = Cn/r^(1−n) → ∞ für r → 0 und damit p → −∞ (unendliche 'Saugspitze'). In realen Strömungen wird die Kante durch Reibung, Grenzschichtbildung und Ablösung effektiv abgerundet." },
+  { tag: "9.19 · Potentialströmungen", a: false, q: "Beim Spiegelungsprinzip (Wirbel vor einer Wand) heben sich in der Symmetrieebene die Tangentialkomponenten der von beiden Wirbeln induzierten Geschwindigkeiten auf.",
+why: "Genau umgekehrt: Die Normalkomponenten heben sich auf (dadurch wird die Wand zur Stromlinie), die Tangentialkomponenten addieren sich." },
+  { tag: "9.20 · Potentialströmungen", a: true, q: "Ein frei beweglicher Wirbel vor einer Wand (Wandabstand dW) wandert parallel zur Wand mit der Geschwindigkeit Γ/(4πdW), da der Spiegelwirbel an seiner Position eine Geschwindigkeit induziert — auf sich selbst induziert ein Wirbel keine Geschwindigkeit.",
+why: "Der Spiegelwirbel im Abstand 2dW induziert uθ = Γ/(2π·2dW) = Γ/(4πdW) parallel zur Wand. Jede Singularität wird nur vom Feld der jeweils anderen Singularitäten konvektiert." },
+  { tag: "9.21 · Potentialströmungen", a: true, q: "Auf der Oberfläche des ohne Zirkulation umströmten Kreiszylinders wird die Anströmgeschwindigkeit maximal auf das Doppelte beschleunigt; die Störung der Parallelströmung klingt mit 1/r² ab.",
+why: "uθ,w = −2u∞·sin θ, also |uθ|max = 2u∞ am Dickenmaximum θ = π/2, 3π/2. Der Dipolanteil in w(z) fällt mit r⁻² ab." },
+  { tag: "9.22 · Potentialströmungen", a: true, q: "Zylinderumströmung mit Zirkulation: Für |Γ| = 4πr₀u∞ fallen die beiden Staupunkte auf der Oberfläche zusammen; für grösseres |Γ| wandert der Staupunkt in die freie Strömung ab.",
+why: "Für |Γ| ≤ 4πr₀u∞ liegen die Staupunkte auf r = r₀ mit sin θs = Γ/(4πr₀u∞); im Grenzfall vereinigen sie sich bei θs = 3π/2. Darüber liegt ein Staupunkt frei in der Strömung (der zweite im Zylinderinneren)." },
+  { tag: "9.23 · Potentialströmungen", a: true, q: "Nach Kutta-Joukowski ist der Auftrieb proportional zur Zirkulation — gleichzeitig verschwindet der Widerstand des stationär umströmten Zylinders auch bei vorhandener Zirkulation.",
+why: "Fy = −Γρu∞b. Die Druckverteilung bleibt trotz Zirkulation symmetrisch zur y-Achse, daher Fx = 0 (d'Alembert). Die Zirkulation bricht nur die Symmetrie zur x-Achse." },
+  { tag: "9.24 · Potentialströmungen", a: false, q: "Das d'Alembertsche Paradoxon gilt nur für ebene Potentialströmungen, nicht aber für endliche 3D-Körper wie die Kugel.",
+why: "Das Verschwinden des Widerstands gilt auch für endliche Körper in dreidimensionaler stationärer Potentialströmung, z.B. die Kugelumströmung. Einen endlichen Widerstand liefert erst die instationäre Potentialströmung (virtuelle Masse)." },
+  { tag: "9.25 · Potentialströmungen", a: false, q: "Die Zirkulation einer Profilumströmung ist durch die Lösung der Laplace-Gleichung mit den Randbedingungen bereits eindeutig festgelegt.",
+why: "Die Laplace-Gleichung lässt die Zirkulation unbestimmt (das Strömungsgebiet um das Profil ist nicht einfach zusammenhängend). Erst die Kutta-Bedingung — glatter Abfluss an der Hinterkante — legt Γ = Γ_Kutta und damit den Auftrieb fest." },
+  { tag: "9.26 · Potentialströmungen", a: true, q: "Ein gewölbtes Profil (f ≠ 0) hat bereits ohne Anstellung Auftrieb; um diesen zum Verschwinden zu bringen, muss der negative Winkel α = −2f/L eingestellt werden.",
+why: "Lineare Näherung: cA ≈ 2π(α + 2f/L). Bei α = 0 bleibt der Wölbungsanteil 4πf/L; Nullauftrieb erfordert α = −2f/L (Nullauftriebswinkel)." },
+  { tag: "9.27 · Potentialströmungen", a: false, q: "Die virtuelle Masse eines quer angeströmten elliptischen Zylinders hängt von beiden Halbachsen ab.",
+why: "Bemerkenswert: m* = πaₙ²b·ρF hängt nur von der Halbachse aₙ normal zur Anströmung ab — unabhängig von der Länge der anderen Halbachse. Sonderfall degenerierte Ellipse: ebene Platte, m* = πa²b·ρF." },
+  { tag: "9.28 · Potentialströmungen", a: false, q: "Für die Kugel ist die virtuelle Masse gleich der vom Körper verdrängten Fluidmasse (f = 1).",
+why: "Für die Kugel gilt f = ½, also m* = ½·V_K·ρF = (2/3)πR³ρF. f = 1 gilt für den quer angeströmten Kreiszylinder (2D)." },
+  { tag: "9.29 · Potentialströmungen", a: true, q: "Bei einer instationären Potentialströmung ist das Geschwindigkeitsfeld quasistationär (die Vorgeschichte spielt keine Rolle), der Druck dagegen enthält den explizit zeitabhängigen Term ∂Φ/∂t.",
+why: "Φ löst die zeitunabhängige Laplace-Gleichung mit der momentanen Randbedingung — die instationäre Strömung ist eine Abfolge stationärer Felder. Der Druck folgt aber aus der instationären Bernoulli-Gleichung mit ∂Φ/∂t-Term." },
+  { tag: "9.30 · Potentialströmungen", a: true, q: "Eine Gasblase in einer mit U∞(t) schwingenden Flüssigkeit schwingt mit etwa der dreifachen Amplitude der Fluidgeschwindigkeit mit.",
+why: "U_K = 3ρF/(ρF + 2ρK)·U∞. Für ρK ≪ ρF (Gasblase) folgt U_K ≈ 3U∞; ein Partikel gleicher Dichte folgt exakt mit U∞, ein schweres Partikel bleibt nahezu in Ruhe." },
+  { tag: "10.1 · Drehungsbehaftete Strömungen", a: false, q: "Beim Starrkörperwirbel mit Winkelgeschwindigkeit Ω beträgt die Wirbelstärke ω = Ω.",
+why: "ω = rot u = (0, 0, 2Ω) — die Wirbelstärke ist doppelt so gross wie die Winkelgeschwindigkeit der Festkörperrotation und im ganzen Feld konstant." },
+  { tag: "10.2 · Drehungsbehaftete Strömungen", a: true, q: "Allgemein gilt: Die (azimutal gemittelte) Winkelgeschwindigkeit eines Fluidteilchens beträgt Ω = ω/2.",
+why: "Dies folgt durch Betrachtung der mittleren Umfangsgeschwindigkeit auf einem kleinen Kreis um den Drehpunkt und Anwendung des Stokesschen Satzes — gilt für jede Strömung, nicht nur für den Starrkörperwirbel." },
+  { tag: "10.3 · Drehungsbehaftete Strömungen", a: false, q: "Ein Fluidpartikel im Potentialwirbel dreht sich beim Umlauf um das Zentrum auch um seine eigene Achse.",
+why: "Das Partikel wird nur translatorisch entlang seiner Kreisbahn bewegt und behält seine Orientierung bei — ω = 0 für r > 0. Die gesamte Rotation ist in der Singularität bei r = 0 konzentriert." },
+  { tag: "10.4 · Drehungsbehaftete Strömungen", a: true, q: "Der Rankine-Wirbel (Starrkörperkern + Potentialwirbel aussen) ist eine exakte Lösung der Navier-Stokes-Gleichung.",
+why: "Beide Teilfelder sind Spezialfälle der allgemeinen Lösung uθ = Ar + B/r der Taylor-Couette-Strömung und damit exakte NS-Lösungen; sie werden bei r₀ stetig zusammengesetzt." },
+  { tag: "10.5 · Drehungsbehaftete Strömungen", a: true, q: "Der Hamel-Oseen-Wirbel beschreibt das zeitliche Zerfliessen eines Wirbels durch viskose Diffusion, ausgehend von einem Potentialwirbel bei t = 0.",
+why: "Er ist eine exakte instationäre NS-Lösung; im Gegensatz zum Rankine-Modell ist dabei uθ(r) geglättet und die Wirbelstärke verläuft stetig." },
+  { tag: "10.6 · Drehungsbehaftete Strömungen", a: false, q: "Die Quellenfreiheit div ω = 0 des Wirbelstärkefeldes gilt nur für inkompressible Strömungen.",
+why: "div rot u ≡ 0 ist eine Identität der Vektoranalysis — sie gilt immer, auch in kompressibler Strömung. (Für u gilt div u = 0 dagegen nur im inkompressiblen Fall.)" },
+  { tag: "10.7 · Drehungsbehaftete Strömungen", a: true, q: "Die Wirbelstärke ω ist Galilei-invariant, das Geschwindigkeitsfeld u dagegen nicht.",
+why: "Beim Übergang in ein gleichförmig bewegtes Bezugssystem ändert sich u um eine Konstante, deren Rotation verschwindet — ω bleibt gleich. Stromlinien sehen im mitbewegten System dagegen i.A. völlig anders aus." },
+  { tag: "10.8 · Drehungsbehaftete Strömungen", a: false, q: "Jede Strömung mit rot u ≠ 0 enthält Wirbel.",
+why: "Drehung ohne Wirbel ist möglich: Alle 1D-Scherströmungen (laminare Grenzschicht, Kanal-/Rohrströmung, Freistrahl, Mischungsschicht) haben ω ≠ 0, aber keine geschlossenen Stromlinien / kein gemeinsames Drehzentrum. Umgekehrt gibt es keinen Wirbel ohne Rotation (Grenzfall: Potentialwirbel)." },
+  { tag: "10.9 · Drehungsbehaftete Strömungen", a: true, q: "Wirbellinien sind definiert durch ω × dx = 0 bzw. dx/ωx = dy/ωy = dz/ωz — analog zu Stromlinien für u.",
+why: "Wirbellinien sind die Integralkurven des momentanen Wirbelstärkefeldes; sie sind in jedem Punkt parallel zu ω." },
+  { tag: "10.10 · Drehungsbehaftete Strömungen", a: false, q: "Wirbelröhren und Wirbelfäden können mitten im Strömungsfeld enden.",
+why: "Folgerung aus dem Helmholtzschen Wirbelsatz (div ω = 0): Sie liegen als geschlossene Ringe vor oder enden an Berandungen des Strömungsfeldes (Wände, freie Oberflächen, ggf. im Unendlichen)." },
+  { tag: "10.11 · Drehungsbehaftete Strömungen", a: true, q: "Ein endliches, gerades Wirbelfadenstück induziert im Abstand r die Geschwindigkeit uθ = Γ/(4πr)·(cos θ₁ − cos θ₂); im Grenzfall des unendlich langen Fadens ergibt sich Γ/(2πr).",
+why: "Mit θ₁ → 0 und θ₂ → π folgt (cos θ₁ − cos θ₂) = 2 und damit die Potentialwirbel-Formel. Diese Biot-Savart-Beziehung wird in der Aerodynamik häufig benutzt (z.B. Hufeisenwirbel)." },
+  { tag: "10.12 · Drehungsbehaftete Strömungen", a: true, q: "Die Wirbeltransportgleichung für inkompressible Strömung mit konservativen Kräften enthält den Druck nicht mehr.",
+why: "Durch die Rotationsbildung der Impulsgleichung fällt der Druckterm heraus (rot ∇p/ρ = 0 bei ρ = const). Übrig bleiben Advektion, Wirbelstreckung (ω·∇)u und Diffusion ν∆ω." },
+  { tag: "10.13 · Drehungsbehaftete Strömungen", a: false, q: "Der Wirbelstreckungsterm (ω·∇)u ist wie der Diffusionsterm linear.",
+why: "Wie der Advektionsterm (u·∇)ω ist der Wirbelstreckungsterm nichtlinear (Produkt von ω und Ableitungen von u). Nur der Diffusionsterm ν∆ω ist linear." },
+  { tag: "10.14 · Drehungsbehaftete Strömungen", a: true, q: "In einer ebenen Strömung verschwindet der Wirbelstreckungsterm identisch, und es gilt Dω/Dt = ν∆ω — analog zur Wärmetransportgleichung.",
+why: "In 2D hat ω nur die z-Komponente ωz(x, y), und (ω·∇)u = ωz·∂u/∂z = 0. Die Wirbelstärke eines mitbewegten Teilchens ändert sich in 2D nur durch viskose Diffusion." },
+  { tag: "10.15 · Drehungsbehaftete Strömungen", a: true, q: "∂u∥/∂s > 0 bewirkt eine Streckung des Wirbelelements und eine Erhöhung von |ω|; ∂u⊥/∂s ≠ 0 kippt das Wirbelelement (Richtungsänderung von ω).",
+why: "Zerlegung u = u∥ + u⊥ bzgl. der ω-Richtung: Streckung/Stauchung (vortex stretching) durch den Parallelanteil, Kippen (vortex tilting) durch den Senkrechtanteil. Zentral für die 3D-Turbulenzdynamik." },
+  { tag: "10.16 · Drehungsbehaftete Strömungen", a: true, q: "In einer reibungsfreien Strömung mit konservativen Kräften gilt: Ist die Strömung zu irgendeinem Zeitpunkt drehungsfrei, so bleibt sie es für alle Zeiten.",
+why: "Mit ν = 0 und ω ≡ 0 verschwindet die rechte Seite der Wirbeltransportgleichung; ω = 0 bleibt Lösung. Eine Potentialströmung bleibt unter diesen Voraussetzungen stets Potentialströmung (vgl. auch Kelvin)." },
+  { tag: "10.17 · Drehungsbehaftete Strömungen", a: true, q: "Im rotierenden Bezugssystem lautet der verallgemeinerte Wirbelstreckungsterm W = (ω + 2Ω)·∇u, wobei ω + 2Ω als absolute Wirbelstärke bezeichnet wird.",
+why: "2Ω heisst planetare Wirbelstärke — die Wirbelstärke der Starrkörperrotation des Bezugssystems selbst (vgl. Starrkörperwirbel: ω = 2Ω)." },
+  { tag: "10.18 · Drehungsbehaftete Strömungen", a: true, q: "Barotropie bedeutet ρ = ρ(p); die Flächen konstanter Dichte verlaufen dann parallel zu den Isobaren, und es gilt ∇ρ × ∇p = 0.",
+why: "Äquivalent: (1/ρ)∇p ist rotationsfrei und lässt sich als Gradient einer Druckfunktion P = ∫dp/ρ(p) schreiben." },
+  { tag: "10.19 · Drehungsbehaftete Strömungen", a: false, q: "Die isentrope Strömung eines idealen Gases ist baroklin.",
+why: "Isentrope Strömungen (p/ρ^γ = const) sind barotrop — ebenso isotherme und inkompressible (isochore) Strömungen. Baroklin heisst gerade nicht barotrop." },
+  { tag: "10.20 · Drehungsbehaftete Strömungen", a: true, q: "Das barokline Drehmoment ~ (∇ρ × ∇p)/ρ³ kann Fluidelemente in Drehung versetzen, verschwindet aber in barotroper Strömung.",
+why: "In barokliner Strömung fällt der Schwerpunkt des Volumenelements nicht mit dem Druckangriffspunkt zusammen — es entsteht ein Drehmoment um eine Achse normal zu ∇ρ und ∇p (z.B. durch lokale Erwärmung)." },
+  { tag: "10.21 · Drehungsbehaftete Strömungen", a: false, q: "Der Helmholtzsche Wirbelsatz ist eine dynamische Aussage über die zeitliche Entwicklung der Zirkulation.",
+why: "Helmholtz ist rein kinematisch: Zu einem festen Zeitpunkt ist die Zirkulation verschiedener Querschnitte einer Wirbelröhre gleich (folgt allein aus div ω = 0). Die dynamische Aussage über dΓ/dt liefert der Kelvinsche Wirbelsatz." },
+  { tag: "10.22 · Drehungsbehaftete Strömungen", a: false, q: "Der Helmholtzsche Wirbelsatz setzt reibungsfreie, barotrope Strömung voraus.",
+why: "Er folgt allein aus der Divergenzfreiheit von ω und gilt in einem beliebigen Geschwindigkeitsfeld — auch reibungsbehaftet und kompressibel. Die genannten Voraussetzungen (reibungsfrei, barotrop, konservative Kräfte) braucht erst der Kelvinsche Satz." },
+  { tag: "10.23 · Drehungsbehaftete Strömungen", a: true, q: "Verengt sich der Querschnitt einer Wirbelröhre, so muss die mittlere Wirbelstärke ansteigen: ω₁A₁ = ω₂A₂.",
+why: "Analogie zur Kontinuitätsgleichung: Der Wirbelfluss Γ ist längs der Wirbelröhre konstant ('Kontinuitätsgleichung der Wirbeltheorie'). Wirbelstreckung erhöht so die Wirbelstärke." },
+  { tag: "10.24 · Drehungsbehaftete Strömungen", a: false, q: "Der Kelvinsche Wirbelsatz gilt nur für inkompressible Strömungen.",
+why: "Er gilt für inkompressible und kompressible Strömungen, solange sie reibungsfrei und barotrop sind und nur konservative Kräfte wirken. Die Zwischenbeziehung dΓm/dt = ∮(Du/Dt)·dx gilt sogar völlig allgemein." },
+  { tag: "10.25 · Drehungsbehaftete Strömungen", a: true, q: "Fluidelemente, die zu einem Zeitpunkt eine Wirbellinie gebildet haben, tun dies unter den Kelvin-Voraussetzungen für alle Zeiten — Wirbellinien 'haften an der Materie'.",
+why: "Folgerung aus Kelvin: Wirbellinien verhalten sich wie materielle Linien und werden mit der lokalen Strömungsgeschwindigkeit konvektiert. Ebenso bleibt die Zirkulation einer Wirbelröhre räumlich und zeitlich konstant." },
+  { tag: "10.26 · Drehungsbehaftete Strömungen", a: false, q: "Coriolis-Kräfte sind konservativ und können daher die Zirkulation einer materiellen Kurve nicht ändern.",
+why: "Coriolis-Kräfte sind das Standardbeispiel für nicht konservative äussere Kräfte, die die Kelvin-Voraussetzungen verletzen und Zirkulation erzeugen/vernichten können — ebenso Baroklinität und Reibung." },
+  { tag: "10.27 · Drehungsbehaftete Strömungen", a: false, q: "Am Tragflügel endlicher Spannweite werden die Stromlinien auf der Oberseite (Saugseite) zu den Flügelspitzen hin abgelenkt.",
+why: "Umgekehrt: Auf der Oberseite zur Flügelmitte hin, auf der Unterseite (Druckseite) zu den Spitzen hin — angetrieben vom Druckunterschied und der Umströmung der Flügelenden. Die zusammentreffenden Stromfäden rollen sich zu den beiden Nachlaufwirbeln auf." },
+  { tag: "10.28 · Drehungsbehaftete Strömungen", a: false, q: "Im Hufeisenwirbelmodell endet der gebundene Wirbel an den Flügelspitzen.",
+why: "Nach dem Helmholtzschen Wirbelsatz kann er nicht einfach enden: Von den Enden bei z = ±b/2 gehen halbunendliche freie Wirbel (Randwirbel) nach hinten ab; die Zirkulation Γ ist entlang des gesamten Wirbelsystems konstant." },
+  { tag: "10.29 · Drehungsbehaftete Strömungen", a: true, q: "Beim verfeinerten Tragflügelmodell aus differentiellen Hufeisenwirbeln ist die Zirkulation Γ(z) über die Spannweite variabel und fällt zu den Flügelspitzen auf null ab.",
+why: "Die Überlagerung differentieller Hufeisenwirbel der Stärke dΓ mit variablen Mittelstücklängen ergibt Γ = Γ(z). Beim elliptischen Flügel ist die Verteilung elliptisch." },
+  { tag: "10.30 · Drehungsbehaftete Strömungen", a: false, q: "Der induzierte Widerstand entsteht durch die viskose Wandreibung in der Grenzschicht des Flügels.",
+why: "Er ist ein reibungsfreier Effekt: Der vom Wirbelsystem induzierte Abwind kippt die effektive Anströmung; die Kutta-Joukowski-Querkraft senkrecht zur effektiven Anströmung erhält damit eine Komponente in x-Richtung. Sein Ursprung ist die kinetische Energie des Abwinds im Nachlauf — kein Fliegen ohne induzierten Widerstand." },
+  { tag: "10.31 · Drehungsbehaftete Strömungen", a: true, q: "Für die elliptische Zirkulationsverteilung gilt cW,ind = cA²/(πΛ): Der induzierte Widerstand wächst quadratisch mit dem Auftrieb und sinkt mit der Flügelstreckung Λ = b²/A.",
+why: "Die elliptische Verteilung minimiert zudem den induzierten Widerstand bei gegebener Flügelfläche und gegebenem Gesamtauftrieb. Hohe Streckung (Segelflugzeuge, Λ ≫ 1) reduziert cW,ind." },
+  { tag: "10.32 · Drehungsbehaftete Strömungen", a: false, q: "Beim Verkehrsflugzeug macht der induzierte Widerstand den kleinsten Teil des Gesamtwiderstands aus.",
+why: "Er beträgt mehr als ein Drittel des Gesamtwiderstands (der Reibungswiderstand mehr als die Hälfte) und ist damit ein wesentlicher Anteil." },
+  { tag: "11.1 · Kompressible Strömungen", a: false, q: "Die Schallgeschwindigkeit eines idealen Gases ist eine Stoffkonstante.",
+why: "a = √(γRT) hängt vom lokalen thermodynamischen Zustand ab und nimmt mit √T zu. Allgemein: a² = (∂p/∂ρ)s." },
+  { tag: "11.2 · Kompressible Strömungen", a: true, q: "Für ein ideales Gas lässt sich die Enthalpie durch die Schallgeschwindigkeit ausdrücken: h = a²/(γ − 1).",
+why: "h = cpT = γRT/(γ−1) = a²/(γ−1). Diese Beziehung wird z.B. bei der Energie-Ellipse und der Herleitung von a₀²/a² = 1 + (γ−1)/2·Ma² benutzt." },
+  { tag: "11.3 · Kompressible Strömungen", a: false, q: "Ruhegrössen und kritische Grössen sind nur dann definiert, wenn der Ruhe- bzw. Schallzustand im Stromfaden tatsächlich auftritt.",
+why: "Sie sind dem Stromfaden eindeutig zugeordnet (analog zur Bernoulli-Konstanten) und werden unabhängig davon benutzt, ob die Zustände real auftreten — man denkt sie sich durch isentrope Beschleunigung/Verzögerung erreicht." },
+  { tag: "11.4 · Kompressible Strömungen", a: true, q: "Die Mach-Zahl bezieht u(x) auf die lokale Schallgeschwindigkeit a(x); die Laval-Zahl bezieht u(x) auf a*, das sich entlang des isentropen Stromfadens nicht ändert.",
+why: "Deshalb ist La eine dimensionslose Geschwindigkeit entlang des Stromfadens: La ~ u. Ma = La = 1 gilt genau (und nur) im kritischen Zustand." },
+  { tag: "11.5 · Kompressible Strömungen", a: false, q: "Für Ma → ∞ geht auch die Laval-Zahl gegen unendlich.",
+why: "La bleibt beschränkt: La → La_grenz = √((γ+1)/(γ−1)) = √6 ≈ 2.45 (Luft). Ma → ∞ entspricht a → 0 (T → 0) bei endlicher Geschwindigkeit u → u_max." },
+  { tag: "11.6 · Kompressible Strömungen", a: true, q: "Die theoretische Maximalgeschwindigkeit beim isentropen Ausströmen ins Vakuum beträgt u_max = √(2/(γ−1))·a₀ ≈ 2.24 a₀ für Luft.",
+why: "Aus der Ausflussformel von de Saint Venant und Wantzell für p/p₀ → 0; für Luft bei Atmosphärenbedingungen etwa 750 m/s. In einer konvergenten Düse ist im engsten Querschnitt trotzdem höchstens u = a* erreichbar." },
+  { tag: "11.7 · Kompressible Strömungen", a: true, q: "Ruhegrössen können sich ändern, wenn das Gas eine nicht-isentrope Zustandsänderung erfährt.",
+why: "Beispiel Verdichtungsstoss: p₀ und ρ₀ nehmen ab. Innerhalb eines isentropen Stromfadenabschnitts sind Ruhe- und kritische Grössen dagegen Konstanten." },
+  { tag: "11.8 · Kompressible Strömungen", a: true, q: "Es gilt T₀/T = 1 + ((γ−1)/2)·Ma², und für die relative Dichteänderung bei kleinen Mach-Zahlen (ρ₀ − ρ)/ρ₀ ≈ Ma²/2.",
+why: "Die erste Beziehung folgt aus dem Energiesatz cpT + u²/2 = cpT₀; die zweite aus der Reihenentwicklung der Isentropenbeziehung für Ma → 0. Bis Ma ≈ 0.3 bleibt der Dichtefehler unter 5% — inkompressible Rechnung zulässig." },
+  { tag: "11.9 · Kompressible Strömungen", a: true, q: "Strömt Luft aus einem Kessel durch eine rein konvergente Düse, so wird Schallgeschwindigkeit erreicht, sobald der Aussendruck höchstens 52.8% des Kesseldrucks beträgt.",
+why: "p*/p₀ = (2/(γ+1))^(γ/(γ−1)) ≈ 0.528 für γ = 1.4. Die kritischen Verhältnisse T*/T₀ ≈ 0.833, ρ*/ρ₀ ≈ 0.634, a*/a₀ ≈ 0.913 hängen nur von γ ab." },
+  { tag: "11.10 · Kompressible Strömungen", a: false, q: "Unter den Standardvoraussetzungen (ideales Gas, adiabat, stationär) sind neben Verdichtungsstössen auch Verdünnungsstösse möglich.",
+why: "Aus s₂ ≥ s₁ (2. Hauptsatz) folgt Ma₁ > 1 und damit p₂ > p₁ — es gibt nur Verdichtungsstösse. Ein Verdünnungsstoss würde die Entropie verringern." },
+  { tag: "11.11 · Kompressible Strömungen", a: true, q: "Über einen senkrechten Verdichtungsstoss bleiben Ruhetemperatur T₀, Ruheschallgeschwindigkeit a₀ und kritische Schallgeschwindigkeit a* unverändert.",
+why: "Aus der Energieerhaltung folgt T₀₂ = T₀₁ und damit die Konstanz von a₀ und a* (beide nur von T₀ und γ abhängig). Der Ruhedruck p₀ und die Ruhedichte ρ₀ nehmen dagegen ab." },
+  { tag: "11.12 · Kompressible Strömungen", a: true, q: "Die Prandtl-Relation für den senkrechten Stoss lautet u₁·u₂ = a*² bzw. La₁·La₂ = 1.",
+why: "Sie folgt aus Kontinuitäts-, Impuls- und Energiegleichung. Konsequenz: Aus La₁ > 1 folgt sofort La₂ < 1 — der Stoss führt stets vom Über- in den Unterschall." },
+  { tag: "11.13 · Kompressible Strömungen", a: false, q: "Wie das Druckverhältnis p₂/p₁ wächst auch das Dichteverhältnis ρ₂/ρ₁ über den Stoss mit steigender Mach-Zahl über alle Grenzen.",
+why: "ρ₂/ρ₁ = La₁² ist beschränkt: Für Ma₁ → ∞ strebt es gegen (γ+1)/(γ−1) = 6 (Luft). Das Druckverhältnis p₂/p₁ = 1 + 2γ/(γ+1)·(Ma₁²−1) wächst dagegen unbeschränkt (bei Ma₁ = 2 bereits Faktor 4.5)." },
+  { tag: "11.14 · Kompressible Strömungen", a: true, q: "Für schwache Stösse (Ma₁² = 1 + m, m ≪ 1) wächst die Entropieänderung nur mit der dritten Potenz von m — schwache Stösse sind in sehr guter Näherung isentrop.",
+why: "(s₂ − s₁)/R = 2γ/((γ+1)²·3)·(Ma₁² − 1)³ + … Damit ist auch der Ruhedruckverlust über schwache Stösse gering." },
+  { tag: "11.15 · Kompressible Strömungen", a: true, q: "Im Überschall führt eine Querschnittserweiterung zur Beschleunigung der Strömung.",
+why: "Flächen-Geschwindigkeits-Beziehung: du/u = 1/(Ma²−1)·dA/A. Für Ma > 1 haben du und dA gleiches Vorzeichen — die Dichteabnahme überwiegt die Geschwindigkeitszunahme in der Kontinuitätsgleichung, der Querschnitt muss wachsen." },
+  { tag: "11.16 · Kompressible Strömungen", a: false, q: "Am engsten Querschnitt einer Laval-Düse herrscht stets Ma = 1.",
+why: "Schallzustand kann nur dort auftreten, muss aber nicht: Bei zu geringem Druckabfall liegt eine reine Unterschallströmung vor, mit Geschwindigkeitsmaximum im Hals und anschliessender Verzögerung. Solange Ma ≠ 1, gilt am Hals du = 0." },
+  { tag: "11.17 · Kompressible Strömungen", a: true, q: "Die Stromdichte ρu erreicht ihren maximal möglichen Wert am engsten Querschnitt.",
+why: "ρu/(ρ*u*) = A*/A ≤ 1 — der kritische Wert der Stromdichte ist zugleich der grösstmögliche und wird nur am Düsenhals erreicht." },
+  { tag: "11.18 · Kompressible Strömungen", a: true, q: "Ist die Düse gesperrt (choked), so lässt sich der Massenstrom durch weiteres Absenken des Aussendrucks nicht mehr erhöhen; die Strömung stromauf des Halses reagiert nicht mehr auf die Verhältnisse stromab.",
+why: "Der maximale Massenstrom ist durch Kesseldruck p₀ und engste Fläche A* festgelegt. Ab Ma = 1 im Hals sind stromauf keine Änderungen mehr möglich, da sich Störungen nicht gegen den Schall ausbreiten können." },
+  { tag: "11.19 · Kompressible Strömungen", a: true, q: "Bei einer überexpandierten Laval-Düse liegt der Austrittsdruck pe unter dem Umgebungsdruck; die Kompression auf pa erfolgt durch schiefe Verdichtungsstösse im Strahl ausserhalb der Düse.",
+why: "Überexpandiert: pE < pa < pD. Bei pa < pE ist die Düse unterexpandiert — dann expandiert der Strahl ausserhalb fächerförmig (Prandtl-Meyer). pa = pE: ideal angepasste Düse mit parallelem Überschallstrahl." },
+  { tag: "11.20 · Kompressible Strömungen", a: false, q: "Zu jedem Flächenverhältnis A/A* > 1 gehört im isentropen Stromfaden genau eine Mach-Zahl.",
+why: "Zu jedem A/A* > 1 gehören zwei Lösungen: eine Unterschall- und eine Überschall-Mach-Zahl (A*/A hat sein Maximum 1 bei Ma = 1 und fällt zu beiden Seiten ab). Die Mach-Zahl ist durch A/A* nur zusammen mit der Information Unter-/Überschall bestimmt." },
+  { tag: "11.21 · Kompressible Strömungen", a: false, q: "Beim schiefen Verdichtungsstoss ändert sich die zur Stossfront parallele Tangentialkomponente der Geschwindigkeit.",
+why: "Die Tangentialkomponente v bleibt über den Stoss unverändert (Galilei-Invarianz: senkrechter Stoss + überlagerte Translation). Nur die Normalkomponente u folgt den Beziehungen des senkrechten Stosses und ist für die Zustandsänderung massgeblich." },
+  { tag: "11.22 · Kompressible Strömungen", a: true, q: "Hinter einem schiefen Verdichtungsstoss ist Überschallgeschwindigkeit möglich, die Normalen-Mach-Zahl Man2 ist jedoch stets kleiner als 1.",
+why: "Bei der schwachen Lösung bleibt Ma₂ > 1 (ausser nahe θmax); die Normalkomponente durchläuft aber immer einen 'senkrechten Stoss', daher Man2 = Ma₂·sin(β−θ) < 1. Es gilt Man1 = Ma₁·sin β > 1." },
+  { tag: "11.23 · Kompressible Strömungen", a: true, q: "Ist der Keilwinkel grösser als θmax(Ma₁), so existiert kein geradliniger schiefer Stoss mehr — der Stoss ist gekrümmt und vom Körper abgehoben.",
+why: "θmax steigt mit Ma₁ und erreicht für Ma₁ → ∞ etwa 45°. Für stumpfe Körper (effektiver Keilwinkel 90° im Staupunkt) liegt daher generell ein abgehobener Stoss (detached shock) vor." },
+  { tag: "11.24 · Kompressible Strömungen", a: false, q: "Von den zwei möglichen Stosswinkeln β zu gegebenem Umlenkwinkel θ < θmax stellt sich in den meisten Fällen die starke Lösung ein.",
+why: "Meist tritt die schwache Lösung (kleineres β, geringere Änderungen) auf; die starke Lösung stellt sich bei höherem Druck hinter dem Stoss ein. Starke Lösung: Ma₂ < 1; schwache: Ma₂ > 1 (bis auf einen schmalen Streifen nahe θmax)." },
+  { tag: "11.25 · Kompressible Strömungen", a: true, q: "Im Grenzfall θ → 0 entspricht die schwache Lösung dem Machschen Winkel sin β = 1/Ma₁, die starke Lösung dem senkrechten Stoss (β = 90°).",
+why: "Der Machsche Winkel definiert den Machschen Kegel — die Einhüllende der Wellenfronten kleiner Störungen einer punktförmigen Schallquelle in Überschallbewegung." },
+  { tag: "11.26 · Kompressible Strömungen", a: true, q: "Die Prandtl-Meyer-Expansion erfolgt über einen im Eckpunkt zentrierten Fächer Machscher Wellen; der Vorgang ist stetig und isentrop.",
+why: "Jede Machsche Welle lenkt um dθ um; die Zustände sind längs jeder Machschen Linie konstant. Rückwärts durchlaufen beschreibt dieselbe Strömung eine stossfreie isentrope Kompression an gekrümmter Wand (Anwendung: Einlaufdiffusoren)." },
+  { tag: "11.27 · Kompressible Strömungen", a: true, q: "Der Umlenkwinkel der Prandtl-Meyer-Expansion ergibt sich zu θ = ν(Ma₂) − ν(Ma₁); die Prandtl-Meyer-Funktion ν(Ma) ist monoton steigend mit νmax ≈ 130.5° für Luft.",
+why: "ν(Ma) ist damit umkehrbar eindeutig; νmax = π/2·(√((γ+1)/(γ−1)) − 1) für Ma → ∞. (Das ideale Gasmodell ist allerdings nur bis etwa Ma ≈ 5 anwendbar.)" },
+  { tag: "11.28 · Kompressible Strömungen", a: true, q: "Über eine Prandtl-Meyer-Expansion nehmen Druck, Dichte und Temperatur ab, während die Mach-Zahl zunimmt.",
+why: "Ma₂ > Ma₁, p₂ < p₁, ρ₂ < ρ₁, T₂ < T₁ — das isentrope 'Gegenstück' zum schiefen Verdichtungsstoss. Die Verhältnisse folgen den Beziehungen des isentropen Stromfadens." },
+  { tag: "11.29 · Kompressible Strömungen", a: false, q: "Eine angestellte ebene Platte in reibungsfreier Überschallströmung erfährt gemäss d'Alembert keinen Widerstand.",
+why: "Es ergibt sich der Wellenwiderstand cW = 4α²/√(Ma∞²−1) ≠ 0 (Ackeret). Die Widerstandsarbeit entspricht der Entropieerhöhung in den Verdichtungsstössen — d'Alembert gilt hier nicht, weil die Strömung nicht mehr isentrope Potentialströmung ist." },
+  { tag: "11.30 · Kompressible Strömungen", a: true, q: "Bei wärmeisolierter Wand und Pr = 1 ist die Recovery-Temperatur gleich der Ruhetemperatur: Tr = Te + ue²/(2cp) = T₀.",
+why: "Nach Crocco/Busemann ist cpT + u²/2 für Pr = 1 auch quer über die Grenzschicht konstant. Für Pr ≈ 1 gilt Tr = Te + r·ue²/(2cp) mit r ≈ Pr^(1/2) (laminar) bzw. r ≈ Pr^(1/3) (turbulent)." },
+  { tag: "11.31 · Kompressible Strömungen", a: false, q: "Die Fanno-Strömung ist adiabat und daher auch isentrop.",
+why: "Adiabat ja (T₀ = const), aber wegen der Reibungsverluste nicht isentrop: Die Entropie nimmt in Strömungsrichtung stets zu (ds > 0), bis maximal zum kritischen Punkt Ma = 1." },
+  { tag: "11.32 · Kompressible Strömungen", a: true, q: "In der Fanno-Strömung beschleunigt die Reibung eine Unterschallströmung im Rohr konstanten Querschnitts.",
+why: "Der zur Überwindung der Reibung nötige Druckabfall wirkt beschleunigend und dominiert über die verzögernde Reibungswirkung: Ma steigt, p, T, ρ fallen. Im Überschall wird die Strömung dagegen verzögert — Reibung treibt die Strömung stets Richtung Ma = 1." },
+  { tag: "11.33 · Kompressible Strömungen", a: false, q: "In einer Fanno-Strömung kann die Strömung bei genügend langem Rohr stetig über den kritischen Punkt hinweg vom Unterschall- in den Überschallast wechseln.",
+why: "Die beiden Äste der Fanno-Kurve sind strikt getrennt: Am kritischen Punkt ist s = smax; ein Überschreiten würde ds < 0 erfordern und den 2. Hauptsatz verletzen. Bei Überschreiten der kritischen Länge L* passt sich stattdessen die Strömung an (Sperrung bzw. Stoss in den Unterschallast)." }
+];
+
+const QUESTIONS_QM = [
+  { tag: "S1.1 · Set 1", a: true, q: "According to the de Broglie relation &lambda; = h/p, the wavelength of a quantum-mechanical particle increases as its momentum decreases.",
+why: "&lambda; = h/p: smaller momentum means longer wavelength &mdash; wave behavior is prominent for light, slow particles and invisible for macroscopic ones. (Griffiths &sect;1.6)" },
+  { tag: "S1.2 · Set 1", a: false, q: "The ground state &psi;<sub>0</sub> of the one-dimensional harmonic oscillator has exactly one node.",
+why: "&psi;<sub>n</sub> has exactly n nodes; the ground state (a Gaussian) has none. Node count rises with energy for all 1D bound states. (Griffiths &sect;2.3)" },
+  { tag: "S1.3 · Set 1", a: false, q: "Since all measurable quantities are real, the wave function &Psi;(x,t) must be real as well.",
+why: "The TDSE contains an explicit i, so &Psi; is unavoidably complex. Only |&Psi;|&sup2;, expectation values and eigenvalues must be real. (Griffiths &sect;1.1&ndash;1.2)" },
+  { tag: "S1.4 · Set 1", a: true, q: "The stationary states of the one-dimensional infinite square well are mutually orthogonal.",
+why: "&int;&psi;<sub>m</sub>&psi;<sub>n</sub>dx = &delta;<sub>mn</sub> &mdash; eigenfunctions of the Hermitian H&#770; with different energies are automatically orthogonal. (Griffiths &sect;2.2)" },
+  { tag: "S1.5 · Set 1", a: false, q: "A quantum-mechanical particle can never be found in a region where E &lt; V(x).",
+why: "Wherever V is finite, &psi; has exponentially decaying tails in the classically forbidden region &mdash; barrier penetration and tunneling depend on exactly this. (Griffiths &sect;2.5&ndash;2.6)" },
+  { tag: "S1.6 · Set 1", a: true, q: "A single energy measurement on the state &Psi; = c<sub>1</sub>&psi;<sub>1</sub> + c<sub>2</sub>&psi;<sub>2</sub> (stationary states with E<sub>1</sub> &ne; E<sub>2</sub>) can only return the value E<sub>1</sub> or the value E<sub>2</sub>.",
+why: "A measurement returns an eigenvalue: E<sub>1</sub> with probability |c<sub>1</sub>|&sup2; or E<sub>2</sub> with |c<sub>2</sub>|&sup2;. The expectation value is an ensemble average &mdash; generally never a single outcome. (Griffiths &sect;3.4)" },
+  { tag: "S1.7 · Set 1", a: false, q: "The eigenvalues of a Hermitian operator can be complex.",
+why: "Hermiticity forces real eigenvalues &mdash; precisely why observables are represented by Hermitian operators. (Griffiths &sect;3.3)" },
+  { tag: "S1.8 · Set 1", a: true, q: "The angular-momentum operators satisfy [L&#770;<sub>x</sub>, L&#770;<sub>y</sub>] = i&#8463;L&#770;<sub>z</sub>.",
+why: "The fundamental angular-momentum commutation relations (cyclic in x, y, z). They imply the components of L are mutually incompatible observables. (Griffiths &sect;4.3)" },
+  { tag: "S1.9 · Set 1", a: true, q: "For &#8467; = 2, a measurement of L&#770;<sub>z</sub> has five possible outcomes.",
+why: "L<sub>z</sub> = m&#8463; with m = &minus;2, &minus;1, 0, 1, 2: that is 2&#8467;+1 = 5 values. (Griffiths &sect;4.3)" },
+  { tag: "S1.10 · Set 1", a: false, q: "Neutrons are bosons because they carry no electric charge.",
+why: "Boson vs. fermion is decided by spin, not charge. The neutron is spin-&frac12;, hence a fermion, like the electron and proton. (Griffiths &sect;5.1)" },
+  { tag: "S1.11 · Set 1", a: true, q: "The electronic configuration of Cr is [Ar]4s<sup>1</sup>3d<sup>5</sup>.",
+why: "Aufbau exception: the half-filled 3d<sup>5</sup> shell is energetically favorable over 4s<sup>2</sup>3d<sup>4</sup> (same family as Nb and Cu). (Griffiths &sect;5.2.2)" },
+  { tag: "S1.12 · Set 1", a: true, q: "In the free-electron-gas model of a solid at T = 0, all single-particle states below the Fermi energy are occupied.",
+why: "Fermions stack one per state from the bottom; the highest filled level at T = 0 defines E<sub>F</sub>. (Griffiths &sect;5.3.1)" },
+  { tag: "S1.13 · Set 1", a: false, q: "In the language of symmetry, the momentum operator p&#770; is the generator of rotations.",
+why: "p&#770; generates spatial translations. Rotations are generated by angular momentum L&#770;, and time translations by H&#770;. (Griffiths Ch. 6)" },
+  { tag: "S1.14 · Set 1", a: true, q: "In first-order perturbation theory, the energy correction is E<sub>n</sub><sup>1</sup> = &lang;&psi;<sub>n</sub><sup>0</sup>|H&prime;|&psi;<sub>n</sub><sup>0</sup>&rang;.",
+why: "The central first-order result: the shift equals the expectation value of the perturbation in the unperturbed state. (Griffiths &sect;7.1)" },
+  { tag: "S2.15 · Set 2", a: true, q: "Normalizing &Psi; ensures that the total probability of finding the particle somewhere in space equals 1.",
+why: "&int;|&Psi;|&sup2;dx = 1 expresses certainty that the particle is somewhere; only normalizable &Psi; represent physical states. (Griffiths &sect;1.4)" },
+  { tag: "S2.16 · Set 2", a: true, q: "If &Psi; is normalized at t = 0, the Schr&ouml;dinger equation guarantees it remains normalized at all later times.",
+why: "The TDSE preserves the norm (a consequence of the hermiticity of H&#770;) &mdash; otherwise the probabilistic interpretation would fall apart. (Griffiths &sect;1.4)" },
+  { tag: "S2.17 · Set 2", a: false, q: "The n-th excited bound state of a one-dimensional potential has n+1 nodes.",
+why: "It has n nodes: ground state 0, first excited 1, and so on. (Griffiths &sect;2.2&ndash;2.3)" },
+  { tag: "S2.18 · Set 2", a: true, q: "For the infinite square well, E<sub>n</sub> &prop; n&sup2;, so the spacing between adjacent energy levels grows with n.",
+why: "E<sub>n</sub> = n&sup2;&pi;&sup2;&#8463;&sup2;/2ma&sup2;, so E<sub>n+1</sub>&minus;E<sub>n</sub> &prop; 2n+1 &mdash; unlike the evenly spaced oscillator. (Griffiths &sect;2.2)" },
+  { tag: "S2.19 · Set 2", a: false, q: "A one-dimensional finite square well always supports infinitely many bound states.",
+why: "A finite well holds only a finite number of bound states &mdash; though in 1D there is always at least one, however shallow the well. (Griffiths &sect;2.6)" },
+  { tag: "S2.20 · Set 2", a: false, q: "With a cleverly prepared quantum state, the product &sigma;<sub>x</sub>&sigma;<sub>p</sub> can be made smaller than &#8463;/2.",
+why: "&sigma;<sub>x</sub>&sigma;<sub>p</sub> &ge; &#8463;/2 is a theorem valid for every state; Gaussian wave packets merely saturate it. (Griffiths &sect;3.5)" },
+  { tag: "S2.21 · Set 2", a: true, q: "The attractive Dirac-delta potential V(x) = &minus;&alpha;&delta;(x) has exactly one bound state.",
+why: "One bound state, E = &minus;m&alpha;&sup2;/2&#8463;&sup2;, regardless of the strength &alpha;. (Griffiths &sect;2.5)" },
+  { tag: "S2.22 · Set 2", a: true, q: "A state in which the observable Q has zero uncertainty (&sigma;<sub>Q</sub> = 0) must be an eigenstate of Q&#770;.",
+why: "&sigma;<sub>Q</sub> = 0 forces Q&#770;&Psi; = &lang;Q&rang;&Psi; &mdash; determinate states are exactly the eigenstates. (Griffiths &sect;3.3)" },
+  { tag: "S2.23 · Set 2", a: false, q: "The spherical harmonics Y<sub>&#8467;</sub><sup>m</sup> are simultaneous eigenfunctions of L&#770;&sup2; and L&#770;<sub>x</sub>.",
+why: "They are eigenfunctions of L&#770;&sup2; and L&#770;<sub>z</sub>. Since [L&#770;<sub>z</sub>, L&#770;<sub>x</sub>] &ne; 0, they cannot also serve L&#770;<sub>x</sub>. (Griffiths &sect;4.3)" },
+  { tag: "S2.24 · Set 2", a: false, q: "In the hydrogen atom, the allowed values of &#8467; for a given n are &#8467; = 0, 1, 2, &hellip;, n.",
+why: "&#8467; runs only up to n&minus;1: for n = 1 just s; for n = 2, s and p; etc. (Griffiths &sect;4.2)" },
+  { tag: "S2.25 · Set 2", a: true, q: "The two-electron singlet spin state changes sign when the two electrons are exchanged.",
+why: "The singlet (&uarr;&darr; &minus; &darr;&uarr;)/&radic;2 is antisymmetric &mdash; which is why it pairs with a symmetric spatial part. (Griffiths &sect;4.4.3, &sect;5.1)" },
+  { tag: "S2.26 · Set 2", a: false, q: "In a metallic conductor, the highest occupied energy band is completely filled.",
+why: "A partially filled band is what conducts &mdash; electrons have empty states right above to move into. Filled band + gap = insulator. (Griffiths &sect;5.3.2)" },
+  { tag: "S2.27 · Set 2", a: true, q: "If an operator with no explicit time dependence commutes with H&#770;, its expectation value is constant in time.",
+why: "d&lang;Q&rang;/dt = (i/&#8463;)&lang;[H&#770;,Q&#770;]&rang;: commuting with H&#770; means conserved &mdash; the quantum version of conservation laws. (Griffiths &sect;3.5.3, Ch. 6)" },
+  { tag: "S2.28 · Set 2", a: true, q: "The second-order perturbation-theory correction to the ground-state energy is always negative (or zero).",
+why: "E<sub>0</sub><sup>2</sup> = &Sigma;|&lang;m|H&prime;|0&rang;|&sup2;/(E<sub>0</sub>&minus;E<sub>m</sub>): every denominator is negative since E<sub>0</sub> is lowest &mdash; the ground state is pushed down. (Griffiths &sect;7.1)" },
+  { tag: "S3.29 · Set 3", a: true, q: "|&Psi;(x,t)|&sup2;dx gives the probability of finding the particle between x and x+dx at time t.",
+why: "Born&rsquo;s statistical interpretation &mdash; the starting point of everything else. (Griffiths &sect;1.2)" },
+  { tag: "S3.30 · Set 3", a: true, q: "Two wave functions that differ only by a global phase factor e<sup>i&theta;</sup> describe the same physical state.",
+why: "A global phase cancels in every probability and expectation value. Only relative phases between superposition components are observable. (Griffiths &sect;1.4)" },
+  { tag: "S3.31 · Set 3", a: false, q: "The ground-state energy of the infinite square well is zero.",
+why: "E<sub>1</sub> = &pi;&sup2;&#8463;&sup2;/2ma&sup2; &gt; 0 &mdash; zero-point energy, required by the uncertainty principle (a confined particle cannot have zero momentum spread). (Griffiths &sect;2.2)" },
+  { tag: "S3.32 · Set 3", a: true, q: "In the n-th stationary state of the harmonic oscillator, &lang;T&rang; = &lang;V&rang; = E<sub>n</sub>/2.",
+why: "Kinetic and potential energy each carry half of E<sub>n</sub> = (n+&frac12;)&#8463;&omega; &mdash; the quantum virial theorem for the oscillator. (Griffiths &sect;2.3)" },
+  { tag: "S3.33 · Set 3", a: false, q: "The free-particle plane wave e<sup>ikx</sup> is a normalizable wave function.",
+why: "|e<sup>ikx</sup>|&sup2; = 1 integrates to infinity. Plane waves are idealizations; physical free particles are wave packets. (Griffiths &sect;2.4)" },
+  { tag: "S3.34 · Set 3", a: true, q: "For a free-particle wave packet, the group velocity is twice the phase velocity.",
+why: "&omega; = &#8463;k&sup2;/2m gives v<sub>phase</sub> = &#8463;k/2m and v<sub>group</sub> = d&omega;/dk = &#8463;k/m &mdash; twice as big, and it is v<sub>group</sub> that matches the classical particle velocity. (Griffiths &sect;2.4)" },
+  { tag: "S3.35 · Set 3", a: true, q: "The canonical commutator is [x&#770;, p&#770;] = i&#8463;.",
+why: "The canonical commutation relation &mdash; the mathematical root of the position&ndash;momentum uncertainty principle. (Griffiths &sect;2.3)" },
+  { tag: "S3.36 · Set 3", a: true, q: "If two Hermitian operators commute, one can construct a complete set of simultaneous eigenfunctions of both.",
+why: "Compatible observables can be simultaneously diagonalized &mdash; e.g. H&#770;, L&#770;&sup2;, L&#770;<sub>z</sub> for hydrogen. (Griffiths &sect;3.5)" },
+  { tag: "S3.37 · Set 3", a: true, q: "Eigenfunctions of a Hermitian operator that belong to distinct eigenvalues are orthogonal.",
+why: "Standard theorem (within a degenerate subspace orthogonality is not automatic but can be arranged by Gram&ndash;Schmidt). This is what makes the &lsquo;find A&rsquo; normalization tricks work. (Griffiths &sect;3.3)" },
+  { tag: "S3.38 · Set 3", a: false, q: "For the pure Coulomb potential, the hydrogen energy levels depend on both n and &#8467;.",
+why: "E<sub>n</sub> = &minus;13.6 eV/n&sup2; depends on n only &mdash; the &lsquo;accidental&rsquo; &#8467;-degeneracy special to 1/r. Real multi-electron atoms lift it via screening. (Griffiths &sect;4.2)" },
+  { tag: "S3.39 · Set 3", a: false, q: "An electron in the ground state of hydrogen has nonzero orbital angular momentum.",
+why: "The ground state is 1s: n = 1 forces &#8467; = 0, so L&sup2; = 0. (The Bohr model gets this wrong, assigning L = &#8463;.) (Griffiths &sect;4.2)" },
+  { tag: "S3.40 · Set 3", a: false, q: "The total wave function of a system of identical bosons must be antisymmetric under exchange of any two particles.",
+why: "Bosons require a symmetric total wave function; fermions the antisymmetric one &mdash; that minus sign is what produces the Pauli principle. (Griffiths &sect;5.1.1)" },
+  { tag: "S3.41 · Set 3", a: true, q: "Hund&rsquo;s first rule states that, other things being equal, the lowest-energy term is the one with the largest total spin S.",
+why: "Maximal S lies lowest: parallel spins force an antisymmetric spatial part, which keeps electrons apart and reduces repulsion. (Griffiths &sect;5.2.2)" },
+  { tag: "S3.42 · Set 3", a: false, q: "Energy gaps in the band structure of a solid appear only when electron&ndash;electron repulsion is taken into account.",
+why: "Gaps arise already for a single electron in a periodic lattice potential (Bloch / Kronig&ndash;Penney). Electron&ndash;electron repulsion is not the mechanism. (Griffiths &sect;5.3.2)" },
+  { tag: "S4.43 · Set 4", a: true, q: "The position&ndash;momentum uncertainty principle is an intrinsic property of quantum states, not a consequence of imperfect measuring devices.",
+why: "It follows from the wave nature of &Psi; ([x&#770;,p&#770;] = i&#8463; via the Schwarz inequality). No instrument can beat it. (Griffiths &sect;1.6, &sect;3.5)" },
+  { tag: "S4.44 · Set 4", a: true, q: "If a measurement of an observable Q is immediately repeated on the same system, it returns the same value as the first measurement.",
+why: "The first measurement collapses &Psi; onto the corresponding eigenstate; an immediate repeat finds it there. (Contrast A5: on an ensemble, outcomes vary.) (Griffiths &sect;1.2, &sect;3.4)" },
+  { tag: "S4.45 · Set 4", a: false, q: "&lang;x&rang; is always the most probable position at which to find the particle.",
+why: "Mean &ne; mode. In the first excited well state, &lang;x&rang; = a/2 sits exactly on a node &mdash; the particle is never found there. (Griffiths &sect;1.5)" },
+  { tag: "S4.46 · Set 4", a: false, q: "In a stationary state, the probability density |&Psi;(x,t)|&sup2; oscillates in time with angular frequency E/&#8463;.",
+why: "&Psi; = &psi;e<sup>&minus;iEt/&#8463;</sup> oscillates, but the phase cancels in |&Psi;|&sup2;: the density is time-independent &mdash; hence &lsquo;stationary&rsquo;. (Griffiths &sect;2.1)" },
+  { tag: "S4.47 · Set 4", a: true, q: "For a particle in the infinite square well, a measurement of the energy can only return one of the allowed values E<sub>n</sub>.",
+why: "Measurements return eigenvalues of the measured operator; for the well Hamiltonian these are the discrete E<sub>n</sub>. (Griffiths &sect;2.2, &sect;3.4)" },
+  { tag: "S4.48 · Set 4", a: true, q: "The probability of tunneling through a potential barrier decreases (roughly exponentially) as the barrier is made wider.",
+why: "Inside the barrier &psi; ~ e<sup>&minus;&kappa;x</sup> with &kappa; = &radic;(2m(V<sub>0</sub>&minus;E))/&#8463;, so T ~ e<sup>&minus;2&kappa;L</sup>. (Griffiths &sect;2.5)" },
+  { tag: "S4.49 · Set 4", a: true, q: "The harmonic-oscillator Hamiltonian can be written in terms of ladder operators as H&#770; = &#8463;&omega;(a&#770;<sub>+</sub>a&#770;<sub>&minus;</sub> + &frac12;).",
+why: "The ladder factorization: a&#770;<sub>+</sub>a&#770;<sub>&minus;</sub> counts quanta, giving E<sub>n</sub> = (n+&frac12;)&#8463;&omega; immediately. (Griffiths &sect;2.3)" },
+  { tag: "S4.50 · Set 4", a: false, q: "Hilbert space contains all functions of x, including those that are not square-integrable.",
+why: "Hilbert space is L&sup2;: square-integrable functions only. Plane waves and delta functions live outside it. (Griffiths &sect;3.1)" },
+  { tag: "S4.51 · Set 4", a: true, q: "The momentum-space wave function &Phi;(p,t) is obtained from &Psi;(x,t) by a Fourier transform.",
+why: "Same state, momentum representation: &Phi;(p,t) = (2&pi;&#8463;)<sup>&minus;1/2</sup>&int;e<sup>&minus;ipx/&#8463;</sup>&Psi;(x,t)dx. (Griffiths &sect;3.4)" },
+  { tag: "S4.52 · Set 4", a: true, q: "|&Phi;(p,t)|&sup2; is the probability density for the outcome of a momentum measurement.",
+why: "The generalized statistical interpretation applied in the momentum basis. (Griffiths &sect;3.4)" },
+  { tag: "S4.53 · Set 4", a: false, q: "Ignoring spin, the degeneracy of the hydrogen energy level E<sub>n</sub> is 2&#8467;+1.",
+why: "2&#8467;+1 counts the m-states of one &#8467; only. Summing over &#8467; = 0 &hellip; n&minus;1 gives n&sup2; (and 2n&sup2; with spin). (Griffiths &sect;4.2)" },
+  { tag: "S4.54 · Set 4", a: false, q: "The three triplet spin states of two electrons are antisymmetric under exchange of the two electrons.",
+why: "The triplet (s = 1) states are symmetric; the lone singlet is the antisymmetric one. (Griffiths &sect;4.4.3)" },
+  { tag: "S4.55 · Set 4", a: false, q: "A completely filled subshell can contribute a nonzero total orbital angular momentum L to an atom.",
+why: "With every m and m<sub>s</sub> occupied, M<sub>L</sub> = M<sub>S</sub> = 0, forcing L = S = 0 (&sup1;S<sub>0</sub>). Only open shells shape term symbols. (Griffiths &sect;5.2.2)" },
+  { tag: "S4.56 · Set 4", a: true, q: "In the Dirac-comb (Kronig&ndash;Penney) model of a solid, the allowed energies form continuous bands separated by forbidden gaps.",
+why: "Bloch&rsquo;s theorem plus the periodic potential restricts energies to bands with gaps between &mdash; the origin of band structure and the conductor/insulator distinction. (Griffiths &sect;5.3.2)" },
+  { tag: "S5.57 · Set 5", a: true, q: "The photoelectric effect provided early evidence that light delivers its energy in discrete quanta.",
+why: "Einstein: E = h&nu; per photon explains the threshold frequency and why the electrons&rsquo; maximum kinetic energy is independent of intensity." },
+  { tag: "S5.58 · Set 5", a: false, q: "The wave function &Psi; of a single particle can be determined directly by a single measurement on that particle.",
+why: "One measurement yields one eigenvalue and collapses the state, destroying the original &Psi;. Reconstructing &Psi; requires an ensemble of identically prepared systems. (Griffiths &sect;1.2)" },
+  { tag: "S5.59 · Set 5", a: true, q: "Adding a constant V<sub>0</sub> to the potential energy has no observable consequences; it merely multiplies &Psi; by a time-dependent phase factor.",
+why: "It adds the global factor e<sup>&minus;iV<sub>0</sub>t/&#8463;</sup>, which cancels everywhere &mdash; only energy differences are observable. (Griffiths Prob. 1.8)" },
+  { tag: "S5.60 · Set 5", a: false, q: "All bound states of the symmetric finite square well have even parity.",
+why: "Parity alternates: even ground state, odd first excited state, &hellip; (A very shallow well keeps only the first even state.) (Griffiths &sect;2.6)" },
+  { tag: "S5.61 · Set 5", a: true, q: "For scattering from a Dirac-delta barrier, the reflection and transmission coefficients satisfy R + T = 1.",
+why: "Probability conservation: the incident flux splits into reflected plus transmitted. (Remarkably, the delta barrier transmits exactly like the delta well.) (Griffiths &sect;2.5)" },
+  { tag: "S5.62 · Set 5", a: true, q: "Because [x&#770;, p&#770;] &ne; 0, no quantum state is a simultaneous eigenstate of position and momentum.",
+why: "A joint eigenstate would have &sigma;<sub>x</sub> = &sigma;<sub>p</sub> = 0, violating &sigma;<sub>x</sub>&sigma;<sub>p</sub> &ge; &#8463;/2. Incompatible observables share no eigenbasis. (Griffiths &sect;3.5)" },
+  { tag: "S5.63 · Set 5", a: true, q: "The generalized uncertainty principle states that &sigma;<sub>A</sub>&sigma;<sub>B</sub> &ge; &frac12;|&lang;[A&#770;,B&#770;]&rang;|.",
+why: "Every pair of non-commuting observables carries such a bound; A&#770; = x&#770;, B&#770; = p&#770; reproduces &#8463;/2. (Griffiths &sect;3.5)" },
+  { tag: "S5.64 · Set 5", a: false, q: "In the energy&ndash;time uncertainty relation, t is the eigenvalue of a Hermitian time operator t&#770;.",
+why: "There is no time operator &mdash; t is a parameter. &Delta;t is the timescale over which observables change appreciably, so &Delta;E&Delta;t is not an ordinary observable&ndash;observable relation. (Griffiths &sect;3.5.3)" },
+  { tag: "S5.65 · Set 5", a: false, q: "In spherical coordinates, L&#770;<sub>z</sub> = &minus;i&#8463; &part;/&part;&theta;.",
+why: "L&#770;<sub>z</sub> = &minus;i&#8463; &part;/&part;&phi; &mdash; the azimuthal angle (rotation about z). That is why Y<sub>&#8467;</sub><sup>m</sup> &prop; e<sup>im&phi;</sup> carries L<sub>z</sub> = m&#8463;. (Griffiths &sect;4.3)" },
+  { tag: "S5.66 · Set 5", a: true, q: "A measurement of L&#770;&sup2; can only return values of the form &#8463;&sup2;&#8467;(&#8467;+1).",
+why: "Those are the eigenvalues of L&#770;&sup2;; measurements never return anything in between. (Griffiths &sect;4.3)" },
+  { tag: "S5.67 · Set 5", a: false, q: "For &#8467; &gt; 0, the angular-momentum vector can point exactly along the z-axis.",
+why: "Max projection &#8467;&#8463; is strictly less than |L| = &#8463;&radic;(&#8467;(&#8467;+1)) &mdash; the vector always leans off-axis (cone picture). Perfect alignment would make all three components definite at once. (Griffiths &sect;4.3)" },
+  { tag: "S5.68 · Set 5", a: true, q: "Two identical fermions may occupy the same spatial orbital, provided their spin states are different.",
+why: "Attach the antisymmetric singlet to a symmetric spatial part: that is exactly how orbitals get doubly occupied (&lsquo;opposite spins&rsquo;). (Griffiths &sect;5.1, &sect;5.2.1)" },
+  { tag: "S5.69 · Set 5", a: true, q: "The s, p, d, f blocks of the periodic table correspond to &#8467; = 0, 1, 2, 3.",
+why: "The block being filled reflects the subshell&rsquo;s &#8467;; widths are 2(2&#8467;+1) = 2, 6, 10, 14. (Griffiths &sect;5.2.2)" },
+  { tag: "S5.70 · Set 5", a: true, q: "In an insulator at T = 0, the highest occupied band is completely filled and separated from the next band by a large energy gap.",
+why: "No empty states nearby and a gap too big for thermal excitation: no conduction. A small gap instead gives a semiconductor. (Griffiths &sect;5.3.2)" },
+  { tag: "S6.71 · Set 6", a: true, q: "In the double-slit experiment with electrons sent through one at a time, an interference pattern still builds up.",
+why: "Each electron interferes with itself via its wave function; the pattern emerges statistically, dot by dot &mdash; wave&ndash;particle duality at its starkest." },
+  { tag: "S6.72 · Set 6", a: true, q: "The Schr&ouml;dinger equation is linear: any superposition of solutions is again a solution.",
+why: "Linearity is why the general solution is &Sigma;c<sub>n</sub>&psi;<sub>n</sub>e<sup>&minus;iE<sub>n</sub>t/&#8463;</sup> &mdash; and why superposition and interference exist at all. (Griffiths &sect;2.1)" },
+  { tag: "S6.73 · Set 6", a: true, q: "Ehrenfest&rsquo;s theorem states that expectation values obey classical-like equations of motion, e.g. d&lang;p&rang;/dt = &lang;&minus;&part;V/&part;x&rang;.",
+why: "Newton&rsquo;s laws survive on average: d&lang;x&rang;/dt = &lang;p&rang;/m and d&lang;p&rang;/dt = &lang;&minus;&part;V/&part;x&rang;. (Griffiths &sect;1.5)" },
+  { tag: "S6.74 · Set 6", a: false, q: "The harmonic-oscillator ground state satisfies &sigma;<sub>x</sub>&sigma;<sub>p</sub> = &#8463;.",
+why: "The Gaussian ground state is a minimum-uncertainty state: &sigma;<sub>x</sub>&sigma;<sub>p</sub> = &#8463;/2 (not &#8463;), saturating the Heisenberg bound. (Griffiths &sect;2.3)" },
+  { tag: "S6.75 · Set 6", a: false, q: "The spacing between adjacent energy levels of the harmonic oscillator increases with n.",
+why: "E<sub>n</sub> = (n+&frac12;)&#8463;&omega;: an exactly uniform ladder with spacing &#8463;&omega; (contrast the well&rsquo;s growing gaps). (Griffiths &sect;2.3)" },
+  { tag: "S6.76 · Set 6", a: true, q: "Applying the raising operator a&#770;<sub>+</sub> to the stationary state &psi;<sub>n</sub> produces a state proportional to &psi;<sub>n+1</sub>.",
+why: "a&#770;<sub>+</sub>&psi;<sub>n</sub> = &radic;(n+1) &psi;<sub>n+1</sub>, and a&#770;<sub>&minus;</sub>&psi;<sub>0</sub> = 0 terminates the ladder at the bottom. (Griffiths &sect;2.3)" },
+  { tag: "S6.77 · Set 6", a: true, q: "If the potential is even, V(&minus;x) = V(x), the bound states can always be chosen to have definite parity.",
+why: "For even potentials, solutions can be chosen even or odd &mdash; and 1D bound states (being nondegenerate) automatically have definite parity, as for the oscillator and finite well. (Griffiths Prob. 2.1c)" },
+  { tag: "S6.78 · Set 6", a: true, q: "In one dimension, normalizable bound states are never degenerate.",
+why: "A Wronskian argument shows two 1D bound states with the same energy must be proportional. Degeneracy needs higher dimensions. (Griffiths Prob. 2.44)" },
+  { tag: "S6.79 · Set 6", a: false, q: "Like m<sub>s</sub> = &plusmn;&frac12;, the electron&rsquo;s spin quantum number can take the two values s = &frac12; and s = 3/2.",
+why: "s = &frac12; is a fixed property of the electron (like mass and charge); only the projection m<sub>s</sub> = &plusmn;&frac12; varies. Spin-3/2 means a different particle species. (Griffiths &sect;4.4.1)" },
+  { tag: "S6.80 · Set 6", a: true, q: "The Pauli matrices satisfy &sigma;<sub>x</sub>&sup2; = 1.",
+why: "Each Pauli matrix squares to the identity: they are Hermitian and unitary, with eigenvalues &plusmn;1 (i.e. S<sub>x</sub> = &plusmn;&#8463;/2). (Griffiths &sect;4.4.1)" },
+  { tag: "S6.81 · Set 6", a: false, q: "In the Stern&ndash;Gerlach experiment, a beam of silver atoms passing through an inhomogeneous magnetic field splits into three components.",
+why: "It splits into two: the moment comes from the lone valence electron&rsquo;s spin-&frac12;, giving 2s+1 = 2 orientations &mdash; the historic evidence for spin. (Griffiths &sect;4.4.2)" },
+  { tag: "S6.82 · Set 6", a: false, q: "For an electron prepared spin-up along z, a measurement of S<sub>x</sub> yields the value 0.",
+why: "Individual outcomes are always the eigenvalues &plusmn;&#8463;/2 (here 50/50). The average &lang;S<sub>x</sub>&rang; = 0, but 0 itself is never a single-measurement result. (Griffiths &sect;4.4.1)" },
+  { tag: "S6.83 · Set 6", a: true, q: "Adding two spin-&frac12; angular momenta yields total spin s = 0 or s = 1.",
+why: "&frac12;&otimes;&frac12; = 0&oplus;1: one antisymmetric singlet plus three symmetric triplets. In general s runs from |s<sub>1</sub>&minus;s<sub>2</sub>| to s<sub>1</sub>+s<sub>2</sub>. (Griffiths &sect;4.4.3)" },
+  { tag: "S6.84 · Set 6", a: false, q: "Bosons obey the Pauli exclusion principle.",
+why: "Exclusion follows from antisymmetrization &mdash; fermions only. Bosons can pile into one state without limit (Bose&ndash;Einstein condensates, lasers). (Griffiths &sect;5.1.1)" },
+  { tag: "S7.85 · Set 7", a: true, q: "The time-independent Schr&ouml;dinger equation follows from the time-dependent one by separation of variables, which requires V to be independent of t.",
+why: "&Psi; = &psi;(x)&phi;(t) splits the TDSE into &phi; = e<sup>&minus;iEt/&#8463;</sup> and H&#770;&psi; = E&psi; &mdash; but only if V carries no explicit time dependence. (Griffiths &sect;2.1; cf. exam question C1)" },
+  { tag: "S7.86 · Set 7", a: false, q: "Every physically allowed wave function is an eigenfunction of the Hamiltonian.",
+why: "Any normalized square-integrable function is a legal state; generic states are superpositions of energy eigenfunctions. Stationary states are special, not mandatory. (Griffiths &sect;2.1, &sect;3)" },
+  { tag: "S7.87 · Set 7", a: true, q: "Conservation of total probability relies on the Hamiltonian being Hermitian.",
+why: "d/dt &int;|&Psi;|&sup2;dx = 0 follows precisely from H&#770; = H&#770;&dagger; (unitary time evolution). (Griffiths &sect;1.4)" },
+  { tag: "S7.88 · Set 7", a: false, q: "For the finite square well drawn with V = &minus;V<sub>0</sub> inside and V = 0 outside, the bound states occur at energies E &gt; 0.",
+why: "Bound states lie at &minus;V<sub>0</sub> &lt; E &lt; 0, so the exterior solution decays. E &gt; 0 gives scattering states with a continuous spectrum. (Griffiths &sect;2.6)" },
+  { tag: "S7.89 · Set 7", a: false, q: "For a stationary state of the infinite square well, the particle is equally likely to be found at all positions inside the well.",
+why: "|&psi;<sub>n</sub>|&sup2; &prop; sin&sup2;(n&pi;x/a) has nodes and antinodes. (A classical particle would be uniform; the quantum density only approaches that in the coarse-grained large-n limit.) (Griffiths &sect;2.2)" },
+  { tag: "S7.90 · Set 7", a: true, q: "&lang;p&rang; = m d&lang;x&rang;/dt.",
+why: "The momentum expectation is the mass times the velocity of &lang;x&rang; &mdash; part of Ehrenfest&rsquo;s theorem. (Griffiths &sect;1.5)" },
+  { tag: "S7.91 · Set 7", a: false, q: "The commutator of two Hermitian operators is itself Hermitian.",
+why: "[A&#770;,B&#770;]&dagger; = &minus;[A&#770;,B&#770;]: anti-Hermitian. That is why [x&#770;,p&#770;] = i&#8463; carries the i, and why the uncertainty principle divides by 2i. (Griffiths &sect;3.5)" },
+  { tag: "S7.92 · Set 7", a: true, q: "The eigenvalues of the parity operator are &plusmn;1.",
+why: "&Pi;&#770;&sup2; = 1 forces &lambda;&sup2; = 1: even functions (+1) and odd functions (&minus;1). (Griffiths Ch. 6)" },
+  { tag: "S7.93 · Set 7", a: true, q: "For a central potential, [H&#770;, L&#770;<sub>z</sub>] = 0, so m is a conserved (&lsquo;good&rsquo;) quantum number.",
+why: "Spherical symmetry means rotations leave H&#770; invariant, so L&#770;<sub>z</sub> and L&#770;&sup2; commute with H&#770;: &#8467; and m label stationary states. (Griffiths &sect;4.1&ndash;4.3, Ch. 6)" },
+  { tag: "S7.94 · Set 7", a: true, q: "In the ground state of hydrogen, the most probable electron&ndash;proton distance is the Bohr radius a.",
+why: "P(r) &prop; r&sup2;e<sup>&minus;2r/a</sup> peaks at r = a. Careful: the mean is &lang;r&rang; = 3a/2 &mdash; mode &ne; mean. (Griffiths &sect;4.2)" },
+  { tag: "S7.95 · Set 7", a: true, q: "The radial wave function R<sub>n&#8467;</sub> of hydrogen has n &minus; &#8467; &minus; 1 nodes.",
+why: "n&minus;&#8467;&minus;1 radial nodes plus &#8467; angular nodes = n&minus;1 total &mdash; node count rises with energy, as always. (Griffiths &sect;4.2)" },
+  { tag: "S7.96 · Set 7", a: false, q: "In the ground state of helium, the two electrons form a spin triplet.",
+why: "Both electrons share the symmetric 1s&sup2; spatial state, so the spin part must be the antisymmetric singlet (parahelium). Triplets need an excited orbital (orthohelium). (Griffiths &sect;5.2.1)" },
+  { tag: "S7.97 · Set 7", a: true, q: "Identical fermions in overlapping states behave as if subject to an effective &lsquo;exchange repulsion&rsquo; that tends to push them apart.",
+why: "Antisymmetrization makes &lang;(x<sub>1</sub>&minus;x<sub>2</sub>)&sup2;&rang; larger than for distinguishable particles (bosons: smaller). Not a real force &mdash; a symmetry effect. (Griffiths &sect;5.1.2)" },
+  { tag: "S7.98 · Set 7", a: false, q: "If carried to second order, perturbation theory gives the exact energies of the perturbed system.",
+why: "PT is an expansion in powers of H&prime;; truncating at any finite order leaves higher corrections. (See 2023 exam Problem 5: the exact two-level result only matches PT for small &epsilon;.) (Griffiths &sect;7.1)" },
+  { tag: "S8.99 · Set 8", a: true, q: "Because of the statistical interpretation, quantum mechanics predicts probabilities of outcomes rather than certain outcomes for individual measurements.",
+why: "Even complete knowledge of &Psi; yields only statistics (unless the state is an eigenstate of the measured observable) &mdash; quantum indeterminacy. (Griffiths &sect;1.2)" },
+  { tag: "S8.100 · Set 8", a: true, q: "Immediately after a position measurement, the wave function is sharply peaked about the measured value.",
+why: "Measurement collapses &Psi; to a narrow spike at the outcome, which then spreads again under Schr&ouml;dinger evolution. (Griffiths &sect;1.2)" },
+  { tag: "S8.101 · Set 8", a: true, q: "A state with exactly zero position uncertainty (&sigma;<sub>x</sub> = 0) is not a normalizable, physically realizable state.",
+why: "&sigma;<sub>x</sub> = 0 means a Dirac delta &mdash; not square-integrable, outside Hilbert space. Position eigenstates are useful idealizations only (cf. C9). (Griffiths &sect;3.1&ndash;3.2)" },
+  { tag: "S8.102 · Set 8", a: false, q: "In a harmonic-oscillator stationary state, the probability of finding the particle outside the classical turning points is zero.",
+why: "The tails reach into the classically forbidden region &mdash; about 16% probability for the ground state. (Griffiths &sect;2.3)" },
+  { tag: "S8.103 · Set 8", a: false, q: "Widening an infinite square well raises the ground-state energy.",
+why: "E<sub>1</sub> = &pi;&sup2;&#8463;&sup2;/2ma&sup2; falls as a grows: more room means less localization, hence less kinetic energy. (Griffiths &sect;2.2)" },
+  { tag: "S8.104 · Set 8", a: false, q: "The free particle has a discrete energy spectrum.",
+why: "Every E &ge; 0 is allowed: a continuum. Quantization comes from confinement/boundary conditions. (Griffiths &sect;2.4)" },
+  { tag: "S8.105 · Set 8", a: true, q: "In matrix mechanics, an operator Q&#770; is represented in an orthonormal basis {&psi;<sub>n</sub>} by the matrix elements Q<sub>mn</sub> = &lang;&psi;<sub>m</sub>|Q&#770;|&psi;<sub>n</sub>&rang;.",
+why: "Operators become matrices, wave functions become column vectors &mdash; Heisenberg&rsquo;s formulation, fully equivalent to Schr&ouml;dinger&rsquo;s. (Used in 2023 Problem 5a!) (Griffiths &sect;3.6)" },
+  { tag: "S8.106 · Set 8", a: false, q: "If two operators both commute with the Hamiltonian, they must also commute with each other.",
+why: "Counterexample: L&#770;<sub>x</sub> and L&#770;<sub>y</sub> both commute with a central H&#770; but not with each other &mdash; and two non-commuting symmetries force degeneracy. (Griffiths Ch. 6)" },
+  { tag: "S8.107 · Set 8", a: false, q: "Two spherical harmonics with the same &#8467; but different m are not orthogonal.",
+why: "The Y<sub>&#8467;</sub><sup>m</sup> are orthonormal in both indices: &int;Y<sub>&#8467;</sub><sup>m*</sup>Y<sub>&#8467;&prime;</sub><sup>m&prime;</sup>d&Omega; = &delta;<sub>&#8467;&#8467;&prime;</sub>&delta;<sub>mm&prime;</sub>. (Griffiths &sect;4.1.2)" },
+  { tag: "S8.108 · Set 8", a: true, q: "The electron possesses a magnetic dipole moment associated with its spin.",
+why: "&mu; = &gamma;S (g &asymp; 2) &mdash; the basis of Stern&ndash;Gerlach deflection, Larmor precession and Zeeman splitting. (Griffiths &sect;4.4.2)" },
+  { tag: "S8.109 · Set 8", a: false, q: "Including spin (but ignoring small corrections), the ground level of hydrogen is nondegenerate.",
+why: "The 1s level is twofold degenerate: m<sub>s</sub> = &plusmn;&frac12; (in general E<sub>n</sub> is 2n&sup2;-fold degenerate with spin). (Griffiths &sect;4.2, &sect;4.4)" },
+  { tag: "S8.110 · Set 8", a: true, q: "In the free-electron model, typical metallic Fermi energies come out to a few electron volts.",
+why: "E<sub>F</sub> = (&#8463;&sup2;/2m)(3&pi;&sup2;&rho;)<sup>2/3</sup> &asymp; a few eV &mdash; enormous next to k<sub>B</sub>T &asymp; 0.025 eV, so the electron gas is degenerate even at room temperature. (Griffiths &sect;5.3.1)" },
+  { tag: "S8.111 · Set 8", a: false, q: "The bound-state energies of the hydrogenic ion Li<sup>2+</sup> (Z = 3) are 3 times the corresponding hydrogen energies.",
+why: "Hydrogenic energies scale as Z&sup2;: Li<sup>2+</sup> is 9&times; deeper (ground state &asymp; &minus;122 eV), and the Bohr radius shrinks as a/Z. (Griffiths &sect;4.2)" },
+  { tag: "S8.112 · Set 8", a: true, q: "In degenerate perturbation theory, one diagonalizes the perturbation H&prime; within the degenerate subspace.",
+why: "Naive PT divides by zero inside a degenerate level; diagonalizing W<sub>ij</sub> = &lang;i|H&prime;|j&rang; gives the first-order splittings and the &lsquo;good&rsquo; states. (Griffiths &sect;7.2)" },
+  { tag: "A.A1 · Spring 2022", a: true, q: "According to the de Broglie relation, for every quantum-mechanical particle with a well-defined momentum p, a wavelength can be determined.",
+why: "&lambda; = h/p assigns a wavelength to any particle with momentum &mdash; matter waves, confirmed by electron diffraction. (Griffiths &sect;1.6)" },
+  { tag: "A.A2 · Spring 2022", a: true, q: "If two quantum-mechanical operators A&#770; and B&#770; commute, then [A&#770;,B&#770;] = 0.",
+why: "That is the definition: commuting means A&#770;B&#770; = B&#770;A&#770;, i.e. the commutator vanishes. (Griffiths &sect;2.3, &sect;3.5)" },
+  { tag: "A.A3 · Spring 2022", a: true, q: "In quantum mechanics, the probability density of finding a particle at position x at time t is given by |&Psi;(x,t)|&sup2;.",
+why: "Born&rsquo;s statistical interpretation. (Griffiths &sect;1.2)" },
+  { tag: "A.A4 · Spring 2022", a: true, q: "For a one-dimensional finite square well, the bound solution &psi;<sub>1</sub> will always show some penetration into the barrier.",
+why: "Every bound state of a finite well has exponentially decaying tails in the classically forbidden exterior &mdash; only the idealized infinite well forces &psi; = 0 outside. (Griffiths &sect;2.6)" },
+  { tag: "A.A5 · Spring 2022", a: false, q: "The expectation value of an observable Q is obtained by measuring Q many times on the same quantum-mechanical particle.",
+why: "The first measurement collapses the state, so repeats on the same particle just return the first value. &lang;Q&rang; is the average over an ensemble of identically prepared systems. (Griffiths &sect;1.5)" },
+  { tag: "A.A6 · Spring 2022", a: false, q: "The solution &psi;<sub>3</sub>(x) for the one-dimensional quantum-mechanical harmonic oscillator has two nodes in x.",
+why: "&psi;<sub>n</sub> has exactly n nodes: &psi;<sub>3</sub> has three (two nodes would be &psi;<sub>2</sub>). (Griffiths &sect;2.3)" },
+  { tag: "A.A7 · Spring 2022", a: false, q: "In the quantum-mechanical treatment of the hydrogen atom, the electron and proton are indistinguishable.",
+why: "Indistinguishability applies to identical particles. Electron and proton differ in mass and charge &mdash; perfectly distinguishable, no exchange symmetrization required. (Griffiths &sect;5.1)" },
+  { tag: "A.A8 · Spring 2022", a: false, q: "In lecture, we used a free-electron model to treat solids. This model predicted the existence of energy gaps between semicontinuous bands of electronic states.",
+why: "The free-electron gas (V = 0 inside) gives a gapless continuum. Gaps appear only when the periodic lattice potential is included (Bloch / Kronig&ndash;Penney). (Griffiths &sect;5.3.1&ndash;5.3.2)" },
+  { tag: "A.A9 · Spring 2022", a: false, q: "The electronic configuration of Nb is [Kr]5s<sup>2</sup>4d<sup>4</sup>.",
+why: "Niobium is an aufbau exception: [Kr]5s<sup>1</sup>4d<sup>4</sup> (same family as Cr and Cu). (Griffiths &sect;5.2.2)" },
+  { tag: "A.A10 · Spring 2022", a: true, q: "Raising and lowering operators can be defined for angular momentum.",
+why: "L&#770;<sub>&plusmn;</sub> = L&#770;<sub>x</sub> &plusmn; iL&#770;<sub>y</sub> shift m by &plusmn;1 &mdash; the algebraic route to the eigenvalues of L&#770;&sup2; and L&#770;<sub>z</sub>. (Griffiths &sect;4.3)" },
+  { tag: "A.A11 · Spring 2022", a: true, q: "In matrix mechanics, the differential operators from wave mechanics are represented by matrices.",
+why: "In an orthonormal basis any operator becomes Q<sub>mn</sub> = &lang;&psi;<sub>m</sub>|Q&#770;|&psi;<sub>n</sub>&rang;; Heisenberg&rsquo;s and Schr&ouml;dinger&rsquo;s formulations are equivalent. (Griffiths &sect;3.6)" },
+  { tag: "A.A12 · Spring 2022", a: false, q: "In the language of symmetry, H&#770; is the generator of rotations.",
+why: "H&#770; generates time translations (e<sup>&minus;iH&#770;t/&#8463;</sup>). Rotations are generated by L&#770;; translations by p&#770;. (Griffiths Ch. 6)" },
+  { tag: "A.A13 · Spring 2022", a: false, q: "Electrons can have either s = +&frac12; or s = &minus;&frac12;.",
+why: "The spin quantum number is fixed: s = &frac12; for every electron. The projection m<sub>s</sub> is what takes the values &plusmn;&frac12;. (Griffiths &sect;4.4.1)" },
+  { tag: "A.A14 · Spring 2022", a: true, q: "The shape of the periodic table is explained by quantum mechanics.",
+why: "Quantum numbers (n, &#8467;, m, m<sub>s</sub>) plus the Pauli principle give shells and subshells of capacity 2(2&#8467;+1); filling order (with screening) produces rows and blocks. (Griffiths &sect;5.2.2)" },
+  { tag: "B.B1 · Spring 2023", a: true, q: "The spherical harmonics represent an orthogonal set of functions.",
+why: "&int;Y<sub>&#8467;</sub><sup>m*</sup>Y<sub>&#8467;&prime;</sub><sup>m&prime;</sup>d&Omega; = &delta;<sub>&#8467;&#8467;&prime;</sub>&delta;<sub>mm&prime;</sub>: orthonormal and complete on the sphere. (Griffiths &sect;4.1.2)" },
+  { tag: "B.B2 · Spring 2023", a: true, q: "In quantum mechanics, &lang;Q&rang; = &lang;Q&rang;*, if Q&#770; represents a classical observable.",
+why: "Observables are Hermitian, and hermiticity is exactly the condition that all expectation values are real. (Griffiths &sect;3.2)" },
+  { tag: "B.B3 · Spring 2023", a: true, q: "L&#770;&sup2; and L&#770;<sub>z</sub> share the same eigenfunctions.",
+why: "[L&#770;&sup2;, L&#770;<sub>z</sub>] = 0, so simultaneous eigenfunctions exist: the spherical harmonics, with eigenvalues &#8463;&sup2;&#8467;(&#8467;+1) and m&#8463;. (Griffiths &sect;4.3)" },
+  { tag: "B.B4 · Spring 2023", a: false, q: "For an electron in the hydrogen atom, &#8467; is always 0.",
+why: "&#8467; runs over 0, 1, &hellip;, n&minus;1: the n = 2 level already contains 2p (&#8467; = 1). Only the ground state is restricted to &#8467; = 0. (Griffiths &sect;4.2)" },
+  { tag: "B.B5 · Spring 2023", a: false, q: "The more we localize a quantum-mechanical particle, the lower its energy becomes.",
+why: "Squeezing &sigma;<sub>x</sub> forces &sigma;<sub>p</sub> and the kinetic energy up (uncertainty principle) &mdash; localization is costly. Shrinking a box raises E<sub>1</sub> &prop; 1/a&sup2;; this is also why atoms don&rsquo;t collapse. (Griffiths &sect;1.6, &sect;2.2)" },
+  { tag: "B.B6 · Spring 2023", a: false, q: "The Pauli Exclusion Principle arises due to the fundamental properties of bosons.",
+why: "It arises from fermions: antisymmetry makes the wave function vanish when two identical fermions share a state. Bosons happily share. (Griffiths &sect;5.1.1)" },
+  { tag: "B.B7 · Spring 2023", a: true, q: "Perturbation theory allows us to approximate the energy of any eigenstate of the quantum-mechanical system.",
+why: "The PT formulas hold for every level n, not just the ground state (degenerate levels handled by degenerate PT). Contrast C13. (Griffiths &sect;7.1&ndash;7.2)" },
+  { tag: "B.B8 · Spring 2023", a: false, q: "Given a quantum-mechanical problem with V(x) = V(x+a), we automatically know that the angular momentum of the system is conserved.",
+why: "Discrete translational symmetry constrains momentum-like quantities (Bloch&rsquo;s theorem, crystal momentum). Angular momentum conservation would follow from rotational symmetry &mdash; a different transformation. (Griffiths Ch. 6, &sect;5.3.2)" },
+  { tag: "B.B9 · Spring 2023", a: false, q: "Given the electronic configuration for an atom, we know its exact energy.",
+why: "A configuration only lists occupied orbitals. Electron&ndash;electron repulsion splits it into terms of different energies (carbon: &sup3;P, &sup1;D, &sup1;S), and even those are approximate. (Griffiths &sect;5.2)" },
+  { tag: "B.B10 · Spring 2023", a: true, q: "The energy spacing between the eigenstates of a quantum-mechanical harmonic oscillator increases if the mass of the system is decreased.",
+why: "&Delta;E = &#8463;&omega; = &#8463;&radic;(k/m): smaller m, larger &omega;. (Why hydrogen stretches have widely spaced vibrational levels.) (Griffiths &sect;2.3)" },
+  { tag: "B.B11 · Spring 2023", a: false, q: "Two electrons in a singlet state have parallel spins.",
+why: "The singlet (&uarr;&darr; &minus; &darr;&uarr;)/&radic;2 has total spin S = 0: antiparallel. Parallel-type combinations form the triplet. (Griffiths &sect;4.4.3)" },
+  { tag: "B.B12 · Spring 2023", a: true, q: "A quantum-mechanical system has translational symmetry if the translation operator commutes with H&#770;.",
+why: "That is the definition of a symmetry: the transformation leaves H&#770; invariant, [T&#770;,H&#770;] = 0, with conserved quantities as a consequence. (Griffiths Ch. 6)" },
+  { tag: "B.B13 · Spring 2023", a: false, q: "The addition rule for angular momentum considers exchange symmetry.",
+why: "The addition rule (j from |j<sub>1</sub>&minus;j<sub>2</sub>| to j<sub>1</sub>+j<sub>2</sub>) is pure Clebsch&ndash;Gordan algebra for any two angular momenta. Exchange symmetry is a separate requirement imposed for identical particles. (Griffiths &sect;4.4.3, &sect;5.1)" },
+  { tag: "B.B14 · Spring 2023", a: false, q: "In quantum mechanics, a free particle in empty space can have definite energy.",
+why: "Definite energy would mean a plane wave &mdash; not normalizable, not a physical state. &lsquo;A free particle cannot exist in a stationary state&rsquo;; real free particles are wave packets with an energy spread. (Griffiths &sect;2.4)" },
+  { tag: "C.C1 · Spring 2024", a: false, q: "To derive the TISE in 1D, we assumed that V(x) is constant.",
+why: "The assumption is that V is independent of time (enabling separation of variables); V(x) may be any function of position. (Griffiths &sect;2.1)" },
+  { tag: "C.C2 · Spring 2024", a: false, q: "The stationary states for a 1D quantum harmonic oscillator are eigenfunctions of the momentum operator.",
+why: "They are eigenfunctions of H&#770; only. Since [H&#770;,p&#770;] &ne; 0, energy eigenstates have &lang;p&rang; = 0 but &sigma;<sub>p</sub> &gt; 0 &mdash; no definite momentum. (Griffiths &sect;2.3)" },
+  { tag: "C.C3 · Spring 2024", a: true, q: "For a carbon atom, the electronic configuration represented by the term symbol &sup3;P<sub>0</sub> is lower in energy than the electronic configuration represented by &sup3;P<sub>1</sub>.",
+why: "Hund&rsquo;s third rule: for a less-than-half-filled shell (2p&sup2;), the smallest J lies lowest: &sup3;P<sub>0</sub> &lt; &sup3;P<sub>1</sub> &lt; &sup3;P<sub>2</sub>. Carbon&rsquo;s ground state is &sup3;P<sub>0</sub>. (Griffiths &sect;5.2.2)" },
+  { tag: "C.C4 · Spring 2024", a: true, q: "The Hamiltonian is spherically symmetric for all atoms.",
+why: "Rotating all electrons rigidly about the nucleus leaves kinetic terms, e&ndash;n attractions (r<sub>i</sub>) and e&ndash;e repulsions (|r<sub>i</sub>&minus;r<sub>j</sub>|) invariant, so [H&#770;, L&#770;<sub>tot</sub>] = 0 for every atom &mdash; why L, S, J label atomic terms. (The potential felt by any single electron is not central, though.) (Griffiths &sect;5.2, Ch. 6)" },
+  { tag: "C.C5 · Spring 2024", a: true, q: "All photons have a quantum-mechanical spin.",
+why: "The photon is a spin-1 boson; its spin shows up as the two circular-polarization states. (Griffiths &sect;5.1)" },
+  { tag: "C.C6 · Spring 2024", a: true, q: "Hermitian operators yield expectation values that are real.",
+why: "&lang;Q&rang; = &lang;&Psi;|Q&#770;&Psi;&rang; = &lang;Q&#770;&Psi;|&Psi;&rang; = &lang;Q&rang;*: hermiticity is exactly the reality condition. (Griffiths &sect;3.2)" },
+  { tag: "C.C7 · Spring 2024", a: false, q: "The eigenfunctions for any observable in quantum mechanics can be determined by solving the TISE.",
+why: "The TISE is the eigenvalue equation of H&#770; alone. Other observables have their own: p&#770; &rarr; e<sup>ipx/&#8463;</sup>, L&#770;&sup2;, L&#770;<sub>z</sub> &rarr; Y<sub>&#8467;</sub><sup>m</sup>, x&#770; &rarr; delta functions. (Griffiths &sect;3.3)" },
+  { tag: "C.C8 · Spring 2024", a: true, q: "From a classical perspective, the quantum-mechanical harmonic oscillator is always vibrating, even at 0 K.",
+why: "Zero-point energy E<sub>0</sub> = &#8463;&omega;/2 with &lang;T&rang; &gt; 0: even in the ground state the oscillator is never at rest at the bottom of the well &mdash; uncertainty forbids x = 0 and p = 0 simultaneously. (Griffiths &sect;2.3)" },
+  { tag: "C.C9 · Spring 2024", a: false, q: "The Dirac delta function is in Hilbert space.",
+why: "&delta;(x) is not square-integrable, so it lies outside L&sup2;. A useful idealization (position eigenfunction), not a physical state. (Griffiths &sect;3.2)" },
+  { tag: "C.C10 · Spring 2024", a: true, q: "For an electron in a hydrogen atom, it is possible to determine the length of its total angular-momentum vector.",
+why: "Measuring L&#770;&sup2; gives |L| = &#8463;&radic;(&#8467;(&#8467;+1)) exactly (with spin: &#8463;&radic;(j(j+1))). What cannot be pinned down is the vector&rsquo;s full direction &mdash; only one component at a time. (Griffiths &sect;4.3&ndash;4.4)" },
+  { tag: "C.C11 · Spring 2024", a: false, q: "The displacement operator, D&#770;, commutes with the Hamiltonian of the hydrogen atom.",
+why: "The Coulomb potential 1/r is anchored to the nucleus: displacing the electron changes V, so [D&#770;,H&#770;] &ne; 0 and the electron&rsquo;s momentum is not conserved (it orbits!). Hydrogen has rotational, not translational, symmetry. (Griffiths Ch. 6)" },
+  { tag: "C.C12 · Spring 2024", a: false, q: "The overall eigenfunctions of the hydrogen atom can contain singlet or triplet spin states.",
+why: "Singlet/triplet are two-electron constructions. Hydrogen&rsquo;s single electron has just the doublet &chi;<sub>&plusmn;</sub> (m<sub>s</sub> = &plusmn;&frac12;); singlets and triplets first appear in helium. (Griffiths &sect;4.4.3, &sect;5.2.1)" },
+  { tag: "C.C13 · Spring 2024", a: false, q: "Perturbation theory only gives us information about the ground-state energy of a system.",
+why: "PT provides corrections for every level n (degenerate PT included). Companion of B7. (Griffiths &sect;7.1&ndash;7.2)" },
+  { tag: "C.C14 · Spring 2024", a: true, q: "For a 1D quantum-mechanical system, electronic band gaps arise mathematically if the electron is subject to a periodic potential energy function, V(x) = V(x+a).",
+why: "Bloch&rsquo;s theorem for a periodic potential leads (e.g. Dirac comb) to allowed bands separated by forbidden gaps &mdash; what turns the free-electron continuum into real band structure. (Griffiths &sect;5.3.2)" }
+];
+
+/* ── Game state ─────────────────────────── */
+let idx = 0, score = 0, streak = 0, wrongs = 0, phase = "start"; // "start" | "answer" | "feedback"
+let mode = 'all';   // 'all' | 'wrong'
+let order = [];     // indices into QUESTIONS for the current run
+
+/* ── Subjects ── */
+const SUBJECTS = [
+  { id: 'wf',  name: 'Werkstoffe und Fertigung', questions: QUESTIONS_WF },
+  { id: 'fd2', name: 'Fluiddynamik 2', questions: QUESTIONS_FD2 },
+  { id: 'qm',  name: 'Quantum Mechanics', questions: QUESTIONS_QM },
+];
+let QUESTIONS = [];
+let SUBJECT = null;
+
+/* ── Mistake pool (persisted, Quizlet-style, per subject) ── */
+let STORE_KEY = '';
+let wrongPool = [];
+function savePool() { try { localStorage.setItem(STORE_KEY, JSON.stringify(wrongPool)); } catch (e) {} }
+function poolAdd(qi) { if (!wrongPool.includes(qi)) { wrongPool.push(qi); savePool(); } }
+function poolRemove(qi) { const k = wrongPool.indexOf(qi); if (k > -1) { wrongPool.splice(k, 1); savePool(); } }
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const chapOf = i => QUESTIONS[i].tag.split(' · ')[1];
+
+function startGame(m, chap) {
+mode = m;
+if (m === 'wrong') order = [...wrongPool];
+else if (m === 'chap') order = QUESTIONS.map((_, i) => i).filter(i => chapOf(i) === chap);
+else order = QUESTIONS.map((_, i) => i);
+shuffle(order);
+if (order.length === 0) return;
+idx = 0;
+document.getElementById('startscreen').style.display = 'none';
+document.getElementById('qcard').style.display = 'block';
+renderQuestion();
+}
+
+function chooseSubject(id) {
+SUBJECT = SUBJECTS.find(s => s.id === id);
+QUESTIONS = SUBJECT.questions;
+STORE_KEY = 'mistake_pool_' + SUBJECT.id;
+let raw = localStorage.getItem(STORE_KEY);
+if (raw === null && id === 'wf') raw = localStorage.getItem('wf_mistake_pool_v1'); // migrate old pool
+try { wrongPool = JSON.parse(raw) || []; } catch (e) { wrongPool = []; }
+wrongPool = wrongPool.filter(i => i >= 0 && i < QUESTIONS.length);
+document.getElementById('subjecttitle').textContent = SUBJECT.name + ' 🐟';
+document.getElementById('alltotal').textContent = QUESTIONS.length;
+document.getElementById('wrongtotal').textContent = wrongPool.length;
+const wb = document.getElementById('wrongbtn');
+wb.disabled = wrongPool.length === 0;
+wb.style.opacity = wrongPool.length === 0 ? .45 : 1;
+wb.style.cursor = wrongPool.length === 0 ? 'default' : 'pointer';
+const grid = document.getElementById('chapgrid');
+grid.innerHTML = '';
+const chapters = [...new Set(QUESTIONS.map(q => q.tag.split(' · ')[1]))];
+for (const c of chapters) {
+const n = QUESTIONS.filter(q => q.tag.split(' · ')[1] === c).length;
+const b = document.createElement('button');
+b.className = 'chapbtn';
+b.innerHTML = `${c} <small>· ${n} questions</small>`;
+b.onclick = () => startGame('chap', c);
+grid.appendChild(b);
+}
+document.getElementById('homescreen').style.display = 'none';
+document.getElementById('startscreen').style.display = 'block';
+}
+
+/* ── Tank engine ────────────────────────── */
+const tank = document.getElementById('tank');
+const FISH_EMOJI = ['🐟', '🐠', '🐡', '🪼', '🐙', '🐟', '🐠']; // no 🦈 — the shark is the villain
+const FISH_NAMES = ['bob 🫶', 'blub', 'diva ✨', 'shrimpy 🦐', 'herr fischi', 'kevin', 'nooot nooot', 'glubschi', 'kleine fotze', 'paul'];
+let fishes = [], foods = [], nameIdx = 0;
+
+function tankSize() { return { w: tank.clientWidth, h: tank.clientHeight }; }
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+function addFish(silent) {
+const { w, h } = tankSize();
+const el = document.createElement('div');
+el.className = 'fish' + (silent ? '' : ' spawn');
+el.innerHTML = `<span class="tag"></span><span class="body">${FISH_EMOJI[Math.floor(Math.random() * FISH_EMOJI.length)]}</span>`;
+el.style.fontSize = rand(24, 34) + 'px';
+tank.appendChild(el);
+const f = { el, body: el.querySelector('.body'), tag: el.querySelector('.tag'),
+name: FISH_NAMES[nameIdx++ % FISH_NAMES.length], eaten: 0,
+x: rand(40, w - 60), y: rand(50, h - 70), tx: 0, ty: 0, speed: rand(0.6, 1.1), flip: 1, phase: rand(0, Math.PI * 2) };
+updateTag(f);
+pickWanderTarget(f);
+fishes.push(f);
+updateFishCount();
+if (!silent) { toast(`${f.name} joined the tank! 🎉`); burst(f.x, f.y, '✨'); }
+}
+
+function killFish(reason) {
+if (fishes.length === 0) return;
+if (fishes.length === 1) { toast('Your last fish was spared… barely 😰'); return; }
+// the shark goes for the fish that ate the most — the tastiest one 😋
+let vi = 0;
+fishes.forEach((f, i) => { if (f.eaten > fishes[vi].eaten) vi = i; });
+const victim = fishes.splice(vi, 1)[0]; // removed from array → freezes in fear
+victim.tag.textContent = '😱';
+updateFishCount();
+sharkAttack(victim, reason);
+}
+
+function sharkAttack(victim, reason) {
+const { w } = tankSize();
+const fromLeft = victim.x > w / 2;      // enter from the far side
+const flip = fromLeft ? -1 : 1;         // 🦈 faces left; moving right needs a flip
+const shark = document.createElement('div');
+shark.className = 'shark';
+shark.textContent = '🦈';
+tank.appendChild(shark);
+let sx = fromLeft ? -70 : w + 30;
+let sy = victim.y;
+let ate = false;
+toast(`A shark is coming for ${victim.name}! 🦈`);
+
+function step() {
+if (!ate) {
+const dx = victim.x - sx, dy = victim.y - sy, d = Math.hypot(dx, dy);
+sx += (dx / d) * 4.2;
+sy += (dy / d) * 4.2;
+if (d < 20) {
+ate = true;
+victim.el.remove();
+burst(victim.x, victim.y, '😵');
+toast(`${victim.name} died because you didn't know ${reason} 💀`);
+      }
+    } else {
+sx += fromLeft ? 5 : -5; // swim off with a full belly
+    }
+shark.style.transform = `translate(${sx}px, ${sy}px) scaleX(${flip})`;
+if (sx > w + 90 || sx < -110) { shark.remove(); return; }
+requestAnimationFrame(step);
+  }
+step();
+}
+
+function updateFishCount() { document.getElementById('fishcount').textContent = fishes.length; }
+
+function updateTag(f) { f.tag.textContent = `${f.name} · ${f.eaten}`; }
+
+function pickWanderTarget(f) {
+const { w, h } = tankSize();
+f.tx = rand(20, w - 55);                     // glide far left/right
+const ty = f.y + rand(-30, 30);              // only gentle up/down
+f.ty = Math.min(Math.max(ty, 48), h - 65);
+}
+
+function dropFood(n) {
+const { w } = tankSize();
+for (let i = 0; i < n; i++) {
+setTimeout(() => {
+const el = document.createElement('div');
+el.className = 'food';
+el.textContent = '🍪';
+tank.appendChild(el);
+foods.push({ el, x: rand(30, w - 40), y: 5, born: Date.now() });
+    }, i * 250);
+  }
+}
+
+function burst(x, y, char) {
+const el = document.createElement('div');
+el.className = 'float-note';
+el.textContent = char;
+el.style.left = x + 'px';
+el.style.top = y + 'px';
+tank.appendChild(el);
+setTimeout(() => el.remove(), 1200);
+}
+
+let toastTimer;
+function toast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* sailboat passing by */
+let boatActive = false; // only ever one boat — no fleet invasions
+function sailBoat() {
+if (boatActive || document.hidden) return;
+boatActive = true;
+const { w } = tankSize();
+const boat = document.createElement('div');
+boat.className = 'boat';
+boat.textContent = '⛵️';
+tank.appendChild(boat);
+const ltr = Math.random() < 0.5;
+let x = ltr ? -45 : w + 45;
+const sp = 0.35 + Math.random() * 0.35;
+function step() {
+x += ltr ? sp : -sp;
+boat.style.transform = `translateX(${x}px) scaleX(${ltr ? -1 : 1})`;
+if (x > w + 55 || x < -55) { boat.remove(); boatActive = false; return; }
+requestAnimationFrame(step);
+  }
+step();
+}
+setTimeout(sailBoat, 20000);
+setInterval(sailBoat, 120000); // one boat every ~2 min
+
+/* bubbles */
+for (let i = 0; i < 6; i++) {
+const b = document.createElement('div');
+b.className = 'bubble';
+const s = rand(5, 12);
+b.style.width = b.style.height = s + 'px';
+b.style.left = rand(5, 95) + '%';
+b.style.animationDuration = rand(4, 9) + 's';
+b.style.animationDelay = rand(0, 6) + 's';
+tank.appendChild(b);
+}
+
+/* animation loop */
+function tick() {
+const { h } = tankSize();
+const floorY = h - 34;
+
+// food sinks
+for (let i = foods.length - 1; i >= 0; i--) {
+const fd = foods[i];
+if (fd.y < floorY) fd.y += 0.45;
+fd.el.style.transform = `translate(${fd.x}px, ${fd.y}px)`;
+if (Date.now() - fd.born > 20000) { fd.el.remove(); foods.splice(i, 1); } // despawn old food
+  }
+
+// fish swim
+for (const f of fishes) {
+let tx = f.tx, ty = f.ty, chasing = false;
+
+// chase nearest food
+if (foods.length) {
+let best = null, bd = Infinity;
+for (const fd of foods) {
+const d = Math.hypot(fd.x - f.x, fd.y - f.y);
+if (d < bd) { bd = d; best = fd; }
+      }
+if (best) { tx = best.x - 8; ty = best.y - 8; chasing = true; }
+    }
+
+const dx = tx - f.x, dy = ty - f.y, dist = Math.hypot(dx, dy);
+const sp = chasing ? f.speed * 2.2 : f.speed;
+if (dist > 3) {
+f.x += (dx / dist) * sp;
+f.y += (dy / dist) * sp;
+if (Math.abs(dx) > 2) f.flip = dx > 0 ? -1 : 1; // emoji faces left by default
+    } else if (!chasing) {
+pickWanderTarget(f);
+    }
+
+// eat
+for (let i = foods.length - 1; i >= 0; i--) {
+const fd = foods[i];
+if (Math.hypot(fd.x - (f.x + 8), fd.y - (f.y + 8)) < 16) {
+fd.el.remove(); foods.splice(i, 1);
+f.eaten++; updateTag(f);
+burst(f.x, f.y - 6, '💗');
+      }
+    }
+
+const wave = Math.sin(Date.now() / 1800 + f.phase) * 4; // slow, subtle sine
+f.el.style.transform = `translate(${f.x}px, ${f.y + wave}px)`;
+f.body.style.transform = `scaleX(${f.flip})`; // flip only the fish, not the name tag
+  }
+requestAnimationFrame(tick);
+}
+
+/* ── Quiz logic ─────────────────────────── */
+const optionsEl = document.getElementById('options');
+const feedbackEl = document.getElementById('feedback');
+
+function renderQuestion() {
+const Q = QUESTIONS[order[idx]];
+document.getElementById('qcounter').textContent = `Question ${idx + 1} / ${order.length}`;
+document.getElementById('progressfill').style.width = (idx / order.length * 100) + '%';
+document.getElementById('qbadge').textContent = Q.tag;
+document.getElementById('qtext').innerHTML = Q.q;
+optionsEl.style.display = 'grid';
+feedbackEl.style.display = 'none';
+for (const b of optionsEl.children) b.disabled = false;
+phase = "answer";
+}
+
+function answer(choice) {
+if (phase !== "answer") return;
+phase = "feedback";
+const qi = order[idx];
+const Q = QUESTIONS[qi];
+for (const b of optionsEl.children) b.disabled = true;
+
+const answerWord = Q.a ? 'TRUE' : 'FALSE';
+const verdict = document.getElementById('verdict');
+
+if (choice === null) {
+streak = 0;
+verdict.className = 'verdict meh';
+verdict.textContent = `→ Skipped — the answer is ${answerWord}`;
+poolAdd(qi);
+  } else if (choice === Q.a) {
+score++; streak++;
+document.getElementById('score').textContent = score;
+verdict.className = 'verdict ok';
+verdict.textContent = `✓ Correct (+1) — the answer is ${answerWord}`;
+dropFood(3);
+if (mode === 'wrong' && wrongPool.includes(qi)) toast('Nice — back into the all-pool ✨');
+poolRemove(qi);
+if (streak % 3 === 0) setTimeout(addFish, 900);
+  } else {
+streak = 0; wrongs++;
+verdict.className = 'verdict bad';
+verdict.textContent = `✗ Incorrect — the answer is ${answerWord}`;
+poolAdd(qi);
+if (wrongs % 2 === 0) setTimeout(() => killFish(Q.tag), 600);
+  }
+
+document.getElementById('why').innerHTML = `<b>Why:</b> ${Q.why}`;
+optionsEl.style.display = 'none';
+feedbackEl.style.display = 'block';
+updateDots();
+}
+
+function updateDots() {
+document.querySelectorAll('.streak-dots span').forEach((d, i) => d.classList.toggle('on', i < streak % 3 || (streak > 0 && streak % 3 === 0 && i < 3)));
+document.querySelectorAll('.skull-dots span').forEach((d, i) => d.classList.toggle('on', i < wrongs % 2));
+if (streak > 0 && streak % 3 === 0) setTimeout(() => document.querySelectorAll('.streak-dots span').forEach(d => d.classList.remove('on')), 1500);
+}
+
+function next() {
+if (phase !== "feedback") return;
+idx++;
+if (idx >= order.length) return endGame();
+renderQuestion();
+}
+
+function endGame() {
+document.getElementById('progressfill').style.width = '100%';
+document.getElementById('qcard').style.display = 'none';
+const end = document.getElementById('endscreen');
+end.style.display = 'block';
+document.getElementById('endfish').textContent = '🐟'.repeat(Math.min(fishes.length, 12));
+document.getElementById('endscore').textContent = `${score} / ${order.length} correct · ${fishes.length} fish in your tank · ${wrongPool.length} in your mistake pool 📕`;
+const pct = score / order.length;
+document.getElementById('endmsg').textContent =
+pct >= 0.9 ? 'Perfect! Your tank is thriving! 🏆' :
+pct >= 0.7 ? 'Great job, the fishies are happy! 🌟' :
+pct >= 0.4 ? 'Not bad — keep feeding those fish! 🐠' :
+'The tank needs you… study and try again! 💪';
+if (wrongPool.length > 0) document.getElementById('endmsg').textContent += ` Hit Play again and choose "Revise my mistakes (${wrongPool.length})"!`;
+dropFood(6);
+}
+
+document.addEventListener('keydown', e => {
+if (phase === "start" || idx >= order.length) return;
+const k = e.key.toLowerCase();
+if (phase === "answer") {
+if (k === 't') answer(true);
+else if (k === 'f') answer(false);
+else if (k === 's') answer(null);
+  } else if (phase === "feedback" && k === 'enter') {
+next();
+  }
+});
+
+/* ── Start ──────────────────────────────── */
+addFish(true);
+addFish(true);
+{
+const list = document.getElementById('subjectlist');
+for (const sub of SUBJECTS) {
+const b = document.createElement('button');
+b.className = 'nextbtn';
+b.style.marginTop = '12px';
+b.textContent = `${sub.name} (${sub.questions.length} questions)`;
+b.onclick = () => chooseSubject(sub.id);
+list.appendChild(b);
+}
+}
+tick();
+</script>
+</body>
+</html>
