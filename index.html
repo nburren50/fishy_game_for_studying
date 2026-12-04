@@ -282,8 +282,10 @@ font-family: inherit; transition: transform .15s;
     <p style="color:var(--muted); font-size:16px; margin-bottom:26px; line-height:1.5;">Wrong &amp; skipped questions land in your mistake pool 📕<br>Answer them correctly in a revision round and they go back into the all-pool ✨</p>
     <button class="nextbtn" onclick="startGame('all')">Learn all questions (<span id="alltotal"></span>)</button>
     <button class="nextbtn" id="wrongbtn" onclick="startGame('wrong')" style="margin-top:12px; background:linear-gradient(90deg,#f87171,#f472b6);">Revise my mistakes (<span id="wrongtotal"></span>)</button>
-    <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study a single chapter:</p>
-    <div class="chap-grid" id="chapgrid"></div>
+    <div id="chaptersection" style="display:none;">
+      <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study a single chapter:</p>
+      <div class="chap-grid" id="chapgrid"></div>
+    </div>
     <div id="typesection" style="display:none;">
       <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study by question type:</p>
       <div class="chap-grid" id="typegrid"></div>
@@ -2155,9 +2157,11 @@ const wb = document.getElementById('wrongbtn');
 wb.disabled = wrongPool.length === 0;
 wb.style.opacity = wrongPool.length === 0 ? .45 : 1;
 wb.style.cursor = wrongPool.length === 0 ? 'default' : 'pointer';
+const chapterSection = document.getElementById('chaptersection');
 const grid = document.getElementById('chapgrid');
 grid.innerHTML = '';
 const chapters = [...new Set(QUESTIONS.map(q => q.tag.split(' · ')[1]))];
+if (chapters.length > 1) {
 for (const c of chapters) {
 const n = QUESTIONS.filter(q => q.tag.split(' · ')[1] === c).length;
 const b = document.createElement('button');
@@ -2165,6 +2169,10 @@ b.className = 'chapbtn';
 b.innerHTML = `${c} <small>· ${n} questions</small>`;
 b.onclick = () => startGame('chap', c);
 grid.appendChild(b);
+}
+chapterSection.style.display = 'block';
+} else {
+chapterSection.style.display = 'none';
 }
 const typeSection = document.getElementById('typesection');
 const typeGrid = document.getElementById('typegrid');
