@@ -134,6 +134,35 @@ cursor: pointer; transition: all .15s; font-family: inherit; border: 1.5px solid
 .opt.false { background: #47202a; border-color: #a4404f; color: #fda4af; }
 .opt.skip  { background: #43273a; border-color: #64405a; color: #c9a2ba; font-weight: 600; }
 
+/* ── Multi-select (pick-the-answer) options ── */
+.mc-options { display: flex; flex-direction: column; gap: 10px; }
+.mc-hint { color: var(--muted); font-size: 13.5px; margin: -4px 0 2px; }
+.mcopt {
+display: flex; align-items: center; gap: 12px; text-align: left;
+background: #2f1c2a; border: 1.5px solid #5a3a4d; border-radius: 14px;
+padding: 13px 16px; font-size: 16px; line-height: 1.4; color: #f0dce8;
+cursor: pointer; font-family: inherit; transition: all .15s; width: 100%;
+  }
+.mcopt:hover:not(.disabled) { border-color: #a78bfa; filter: brightness(1.15); }
+.mcbox {
+flex: none; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid #8a6378;
+display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
+transition: all .15s;
+  }
+.mcopt.selected { border-color: #a78bfa; background: #3a2140; }
+.mcopt.selected .mcbox { background: #a78bfa; border-color: #a78bfa; color: #1a0f22; }
+.mcopt.selected .mcbox::after { content: '✓'; }
+.mcopt.disabled { cursor: default; }
+.mcopt.iscorrect { border-color: #1d7a58; background: #0e3d2c; color: #d1fae5; }
+.mcopt.iscorrect .mcbox { background: #1d7a58; border-color: #1d7a58; color: #d1fae5; }
+.mcopt.iscorrect .mcbox::after { content: '✓'; }
+.mcopt.iswrong { border-color: #a4404f; background: #47202a; color: #fecdd3; }
+.mcopt.iswrong .mcbox { background: #a4404f; border-color: #a4404f; color: #fecdd3; }
+.mcopt.iswrong .mcbox::after { content: '✗'; }
+.mc-actions { display: flex; gap: 12px; margin-top: 4px; }
+.mc-actions .opt.skip { flex: 1; }
+.mc-actions .nextbtn { flex: 2; }
+
 /* feedback */
 #feedback { display: none; }
 .verdict {
@@ -239,6 +268,14 @@ font-family: inherit; transition: transform .15s;
     <div id="subjectlist"></div>
   </div>
 
+<!-- Semester: subject-within-semester menu -->
+  <div class="q-card" id="semesterscreen" style="display:none; text-align:center; padding:40px 24px;">
+    <h2 style="font-size:26px; margin-bottom:10px;" id="semestertitle">Semester 📁</h2>
+    <p style="color:var(--muted); font-size:16px; margin-bottom:14px;">Pick a subject.</p>
+    <div id="semestersubjectlist"></div>
+    <button class="nextbtn" style="margin-top:22px; background:#43273a;" onclick="document.getElementById('semesterscreen').style.display='none'; document.getElementById('homescreen').style.display='block';">← Back</button>
+  </div>
+
 <!-- Start screen -->
   <div class="q-card" id="startscreen" style="display:none; text-align:center; padding:40px 24px;">
     <h2 style="font-size:26px; margin-bottom:10px;" id="subjecttitle">Ready to study? 🐟</h2>
@@ -247,6 +284,14 @@ font-family: inherit; transition: transform .15s;
     <button class="nextbtn" id="wrongbtn" onclick="startGame('wrong')" style="margin-top:12px; background:linear-gradient(90deg,#f87171,#f472b6);">Revise my mistakes (<span id="wrongtotal"></span>)</button>
     <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study a single chapter:</p>
     <div class="chap-grid" id="chapgrid"></div>
+    <div id="typesection" style="display:none;">
+      <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study by question type:</p>
+      <div class="chap-grid" id="typegrid"></div>
+    </div>
+    <div id="examsection" style="display:none;">
+      <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study by exam:</p>
+      <div class="chap-grid" id="examgrid"></div>
+    </div>
   </div>
 
 <!-- Question card -->
@@ -258,12 +303,20 @@ font-family: inherit; transition: transform .15s;
       <button class="opt false" onclick="answer(false)">FALSE</button>
       <button class="opt skip"  onclick="answer(null)">Skip</button>
     </div>
+    <div class="mc-options" id="mcoptions" style="display:none;">
+      <p class="mc-hint" id="mchint">Select one or more answers, then submit.</p>
+      <div id="mcoptlist"></div>
+      <div class="mc-actions">
+        <button class="opt skip" onclick="submitMC(true)">Skip</button>
+        <button class="nextbtn" onclick="submitMC(false)">Submit answer</button>
+      </div>
+    </div>
     <div id="feedback">
       <div class="verdict" id="verdict"></div>
       <div class="why" id="why"></div>
       <button class="nextbtn" onclick="next()">Next question →</button>
     </div>
-    <div class="kbd-hint">Keyboard: <b>T</b> true · <b>F</b> false · <b>S</b> skip · <b>Enter</b> next</div>
+    <div class="kbd-hint" id="kbdhint">Keyboard: <b>T</b> true · <b>F</b> false · <b>S</b> skip · <b>Enter</b> next</div>
   </div>
 
 <!-- End screen -->
@@ -1727,12 +1780,317 @@ let idx = 0, score = 0, streak = 0, wrongs = 0, phase = "start"; // "start" | "a
 let mode = 'all';   // 'all' | 'wrong'
 let order = [];     // indices into QUESTIONS for the current run
 
+/* ════════════════════════════════════════════════════════════════
+   QUESTIONS — Managerial Economics (pick-the-answer, sometimes multi)
+   Format: { tag, q, options: [...], correct: [indices], why }
+   Source: past exams P_2023W/2024W/2025W_A_Managerial — 4. Semester
+   ════════════════════════════════════════════════════════════════ */
+const QUESTIONS_MGMT = [
+  { tag: "23W Q1 · 4. Semester", type: "mc", q: "Suppose that there is currently an excess demand for wheat on the world market. The market equilibrium can be reached by:",
+    options: ["Increasing wheat prices.", "Inducing a leftward shift of the demand curve.", "Inducing a rightward shift of the supply curve.", "All of the above."],
+    correct: [0],
+    why: "Excess demand triggers the price mechanism itself: price rises until quantity demanded falls and quantity supplied rises enough to clear the market. Shifting the curves would create a different equilibrium, not restore this one." },
+
+  { tag: "23W Q2 · 4. Semester", type: "calc", q: "The total costs (TC) of producing a quantity (Q) of coffee mugs is given by TC = 1 + 2Q + Q^(3/2). How large are the marginal costs at a quantity of Q = 36?",
+    options: ["12", "6", "11", "2", "3/2"],
+    correct: [2],
+    why: "MC = dTC/dQ = 2 + 1.5·√Q. At Q = 36, √Q = 6, so MC = 2 + 1.5·6 = 11." },
+
+  { tag: "23W Q3 · 4. Semester", type: "other", q: "Assume that production of quantity (Q) takes place using capital (K) and labor (L) as input factors. Which of the following production functions features increasing returns to scale and a decreasing marginal productivity of labor?",
+    options: ["Q = L² K²", "Q = L^(1/2) K^(1/3)", "Q = 2L + 2K", "Q = L^(3/4) K^(1/2)"],
+    correct: [3],
+    why: "Exponents sum to 5/4 > 1 → increasing returns to scale, and MPL = (3/4)L^(−1/4)K^(1/2) falls as L rises → decreasing MPL. L²K² has rising MPL, L^(1/2)K^(1/3) has decreasing returns to scale, and 2L+2K has constant MPL." },
+
+  { tag: "23W Q4 · 4. Semester", type: "mc", q: "An inferior good is a good for which:",
+    options: ["The Engel curve is a horizontal line.", "Demand decreases with income.", "Demand increases with prices.", "Demand decreases with prices."],
+    correct: [1],
+    why: "An inferior good is defined by a negative income effect: quantity demanded falls as income rises — the only option referring to income rather than price." },
+
+  { tag: "23W Q5 · 4. Semester", type: "mc", q: "Which of the following is true for both perfect and monopolistic competition?",
+    options: ["There is freedom of entry and exit in the long run.", "Firms produce varieties of a differentiated product.", "Firms produce a homogeneous product.", "Firms face a downward sloping demand curve."],
+    correct: [0],
+    why: "Free entry/exit drives long-run profits to zero in both models. Differentiated products and downward-sloping demand are specific to monopolistic competition; homogeneous products are specific to perfect competition." },
+
+  { tag: "23W Q6 · 4. Semester", type: "mc", q: "A market where no seller or buyer can (significantly) affect the market price is called a:",
+    options: ["equilibrium market.", "perfectly competitive market.", "monopolistically competitive market.", "cartel."],
+    correct: [1],
+    why: "Being a price taker — unable to influence the market price — is the defining feature of perfect competition." },
+
+  { tag: "23W Q7 · 4. Semester", type: "other", q: "Assume that an individual receives utility (U) from the consumption of two goods, X and Y, with prices P_X and P_Y and an income of I. Which of the following represents the individual's marginal rate of substitution (MRS)?",
+    options: ["MRS_XY = (∂U/∂P_X) / (∂U/∂P_Y)", "MRS_XY = ∂I/∂X / ∂I/∂Y", "MRS_XY = ∂X / ∂Y", "MRS_XY = (∂U/∂X) / (∂U/∂Y)", "MRS_XY = (∂I/∂P_X) / (∂I/∂P_Y)"],
+    correct: [3],
+    why: "The MRS is the ratio of marginal utilities, (∂U/∂X)/(∂U/∂Y) — the rate at which a consumer can trade Y for X while keeping utility constant." },
+
+  { tag: "23W Q8 · 4. Semester", type: "calc", q: "Assume that the aggregate demand for good X is Q = 10 - P. If the price rises from P = 4 to P = 6, what is the change in consumer surplus?",
+    options: ["10", "14", "16", "20", "None of the above."],
+    correct: [0],
+    why: "CS = ½(10−P)². At P=4: CS=½·6²=18. At P=6: CS=½·4²=8. Consumer surplus falls by 10." },
+
+  { tag: "23W Q9 · 4. Semester", type: "mc", q: "A price taker is:",
+    options: ["a perfectly competitive firm", "a firm that is able to exclude customers from the market in order to keep the price fixed", "a consumer who negotiates different prices with different firms acting in the same market", "a firm that charges different prices to different customers in the same market"],
+    correct: [0],
+    why: "A perfectly competitive firm is too small to influence price, so it simply 'takes' the market price as given." },
+
+  { tag: "23W Q10 · 4. Semester", type: "mc", q: "The demand curve facing a perfectly competitive firm is:",
+    options: ["downward-sloping and more flat than the market demand curve.", "the same as the market demand curve.", "perfectly elastic.", "perfectly inelastic.", "downward-sloping and less flat than the market demand curve."],
+    correct: [2],
+    why: "Because the firm is a price taker, it can sell any quantity at the market price but nothing above it — a horizontal, perfectly elastic demand curve." },
+
+  { tag: "23W Q11 · 4. Semester", type: "mc", q: "In the short run, a firm never operates:",
+    options: ["on its long-run marginal cost curve.", "on the downward-sloping portion of its ATC curve.", "at the minimum of its AVC curve.", "on the downward-sloping portion of its AVC curve.", "at the minimum of its ATC curve."],
+    correct: [3],
+    why: "Below minimum AVC, producing more always lowers average variable cost, so a profit-maximizing firm is never found on the falling part of the AVC curve — it either shuts down or produces further out." },
+
+  { tag: "23W Q12 · 4. Semester", type: "other", q: "Suppose a competitive market is in equilibrium at price P* and quantity Q*. If the demand curve becomes less elastic, but the same price-quantity equilibrium is maintained, what happens to consumer and producer surplus?",
+    options: ["None of the statements is correct.", "Both PS and CS increase.", "CS increases and PS remains the same.", "CS increases and PS decreases.", "Both CS and PS decrease."],
+    correct: [2],
+    why: "A less elastic (steeper) demand curve pivoting through the same (P*,Q*) point has a higher vertical intercept, so the CS triangle grows. The supply curve and equilibrium point are unchanged, so PS stays the same." },
+
+  { tag: "23W Q13 · 4. Semester", type: "tf", q: "Y = 100 − 5P. The cost function is given as C(Y) = 5Y + 20. Firms operate under perfect competition. Which of the following are true? (select all that apply)",
+    options: ["The equilibrium quantity is 80.", "The consumer surplus in that market is 562.5.", "Firms cover all variable costs.", "The equilibrium market price is 4.", "The producer surplus in the market is zero."],
+    correct: [1, 2, 4],
+    why: "MC=5 is constant, so P=MC=5 and Y=100−5·5=75 (not 80, price isn't 4). CS=½(20−5)·75=562.5. Since P=5 equals AVC=5, firms exactly cover variable costs, and with constant MC there is no producer surplus." },
+
+  { tag: "23W Q14 · 4. Semester", type: "tf", q: "Which of the following is true for perfectly competitive firms in the long run, but not for monopolistically competitive firms in the long run? (select all that apply)",
+    options: ["P > MR.", "AVC > ATC.", "Profit equals zero.", "P = MC.", "MC = ATC."],
+    correct: [3, 4],
+    why: "Perfect competition sets P=MC=ATC at the long-run zero-profit point. Monopolistic competition also has zero profit (P=ATC) but P>MC due to market power, so 'P=MC' and 'MC=ATC' fail there. 'Profit equals zero' and 'P>MR' are true for monopolistic competition too (or the reverse), so they don't distinguish; 'AVC>ATC' is never true." },
+
+  { tag: "23W Q15 · 4. Semester", type: "tf", q: "Which statement(s) is (are) consistent with a natural monopoly? (select all that apply)",
+    options: ["High fixed costs and relatively low marginal costs.", "Constant returns to scale without fixed costs.", "Increasing returns to scale.", "Low fixed costs and relatively high marginal costs.", "Decreasing average costs."],
+    correct: [0, 2, 4],
+    why: "A natural monopoly arises from large fixed costs and low marginal costs, which produce increasing returns to scale and average costs that keep falling as output grows — so one firm can supply the whole market most cheaply." },
+
+  { tag: "23W Q16 · 4. Semester", type: "mc", q: "Why are many oligopolistic market outcomes conveniently described by a Prisoners' Dilemma?",
+    options: ["The outcome of a Prisoners' Dilemma is always efficient.", "The firms can never achieve the outcome that maximizes joint outcomes.", "The outcome of a Prisoners' Dilemma is always identical to the perfectly competitive outcome.", "None of the statements is correct.", "The firms could do better than the Nash equilibrium if they do not cooperate."],
+    correct: [3],
+    why: "The usual correct explanation — 'firms could do better than the Nash equilibrium if they cooperate' — is negated here ('if they do NOT cooperate', which is false), and claiming firms can 'never' reach the joint-maximizing outcome overstates it (collusion can reach it) — so none of the given statements holds." },
+
+  { tag: "23W Q17 · 4. Semester", type: "mc", q: "Is there a first-mover advantage in the Bertrand duopoly model with homogeneous products? Assume marginal costs are identical across firms.",
+    options: ["Yes, first-movers always hold the advantage over other firms.", "No, the second-mover would be able to set a slightly lower price and capture the full market share.", "No, first-movers cannot choose a profit maximizing quantity because the second-mover can always produce a bit less and earn higher profits.", "None of the statements is correct.", "Yes, first-movers may have an advantage, but it depends on the model assumptions."],
+    correct: [1],
+    why: "With homogeneous goods and identical costs, whoever sets the higher price loses the whole market — the second mover can always undercut by an arbitrarily small amount and capture all demand, so there's no first-mover advantage." },
+
+  { tag: "23W Q18 · 4. Semester", type: "calc", q: "The market demand is given as follows: P = 60 - Q. The marginal cost of production is 6.",
+    options: ["The price of the product when being sold in a monopolistic market is 33.", "When the market is characterized by Bertrand competition, each firm has a dominant strategy and sets its price equal to 6.", "The price of the product when being sold in a perfectly competitive market is 3.", "When the market is a Cournot duopoly, the market price is 32.", "When multiple firms exist in the market and all firms collude, the price is 33, and none of the firms has an incentive to unilaterally deviate."],
+    correct: [0],
+    why: "Monopoly: MR=60−2Q=6 → Q=27, P=33. Perfect competition gives P=MC=6 (not 3); Cournot duopoly gives Q=36, P=24 (not 32); Bertrand gives P=MC=6, but that's the unique Nash equilibrium, not a 'dominant strategy' (the best price still depends on the rival's price) — and collusion at P=33 is unstable since each firm can profitably undercut, so that option overstates it too." },
+
+  { tag: "24W Q1 · 4. Semester", type: "mc", q: "A price taker can be:",
+    options: ["A firm that charges different prices to different customers in the same market.", "A consumer who negotiates different prices with different firms acting in the same market.", "A perfectly competitive firm.", "A firm that is able to exclude customers from the market in order to keep the price fixed."],
+    correct: [2],
+    why: "A perfectly competitive firm is too small to influence price, so it simply 'takes' the market price as given." },
+
+  { tag: "24W Q2 · 4. Semester", type: "mc", q: "The demand curve facing a perfectly competitive firm is:",
+    options: ["Downward-sloping and less flat than the market demand curve.", "Downward-sloping and more flat than the market demand curve.", "Perfectly elastic.", "Perfectly inelastic.", "The same as the market demand curve."],
+    correct: [2],
+    why: "Because the firm is a price taker, it can sell any quantity at the market price but nothing above it — a horizontal, perfectly elastic demand curve." },
+
+  { tag: "24W Q3 · 4. Semester", type: "mc", q: "In the short run, a firm never operates:",
+    options: ["At the minimum of its ATC curve.", "On the downward-sloping portion of its AVC curve.", "At the minimum of its AVC curve.", "On its long-run marginal cost curve.", "On the downward-sloping portion of its ATC curve."],
+    correct: [1],
+    why: "Below minimum AVC, producing more always lowers average variable cost, so a profit-maximizing firm is never found on the falling part of the AVC curve — it either shuts down or produces further out." },
+
+  { tag: "24W Q4 · 4. Semester", type: "other", q: "Suppose a competitive market is in equilibrium at price P' and quantity Q'. If the demand curve becomes more elastic, but the same price-quantity equilibrium is maintained, what happens to consumer and producer surplus?",
+    options: ["CS increases and PS remains the same.", "None of the statements is correct.", "Both PS and CS increase.", "CS increases and PS decreases.", "Both CS and PS decrease."],
+    correct: [1],
+    why: "A more elastic (flatter) demand curve pivoting through the same point has a lower vertical intercept, so the CS triangle actually shrinks, while PS (tied to supply and the unchanged equilibrium point) stays the same — a combination not offered among the other options." },
+
+  { tag: "24W Q5 · 4. Semester", type: "tf", q: "Which statement(s) is (are) consistent with a natural monopoly? (select all that apply)",
+    options: ["Decreasing average costs.", "Low fixed costs and relatively high marginal costs.", "High fixed costs and relatively low marginal costs.", "Increasing returns to scale.", "Constant returns to scale without fixed costs."],
+    correct: [0, 2, 3],
+    why: "A natural monopoly arises from large fixed costs and low marginal costs, which produce increasing returns to scale and average costs that keep falling as output grows." },
+
+  { tag: "24W Q6 · 4. Semester", type: "tf", q: "Assume the demand function Y = 100 − 4P. The cost function is given as C(Y) = 5Y + 20. Firms operate under perfect competition. Which statements are true? (select all that apply)",
+    options: ["The computed price and quantity are a market equilibrium in the short run, but not in the long run.", "The consumer surplus in the market is 800.", "The equilibrium quantity is 80.", "The producer surplus in the market is zero.", "The equilibrium market price is 4."],
+    correct: [0, 1, 2, 3],
+    why: "MC=5 is constant, so P=MC=5 (not 4) and Y=100−4·5=80. CS=½(25−5)·80=800. With constant MC there is zero producer surplus. Average cost (5+20/Y) only approaches 5 as Y→∞ and never reaches a minimum, so this is a valid short-run outcome but not a sustainable long-run competitive equilibrium." },
+
+  { tag: "24W Q7 · 4. Semester", type: "tf", q: "Which of the following is true for perfectly competitive firms in the long run, but not for monopolistically competitive firms in the long run? (select all that apply)",
+    options: ["AVC > ATC", "Profit equals zero", "P > MR", "P = MC", "MC = ATC"],
+    correct: [3, 4],
+    why: "Perfect competition sets P=MC=ATC at the long-run zero-profit point. Monopolistic competition also has zero profit and P>MR, so those don't distinguish the two — but it keeps P>MC (so 'P=MC' and 'MC=ATC' fail there). 'AVC>ATC' is never true." },
+
+  { tag: "24W Q8 · 4. Semester", type: "mc", q: "Why are many oligopolistic market outcomes conveniently described by a Prisoners' Dilemma?",
+    options: ["The outcome of a Prisoners' Dilemma is always efficient.", "The outcome of a Prisoners' Dilemma is always identical to the perfectly competitive outcome.", "None of the statements is correct.", "The firms could do better than the Nash equilibrium if they cooperate.", "The firms can never achieve the outcome that maximizes joint outcomes."],
+    correct: [3],
+    why: "Each firm's dominant strategy leads to a Nash equilibrium below the joint-profit-maximizing (collusive) outcome — cooperating would let them do better. ('Can never achieve' overstates it, since collusion can reach the joint optimum.)" },
+
+  { tag: "24W Q9 · 4. Semester", type: "mc", q: "Is there a first-mover advantage in the Bertrand duopoly model with homogeneous products? Assume marginal costs are identical across firms.",
+    options: ["Yes, first-movers always hold the advantage over other firms.", "None of the statements is correct.", "No, first-movers cannot choose a profit maximizing quantity because the second-mover can always produce a bit less and earn higher profits.", "Yes, first-movers may have an advantage, but it depends on the model assumptions.", "No, the second-mover would be able to set a slightly lower price and capture the full market share."],
+    correct: [4],
+    why: "With homogeneous goods and identical costs, whoever sets the higher price loses the whole market — the second mover can always undercut by an arbitrarily small amount and capture all demand, so there's no first-mover advantage." },
+
+  { tag: "24W Q10 · 4. Semester", type: "calc", q: "The market demand is given as follows: P = 60 − Q. The marginal cost of production is 6.",
+    options: ["When the market is characterized by Bertrand competition, each firm has a dominant strategy and sets its price equal to 6.", "When the market is a Cournot duopoly, the market price is 32.", "The price of the product when being sold in a monopolistic market is 33.", "The price of the product when being sold in a perfectly competitive market is 3.", "When multiple firms collude, the price is 33, and none of the firms has an incentive to unilaterally deviate."],
+    correct: [2],
+    why: "Monopoly: MR=60−2Q=6 → Q=27, P=33. Perfect competition gives P=MC=6 (not 3); Cournot duopoly gives Q=36, P=24 (not 32); Bertrand's P=MC=6 is the Nash equilibrium, not a 'dominant strategy'; and collusion at P=33 is unstable in a one-shot setting since each firm can profitably undercut." },
+
+  { tag: "24W Q11 · 4. Semester", type: "mc", q: "Assume the world market for wheat is currently in equilibrium. With prices fixed, a rightward shift of the aggregate supply curve or a leftward shift of the aggregate demand curve will both lead to:",
+    options: ["Excess demand.", "A larger quantity sold.", "Excess supply.", "A smaller quantity sold."],
+    correct: [2],
+    why: "At a price held fixed below the new equilibrium, a rightward supply shift or leftward demand shift both mean quantity supplied now exceeds quantity demanded at that price — excess supply." },
+
+  { tag: "24W Q12 · 4. Semester", type: "calc", q: "The total costs (TC) of producing a quantity (Q) of picture frames is given by TC = 1000 + 10Q + Q^(3/2). How large are the marginal costs at a quantity of Q = 100?",
+    options: ["10", "15", "25", "3/2", "2000"],
+    correct: [2],
+    why: "MC = 10 + 1.5·√Q. At Q=100, √Q=10, so MC = 10 + 15 = 25." },
+
+  { tag: "24W Q13 · 4. Semester", type: "calc", q: "From December 2022 to December 2023 the US consumer price index rose by about 3.35%. If the price of a video game was $60.00 in December 2022 and its real price remained constant, what was its price in December 2023?",
+    options: ["$60.00", "$62.01", "$58.06", "$63.35", "None of the above."],
+    correct: [1],
+    why: "Real price constant means the nominal price rises exactly with inflation: 60 × 1.0335 = 62.01." },
+
+  { tag: "24W Q14 · 4. Semester", type: "mc", q: "An inferior good is a good for which:",
+    options: ["Demand falls when prices stay the same and income rises.", "Demand increases when prices stay the same and income rises.", "Utility decreases with consumption.", "Demand falls when prices increase and income stays the same.", "Demand increases when prices increase and income stays the same."],
+    correct: [0],
+    why: "An inferior good's defining feature is a negative income effect: demand falls as income rises, holding prices fixed." },
+
+  { tag: "24W Q15 · 4. Semester", type: "other", q: "Assume production of quantity (Q) takes place using capital (K) and labour (L). Which of the following production functions features constant returns to scale and a decreasing marginal productivity of labor?",
+    options: ["Q = 2L + 2K", "Q = L^(1/2)K^(1/2)", "Q = L^(3/4)K^(3/4)", "Q = L²K²"],
+    correct: [1],
+    why: "Exponents sum to 1 → constant returns to scale, and MPL = ½L^(−1/2)K^(1/2) falls as L rises. 2L+2K has constant (not decreasing) MPL; the other two have increasing returns to scale (exponents sum > 1)." },
+
+  { tag: "24W Q16 · 4. Semester", type: "other", q: "Assume an individual receives utility (U) from the consumption of two goods, X and Y, with prices P_X and P_Y. Which of the following represents the individual's marginal rate of substitution (MRS)?",
+    options: ["MRS_XY = (∂U/∂X)/(∂U/∂Y) · (P_Y/P_X)", "MRS_XY = (∂U/∂X)/(∂U/∂Y)", "MRS_XY = ΔX/ΔY", "MRS_XY = (∂U/∂X)/(∂U/∂Y) · (P_X/P_Y)"],
+    correct: [1],
+    why: "The MRS is the ratio of marginal utilities, (∂U/∂X)/(∂U/∂Y) — the rate at which a consumer can trade Y for X while keeping utility constant, with no price terms involved." },
+
+  { tag: "24W Q17 · 4. Semester", type: "mc", q: "Which of the following is true for both perfect and monopolistic competition?",
+    options: ["Firms face a downward sloping demand curve.", "Firms produce a homogeneous product.", "Firms produce varieties of a differentiated product.", "There is freedom of entry and exit in the long run."],
+    correct: [3],
+    why: "Free entry/exit drives long-run profits to zero in both models. Downward-sloping demand and differentiated products are specific to monopolistic competition; a homogeneous product is specific to perfect competition." },
+
+  { tag: "24W Q18 · 4. Semester", type: "mc", q: "The 'substitution effect' is the name for the fact that:",
+    options: ["At a fixed expenditure level, different relative prices lead consumers to adapt their original consumption bundle.", "The CES function has a constant elasticity of substitution.", "At the same consumption levels, a fall in the price of one good frees income that consumers can use to purchase additional goods.", "None of the above."],
+    correct: [0],
+    why: "The substitution effect isolates the pure effect of a relative-price change by holding purchasing power (real income/expenditure) fixed — the consumer re-optimizes their bundle given the new relative prices. The 'extra income from a price fall' description is the income effect, a separate concept." },
+
+  { tag: "24W Q19 · 4. Semester", type: "mc", q: "Consider the Cobb-Douglas utility function U(X,Y) = X^α Y^(1−α), 0 < α < 1. Consumers maximize this utility given their income and goods prices. What is the economic significance of α?",
+    options: ["It is always proportional to the price of good X.", "It is equal to the consumer's expenditure share on good X.", "It is equal to the consumption quantity of good X relative to the consumption quantity of good Y.", "It determines the amount of labour in production."],
+    correct: [1],
+    why: "For Cobb-Douglas preferences, the optimal consumer always spends a constant fraction α of income on good X, regardless of prices — α is literally the expenditure share on X." },
+
+  { tag: "24W Q20 · 4. Semester", type: "calc", q: "Assume that the aggregate supply for good X is Q = 10 + P. If the price rises from P = 4 to P = 6, what is the change in producer surplus?",
+    options: ["32", "30", "14", "28", "None of the values is correct."],
+    correct: [1],
+    why: "With linear supply Q=10+P (so Q1=14, Q2=16), the change in producer surplus is the trapezoid area: ΔPS = ((Q1+Q2)/2)×(P2−P1) = ((14+16)/2)×(6−4) = 30." },
+
+  { tag: "25W Q1 · 4. Semester", type: "mc", q: "Consider the Cobb-Douglas utility function U(X,Y) = X^α Y^(1−α), 0 < α < 1, over the consumption of goods X and Y. Consumers maximize this utility given their income and goods prices. What is the economic significance of α?",
+    options: ["It is always proportional to the price of good X.", "It determines the amount of labor in production.", "It is equal to the consumption quantity of good X relative to the consumption quantity of good Y.", "It is equal to the consumer's expenditure share on good X."],
+    correct: [3],
+    why: "For Cobb-Douglas preferences, the optimal consumer always spends a constant fraction α of income on good X, regardless of prices — α is literally the expenditure share on X." },
+
+  { tag: "25W Q2 · 4. Semester", type: "mc", q: "The 'substitution effect' is the name for the fact that:",
+    options: ["At the same consumption levels, a fall in the price of one good frees income that consumers can use to purchase additional goods.", "At a fixed expenditure level, different relative prices lead consumers to adapt their original consumption bundle.", "None of the above.", "The CES function has a constant elasticity of substitution."],
+    correct: [1],
+    why: "The substitution effect isolates the pure effect of a relative-price change by holding purchasing power (real income/expenditure) fixed — the consumer re-optimizes their bundle given the new relative prices. The 'extra income from a price fall' description is the income effect, a separate concept." },
+
+  { tag: "25W Q3 · 4. Semester", type: "mc", q: "In the short run, a firm never operates:",
+    options: ["On the downward-sloping portion of its AVC curve.", "At the minimum of its AVC curve.", "On the downward-sloping portion of its ATC curve.", "On its long-run marginal cost curve."],
+    correct: [0],
+    why: "Below minimum AVC, producing more always lowers average variable cost, so a profit-maximizing firm is never found on the falling part of the AVC curve — it either shuts down or produces further out." },
+
+  { tag: "25W Q4 · 4. Semester", type: "other", q: "Suppose a competitive market is in equilibrium at price P* and quantity Q*. If the demand curve becomes more elastic, but the same price–quantity equilibrium is maintained, what happens to consumer and producer surplus?",
+    options: ["None of the statements is correct.", "Consumer surplus increases and producer surplus remains the same.", "Both CS and PS increase.", "Both CS and PS decrease.", "CS increases and PS decreases."],
+    correct: [0],
+    why: "A more elastic (flatter) demand curve pivoting through the same point has a lower vertical intercept, so the CS triangle actually shrinks, while PS (tied to supply and the unchanged equilibrium point) stays the same — a combination not offered among the other options." },
+
+  { tag: "25W Q5 · 4. Semester", type: "tf", q: "Which statement(s) is (are) consistent with a natural monopoly? (select all that apply)",
+    options: ["Low fixed costs and relatively high marginal costs.", "Constant returns to scale without fixed costs.", "High fixed costs and relatively low marginal costs.", "Decreasing average costs.", "Increasing returns to scale."],
+    correct: [2, 3, 4],
+    why: "A natural monopoly arises from large fixed costs and low marginal costs, which produce increasing returns to scale and average costs that keep falling as output grows." },
+
+  { tag: "25W Q6 · 4. Semester", type: "tf", q: "Assume the demand function Y = 100 − 4P, and cost function C(Y) = 5Y + 20. Firms operate under perfect competition. Which statements are true? (select all that apply)",
+    options: ["The consumer surplus in that market is 800.", "The producer surplus in the market is zero.", "The equilibrium quantity is 80.", "The equilibrium market price is 4.", "The computed price and quantity are a market equilibrium in the short run, but not in the long run."],
+    correct: [0, 1, 2, 4],
+    why: "MC=5 is constant, so P=MC=5 (not 4) and Y=100−4·5=80. CS=½(25−5)·80=800. With constant MC there is zero producer surplus. Average cost (5+20/Y) only approaches 5 as Y→∞ and never reaches a minimum, so this is a valid short-run outcome but not a sustainable long-run competitive equilibrium." },
+
+  { tag: "25W Q7 · 4. Semester", type: "tf", q: "Which of the following is true for perfectly competitive firms in the long run, but not for monopolistically competitive firms in the long run? (select all that apply)",
+    options: ["AVC > ATC", "P > MR", "Profit equals zero", "MC = ATC", "P = MC"],
+    correct: [3, 4],
+    why: "Perfect competition sets P=MC=ATC at the long-run zero-profit point. Monopolistic competition also has zero profit and P>MR, so those don't distinguish the two — but it keeps P>MC (so 'MC=ATC' and 'P=MC' fail there). 'AVC>ATC' is never true." },
+
+  { tag: "25W Q8 · 4. Semester", type: "mc", q: "Why are many oligopolistic market outcomes conveniently described by a Prisoners' Dilemma?",
+    options: ["The outcome of a Prisoners' Dilemma is always efficient.", "The firms can never achieve the outcome that maximizes joint outcomes.", "The firms could do better than the Nash equilibrium if they cooperate.", "None of the statements is correct.", "The outcome of a Prisoners' Dilemma is always identical to the perfectly competitive outcome."],
+    correct: [2],
+    why: "Each firm's dominant strategy leads to a Nash equilibrium below the joint-profit-maximizing (collusive) outcome — cooperating would let them do better. ('Can never achieve' overstates it, since collusion can reach the joint optimum.)" },
+
+  { tag: "25W Q9 · 4. Semester", type: "mc", q: "Is there a first-mover advantage in a duopoly model with price competition and homogeneous products (identical marginal costs)?",
+    options: ["Yes, first-movers always hold the advantage over other firms.", "None of the statements is correct.", "No, first-movers cannot choose a profit maximizing quantity because the second-mover can always produce a bit less and earn higher profits.", "Yes, first-movers may have an advantage, but it depends on the model assumptions.", "No, the second-mover would be able to set a slightly lower price and capture the full market share."],
+    correct: [4],
+    why: "With homogeneous goods and identical costs, whoever sets the higher price loses the whole market — the second mover can always undercut by an arbitrarily small amount and capture all demand, so there's no first-mover advantage." },
+
+  { tag: "25W Q10 · 4. Semester", type: "tf", q: "The market demand is P = 60 − Q and marginal cost is MC = 6. Which statements are correct? (select all that apply)",
+    options: ["The price of the product when being sold in a monopolistic market is 33.", "When the market is a Cournot duopoly, the market price is 32.", "The price of the product when being sold in a perfectly competitive market is 6.", "In Bertrand competition each firm has a dominant strategy and sets its price equal to 6.", "When multiple firms collude, the price is 33."],
+    correct: [0, 2, 4],
+    why: "Monopoly: MR=60−2Q=6 → Q=27, P=33. Perfect competition: P=MC=6. Collusion simply reproduces the monopoly price, 33. Cournot duopoly actually gives P=24 (not 32), and while Bertrand's Nash price does equal MC=6, calling it each firm's 'dominant strategy' is incorrect — the best price still depends on the rival's price." },
+
+  { tag: "25W Q11 · 4. Semester", type: "mc", q: "World wheat market in equilibrium. With prices fixed, a rightward shift of aggregate supply or a leftward shift of aggregate demand leads to:",
+    options: ["Excess supply.", "Excess demand.", "A smaller quantity sold.", "A larger quantity sold."],
+    correct: [0],
+    why: "At a price held fixed below the new equilibrium, a rightward supply shift or leftward demand shift both mean quantity supplied now exceeds quantity demanded at that price — excess supply." },
+
+  { tag: "25W Q12 · 4. Semester", type: "calc", q: "Total cost: TC = 1000 + 10Q + Q^(3/2). How large are the marginal costs at Q = 100?",
+    options: ["25", "10", "2000", "15", "3/2"],
+    correct: [0],
+    why: "MC = 10 + 1.5·√Q. At Q=100, √Q=10, so MC = 10 + 15 = 25." },
+
+  { tag: "25W Q13 · 4. Semester", type: "calc", q: "US CPI rose about 2.9% from Dec 2023 to Dec 2024. If a game was $60.00 in Dec 2023 and its real price stayed constant, its Dec 2024 price was:",
+    options: ["$60.00", "$61.74", "$57.01", "$62.00", "None of the above"],
+    correct: [1],
+    why: "Real price constant means the nominal price rises exactly with inflation: 60 × 1.029 = 61.74." },
+
+  { tag: "25W Q14 · 4. Semester", type: "mc", q: "An inferior good is a good for which:",
+    options: ["Demand falls when prices stay the same and income rises.", "Utility decreases with consumption.", "Demand falls when prices increase and income stays the same.", "Demand increases when prices stay the same and income rises.", "Demand increases when prices increase and income stays the same."],
+    correct: [0],
+    why: "An inferior good's defining feature is a negative income effect: demand falls as income rises, holding prices fixed." },
+
+  { tag: "25W Q15 · 4. Semester", type: "tf", q: "Production uses capital K and labor L. Which production function has constant returns to scale and decreasing marginal productivity of labor? (select all that apply)",
+    options: ["Q = L^(1/2)K^(1/2)", "Q = L^(3/4)K^(1/4)", "Q = L²K²", "Q = 2L + 2K"],
+    correct: [0, 1],
+    why: "Both exponent pairs sum to 1 (constant returns to scale) and give a marginal product of labor that falls as L rises. Q=2L+2K has constant (not decreasing) MPL, and Q=L²K² has increasing returns to scale (exponents sum to 4)." },
+
+  { tag: "25W Q16 · 4. Semester", type: "other", q: "With utility U(X,Y) and prices P_X, P_Y, which represents the marginal rate of substitution (MRS)?",
+    options: ["MRS_XY = (∂U/∂X)/(∂U/∂Y) · (P_Y/P_X)", "MRS_XY = (∂U/∂X)/(∂U/∂Y)", "MRS_XY = ΔX/ΔY", "MRS_XY = (∂U/∂X)/(∂U/∂Y) · (P_X/P_Y)"],
+    correct: [1],
+    why: "The MRS is the ratio of marginal utilities, (∂U/∂X)/(∂U/∂Y) — the rate at which a consumer can trade Y for X while keeping utility constant, with no price terms involved." },
+
+  { tag: "25W Q17 · 4. Semester", type: "mc", q: "Which of the following is true for both perfect and monopolistic competition?",
+    options: ["Firms face a downward sloping demand curve.", "Firms produce varieties of a differentiated product.", "There is freedom of entry and exit in the long run.", "Firms produce a homogeneous product."],
+    correct: [2],
+    why: "Free entry/exit drives long-run profits to zero in both models. Downward-sloping demand and differentiated products are specific to monopolistic competition; a homogeneous product is specific to perfect competition." },
+
+  { tag: "25W Q18 · 4. Semester", type: "calc", q: "Assume aggregate supply for good X is Q = 10 + P. If price rises from P = 4 to P = 6, what is the change in producer surplus?",
+    options: ["28", "32", "14", "30", "None of the values is correct."],
+    correct: [3],
+    why: "With linear supply Q=10+P (so Q1=14, Q2=16), the change in producer surplus is the trapezoid area: ΔPS = ((Q1+Q2)/2)×(P2−P1) = ((14+16)/2)×(6−4) = 30." },
+
+  { tag: "25W Q19 · 4. Semester", type: "mc", q: "A price taker can be:",
+    options: ["a consumer who negotiates different prices with different firms acting in the same market.", "a perfectly competitive firm.", "a firm that charges different prices to different customers in the same market.", "a firm that is able to exclude customers from the market in order to keep the price fixed."],
+    correct: [1],
+    why: "A perfectly competitive firm is too small to influence price, so it simply 'takes' the market price as given." },
+
+  { tag: "25W Q20 · 4. Semester", type: "mc", q: "The demand curve facing a perfectly competitive firm is:",
+    options: ["the same as the market demand curve.", "downward-sloping and more flat than the market demand curve.", "perfectly elastic.", "perfectly inelastic.", "downward-sloping and less flat than the market demand curve."],
+    correct: [2],
+    why: "Because the firm is a price taker, it can sell any quantity at the market price but nothing above it — a horizontal, perfectly elastic demand curve." },
+];
+
 /* ── Subjects ── */
 const SUBJECTS = [
-  { id: 'wf',  name: 'Werkstoffe und Fertigung', questions: QUESTIONS_WF },
-  { id: 'fd2', name: 'Fluiddynamik 2', questions: QUESTIONS_FD2 },
-  { id: 'qm',  name: 'Quantum Mechanics', questions: QUESTIONS_QM },
+  { id: 'mgmt', name: 'Managerial Economics', questions: QUESTIONS_MGMT },
 ];
+const SEMESTERS = [
+  { id: 'sem4', name: '4. Semester', subjects: [
+    { id: 'wf',  name: 'Werkstoffe und Fertigung', questions: QUESTIONS_WF },
+    { id: 'fd2', name: 'Fluiddynamik 2', questions: QUESTIONS_FD2 },
+    { id: 'qm',  name: 'Quantum Mechanics', questions: QUESTIONS_QM },
+  ] },
+];
+const ALL_SUBJECTS = [...SUBJECTS, ...SEMESTERS.flatMap(s => s.subjects)];
+const TYPE_LABELS = { tf: 'True/False', mc: 'Multiple Choice', calc: 'Calculating', other: 'Other' };
+const EXAM_LABELS = { '23W': 'Winter 2023', '24W': 'Winter 2024', '25W': 'Winter 2025' };
 let QUESTIONS = [];
 let SUBJECT = null;
 
@@ -1745,11 +2103,14 @@ function poolRemove(qi) { const k = wrongPool.indexOf(qi); if (k > -1) { wrongPo
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const chapOf = i => QUESTIONS[i].tag.split(' · ')[1];
+const examOf = i => { const m = QUESTIONS[i].tag.match(/^(\d\dW)\b/); return m ? m[1] : null; };
 
 function startGame(m, chap) {
 mode = m;
 if (m === 'wrong') order = [...wrongPool];
 else if (m === 'chap') order = QUESTIONS.map((_, i) => i).filter(i => chapOf(i) === chap);
+else if (m === 'type') order = QUESTIONS.map((_, i) => i).filter(i => QUESTIONS[i].type === chap);
+else if (m === 'exam') order = QUESTIONS.map((_, i) => i).filter(i => examOf(i) === chap);
 else order = QUESTIONS.map((_, i) => i);
 shuffle(order);
 if (order.length === 0) return;
@@ -1759,12 +2120,32 @@ document.getElementById('qcard').style.display = 'block';
 renderQuestion();
 }
 
+function chooseSemester(id) {
+const sem = SEMESTERS.find(s => s.id === id);
+document.getElementById('semestertitle').textContent = sem.name + ' 📁';
+const list = document.getElementById('semestersubjectlist');
+list.innerHTML = '';
+for (const sub of sem.subjects) {
+const b = document.createElement('button');
+b.className = 'nextbtn';
+b.style.marginTop = '12px';
+b.textContent = `${sub.name} (${sub.questions.length} questions)`;
+b.onclick = () => chooseSubject(sub.id);
+list.appendChild(b);
+}
+document.getElementById('homescreen').style.display = 'none';
+document.getElementById('semesterscreen').style.display = 'block';
+}
+
 function chooseSubject(id) {
-SUBJECT = SUBJECTS.find(s => s.id === id);
+SUBJECT = ALL_SUBJECTS.find(s => s.id === id);
 QUESTIONS = SUBJECT.questions;
 STORE_KEY = 'mistake_pool_' + SUBJECT.id;
-let raw = localStorage.getItem(STORE_KEY);
+let raw = null;
+try {
+raw = localStorage.getItem(STORE_KEY);
 if (raw === null && id === 'wf') raw = localStorage.getItem('wf_mistake_pool_v1'); // migrate old pool
+} catch (e) {}
 try { wrongPool = JSON.parse(raw) || []; } catch (e) { wrongPool = []; }
 wrongPool = wrongPool.filter(i => i >= 0 && i < QUESTIONS.length);
 document.getElementById('subjecttitle').textContent = SUBJECT.name + ' 🐟';
@@ -1785,7 +2166,42 @@ b.innerHTML = `${c} <small>· ${n} questions</small>`;
 b.onclick = () => startGame('chap', c);
 grid.appendChild(b);
 }
+const typeSection = document.getElementById('typesection');
+const typeGrid = document.getElementById('typegrid');
+typeGrid.innerHTML = '';
+const types = [...new Set(QUESTIONS.map(q => q.type).filter(Boolean))];
+if (types.length > 0) {
+for (const t of types) {
+const n = QUESTIONS.filter(q => q.type === t).length;
+const b = document.createElement('button');
+b.className = 'chapbtn';
+b.innerHTML = `${TYPE_LABELS[t] || t} <small>· ${n} questions</small>`;
+b.onclick = () => startGame('type', t);
+typeGrid.appendChild(b);
+}
+typeSection.style.display = 'block';
+} else {
+typeSection.style.display = 'none';
+}
+const examSection = document.getElementById('examsection');
+const examGrid = document.getElementById('examgrid');
+examGrid.innerHTML = '';
+const exams = [...new Set(QUESTIONS.map((_, i) => examOf(i)).filter(Boolean))].sort();
+if (exams.length > 0) {
+for (const ex of exams) {
+const n = QUESTIONS.filter((_, i) => examOf(i) === ex).length;
+const b = document.createElement('button');
+b.className = 'chapbtn';
+b.innerHTML = `${EXAM_LABELS[ex] || ex} <small>· ${n} questions</small>`;
+b.onclick = () => startGame('exam', ex);
+examGrid.appendChild(b);
+}
+examSection.style.display = 'block';
+} else {
+examSection.style.display = 'none';
+}
 document.getElementById('homescreen').style.display = 'none';
+document.getElementById('semesterscreen').style.display = 'none';
 document.getElementById('startscreen').style.display = 'block';
 }
 
@@ -1998,16 +2414,92 @@ requestAnimationFrame(tick);
 const optionsEl = document.getElementById('options');
 const feedbackEl = document.getElementById('feedback');
 
+let mcSelected = new Set();
+
 function renderQuestion() {
 const Q = QUESTIONS[order[idx]];
 document.getElementById('qcounter').textContent = `Question ${idx + 1} / ${order.length}`;
 document.getElementById('progressfill').style.width = (idx / order.length * 100) + '%';
 document.getElementById('qbadge').textContent = Q.tag;
 document.getElementById('qtext').innerHTML = Q.q;
-optionsEl.style.display = 'grid';
 feedbackEl.style.display = 'none';
-for (const b of optionsEl.children) b.disabled = false;
 phase = "answer";
+mcSelected = new Set();
+const mcBox = document.getElementById('mcoptions');
+if (Q.options) {
+optionsEl.style.display = 'none';
+mcBox.style.display = 'flex';
+document.querySelector('#mcoptions .mc-actions').style.display = 'flex';
+document.getElementById('kbdhint').style.display = 'none';
+const n = Q.correct.length;
+document.getElementById('mchint').textContent = n > 1
+? `Select all that apply (${n} correct), then submit.`
+: 'Select the correct answer, then submit.';
+const list = document.getElementById('mcoptlist');
+list.innerHTML = '';
+list.style.cssText = 'display:flex; flex-direction:column; gap:10px;';
+Q.options.forEach((opt, i) => {
+const b = document.createElement('button');
+b.className = 'mcopt';
+b.innerHTML = `<span class="mcbox"></span><span>${opt}</span>`;
+b.onclick = () => toggleOption(i, b);
+list.appendChild(b);
+});
+  } else {
+optionsEl.style.display = 'grid';
+mcBox.style.display = 'none';
+document.getElementById('kbdhint').style.display = 'block';
+for (const b of optionsEl.children) b.disabled = false;
+  }
+}
+
+function toggleOption(i, el) {
+if (phase !== 'answer') return;
+if (mcSelected.has(i)) { mcSelected.delete(i); el.classList.remove('selected'); }
+else { mcSelected.add(i); el.classList.add('selected'); }
+}
+
+function submitMC(skipped) {
+if (phase !== 'answer') return;
+phase = 'feedback';
+const qi = order[idx];
+const Q = QUESTIONS[qi];
+const list = document.getElementById('mcoptlist');
+const correctSet = new Set(Q.correct);
+const chosen = skipped ? new Set() : new Set(mcSelected);
+const isCorrect = !skipped && chosen.size === correctSet.size && [...chosen].every(i => correctSet.has(i));
+[...list.children].forEach((b, i) => {
+b.classList.add('disabled');
+b.onclick = null;
+if (correctSet.has(i)) b.classList.add('iscorrect');
+else if (chosen.has(i)) b.classList.add('iswrong');
+});
+const verdict = document.getElementById('verdict');
+if (skipped) {
+streak = 0;
+verdict.className = 'verdict meh';
+verdict.textContent = '→ Skipped — correct answer(s) highlighted above';
+poolAdd(qi);
+  } else if (isCorrect) {
+score++; streak++;
+document.getElementById('score').textContent = score;
+verdict.className = 'verdict ok';
+verdict.textContent = '✓ Correct (+1)';
+dropFood(3);
+if (mode === 'wrong' && wrongPool.includes(qi)) toast('Nice — back into the all-pool ✨');
+poolRemove(qi);
+if (streak % 3 === 0) setTimeout(addFish, 900);
+  } else {
+streak = 0; wrongs++;
+verdict.className = 'verdict bad';
+verdict.textContent = '✗ Incorrect — correct answer(s) highlighted above';
+poolAdd(qi);
+if (wrongs % 2 === 0) setTimeout(() => killFish(Q.tag), 600);
+  }
+document.querySelector('#mcoptions .mc-actions').style.display = 'none';
+document.getElementById('why').innerHTML = `<b>Why:</b> ${Q.why}`;
+feedbackEl.style.display = 'block';
+updateDots();
 }
 
 function answer(choice) {
@@ -2081,7 +2573,8 @@ dropFood(6);
 document.addEventListener('keydown', e => {
 if (phase === "start" || idx >= order.length) return;
 const k = e.key.toLowerCase();
-if (phase === "answer") {
+const Q = QUESTIONS[order[idx]];
+if (phase === "answer" && !Q.options) {
 if (k === 't') answer(true);
 else if (k === 'f') answer(false);
 else if (k === 's') answer(null);
@@ -2101,6 +2594,14 @@ b.className = 'nextbtn';
 b.style.marginTop = '12px';
 b.textContent = `${sub.name} (${sub.questions.length} questions)`;
 b.onclick = () => chooseSubject(sub.id);
+list.appendChild(b);
+}
+for (const sem of SEMESTERS) {
+const b = document.createElement('button');
+b.className = 'nextbtn';
+b.style.marginTop = '12px';
+b.textContent = `📁 ${sem.name} (${sem.subjects.length} subject${sem.subjects.length === 1 ? '' : 's'})`;
+b.onclick = () => chooseSemester(sem.id);
 list.appendChild(b);
 }
 }
