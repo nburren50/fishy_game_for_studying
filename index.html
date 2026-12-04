@@ -3880,7 +3880,7 @@ updateTag(f);
 pickWanderTarget(f);
 fishes.push(f);
 updateFishCount();
-if (!silent) { toast(`${f.name} joined the tank! 🎉`); burst(f.x, f.y, '✨'); wrongs = 0; updateDots(); }
+if (!silent) { toast(`${f.name} joined the tank! 🎉`); burst(f.x, f.y, '✨'); }
 }
 
 function killFish(reason) {
@@ -4146,7 +4146,7 @@ streak = 0; wrongs++;
 verdict.className = 'verdict bad';
 verdict.textContent = '✗ Incorrect — correct answer(s) highlighted above';
 poolAdd(qi);
-if (wrongs % 2 === 0) setTimeout(() => killFish(Q.tag), 600);
+if (wrongs % 2 === 0) { setTimeout(() => killFish(Q.tag), 600); wrongs = 0; }
   }
 document.querySelector('#mcoptions .mc-actions').style.display = 'none';
 document.getElementById('why').innerHTML = `<b>Why:</b> ${Q.why}`;
@@ -4183,7 +4183,7 @@ streak = 0; wrongs++;
 verdict.className = 'verdict bad';
 verdict.textContent = `✗ Incorrect — the answer is ${answerWord}`;
 poolAdd(qi);
-if (wrongs % 2 === 0) setTimeout(() => killFish(Q.tag), 600);
+if (wrongs % 2 === 0) { setTimeout(() => killFish(Q.tag), 600); wrongs = 0; }
   }
 
 document.getElementById('why').innerHTML = `<b>Why:</b> ${Q.why}`;
