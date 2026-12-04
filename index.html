@@ -2875,9 +2875,851 @@ const QUESTIONS_MGMT_EXERCISES = [
 
 const QUESTIONS_MGMT = [...QUESTIONS_MGMT_EXAM, ...QUESTIONS_MGMT_EXERCISES];
 
+const QUESTIONS_FERT_FS23 = [
+  { tag: "FS23 Q1 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Aktivitäten sind Fertigung, welche nicht?",
+    options: ["Kunstobjekte aus alten Metallteilen zusammenschweissen.", "Massenproduktion von Elektronik wie Smartphones.", "Schreiben eines Buches oder Erstellen eines Musikalbums als Urheber von Inhalten.", "Eine Website erstellen."],
+    correct: [1],
+    why: "Fertigung ist die (reproduzierbare) Umwandlung von Rohstoffen zu Produkten. Nur die Smartphone-Massenproduktion erfüllt das; ein Einzelkunstwerk, ein Buch/Album und eine Website sind keine reproduzierbare stoffliche Umwandlung." },
+
+  { tag: "FS23 Q2 · Fertigungstechnik", type: "tf", q: "Bewerten Sie, ob die folgenden Aussagen Auslöser der 4. Industriellen Revolution darstellen.",
+    options: ["Der Druck zur Globalisierung der Wertschöpfungsketten, um wettbewerbsfähig zu bleiben.", "Starke Individualisierung (bis zur Losgrösse 1) der Produkte unter den Bedingungen einer hoch flexibilisierten (Serien-)produktion (Mass Customization).", "Erhöhter Zeitdruck und Koordinationsbedarf aufgrund von Just-in-Time-Lieferung von (Vor-)produkten.", "Die erhöhte Nachfrage an Endprodukten durch die steigende Weltbevölkerungszahl und die dadurch notwendige Effizienzsteigerung."],
+    correct: [1],
+    why: "Industrie 4.0 wird treibend durch die Fähigkeit definiert, individualisierte Produkte (Losgrösse 1) in flexibler Serienproduktion herzustellen. Globalisierungsdruck, JIT-Koordination und Bevölkerungswachstum sind Rahmenbedingungen, aber nicht die definierenden Auslöser der 4. industriellen Revolution." },
+
+  { tag: "FS23 Q3 · Fertigungstechnik", type: "mc", q: "Die betriebswirtschaftliche Kenngrösse der auf eine Mengen- oder Volumeneinheit bezogenen Selbstkosten eines Produktes nennt man… (Einfachnennung)",
+    options: ["Grenzkosten", "Fertigungskosten", "Fixkosten", "Stückkosten"],
+    correct: [3],
+    why: "Stückkosten sind per Definition die gesamten Selbstkosten je produzierter Einheit. Grenzkosten betreffen nur die zusätzliche Einheit, Fertigungskosten nur einen Teilbereich, Fixkosten sind mengenunabhängig." },
+
+  { tag: "FS23 Q4 · Fertigungstechnik", type: "mc", q: "Die betriebswirtschaftliche Kenngrösse, die die Kosten für die Nutzung einer technischen Anlage beschreibt, nennt man …",
+    options: ["Abschreibungskostensatz", "Energiekostensatz", "Maschinenstundensatz", "Stückkosten"],
+    correct: [2],
+    why: "Der Maschinenstundensatz (CHF/h) fasst alle Kosten der Maschinennutzung (Abschreibung, Zinsen, Raum-, Energie-, Wartungskosten) pro Betriebsstunde zusammen." },
+
+  { tag: "FS23 Q5 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Grössen fliessen in die Berechnung des Maschinenstundensatzes ein?",
+    options: ["Vorbereitungskosten für werkstückgebundene Vorrichtungen", "Rohstoffkosten des zu erzeugenden Produkts", "Lohnkosten für Maschinenwartung", "Kalkulatorischer Zinssatz"],
+    correct: [2, 3],
+    why: "Der Maschinenstundensatz enthält maschinengebundene Fixkosten (Abschreibung, kalkulatorische Zinsen, Wartung, Raum/Energie). Werkstückgebundene Vorrichtungskosten und Rohstoffkosten sind dagegen Teil der Stückkosten, nicht des Maschinenstundensatzes." },
+
+  { tag: "FS23 Q6 · Fertigungstechnik", type: "calc", q: "Zur Herstellung von Messerklingen: 100 Klingen werden aus einem Stahlblech gestanzt (3 s/Blech), anschliessend einzeln geschliffen (5 s/Klinge), und jeweils 200 Klingen gemeinsam gehärtet (30 min/Los). Berechnen Sie die Stückzeit je Klinge.",
+    options: ["ca. 14 s", "ca. 1808 s", "genau 23 s", "ca. 9 s"],
+    correct: [0],
+    why: "Stanzen: 3 s / 100 Klingen = 0,03 s/Klinge. Schleifen: 5 s/Klinge (Einzelbearbeitung). Härten: 30 min = 1800 s / 200 Klingen = 9 s/Klinge. Summe: 0,03 + 5 + 9 ≈ 14,03 s ≈ 14 s." },
+
+  { tag: "FS23 Q7 · Fertigungstechnik", type: "other", q: "Ordnen Sie die folgenden Teilprozesse in eine sinnvolle Prozesskette für die Herstellung von Zahnrädern ausgehend von Stangenmaterial ein.",
+    options: ["Schmieden → Fräsen → Härten → Schleifen", "Fräsen → Schmieden → Schleifen → Härten", "Härten → Schmieden → Fräsen → Schleifen", "Schmieden → Härten → Fräsen → Schleifen"],
+    correct: [0],
+    why: "Zuerst wird die Rohform geschmiedet, dann die Zahngeometrie gefräst (weich, einfacher zu zerspanen), danach gehärtet für die Festigkeit, und zum Schluss feingeschliffen, um die härtebedingten Verzüge/Toleranzen zu korrigieren." },
+
+  { tag: "FS23 Q8 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Aussagen beschreiben korrekt das Kalibrieren und Validieren von Messgeräten?",
+    options: ["Validierung von Messgeräten ist einmalig und muss nicht regelmässig wiederholt werden.", "Die Kalibrierung von Messgeräten erfolgt durch den Vergleich mit einem genormten Referenzstandard.", "Bei der Kalibrierung wird auch die Genauigkeit des Messgeräts für seinen beabsichtigten Einsatzbereich überprüft.", "Kalibrierung muss in festgelegten Intervallen oder nach bestimmten Ereignissen wie Reparaturen wiederholt werden."],
+    correct: [1, 2, 3],
+    why: "Kalibrierung ist der Vergleich mit einem Referenzstandard und prüft die Eignung für den Einsatzbereich; sie muss periodisch bzw. nach Reparaturen wiederholt werden. Validierung ist ebenfalls kein einmaliger Vorgang." },
+
+  { tag: "FS23 Q9 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zur berührenden und kontaktlosen Messverfahren sind korrekt?",
+    options: ["Berührende Messverfahren können das Werkstück beschädigen bzw. verformen.", "Berührende Messverfahren bieten generell eine höhere Messgeschwindigkeit als kontaktlose Verfahren.", "Die Geometrie der Tastspitze beeinflusst die gemessene Rauheit.", "Kontaktlose Messverfahren können in Werkstattbedingungen unzuverlässig sein."],
+    correct: [0, 2, 3],
+    why: "Taktile Verfahren können weiche/empfindliche Oberflächen verformen, und die Tastkugelgeometrie filtert/verfälscht feine Rauheitsstrukturen. Optische/kontaktlose Verfahren sind anfällig für Störlicht, Staub und Vibrationen im Werkstattumfeld. Kontaktlose Verfahren (z. B. optisch) sind i. d. R. schneller, nicht die berührenden." },
+
+  { tag: "FS23 Q10 · Fertigungstechnik", type: "tf", q: "Statistische Prozesskontrolle überwacht den Durchmesser produzierter Wellen (Nennmass 10 mm, Toleranz ±10 µm). Welche Aussagen sind richtig?",
+    options: ["Lageabweichung bezieht sich auf die Abweichung der Position eines Bauteilelements (z. B. einer Bohrung) relativ zu einem Referenzelement oder einer Referenzebene.", "Massabweichungen können nur durch Messung mit Präzisionsmessinstrumenten festgestellt werden, während Form- und Lageabweichungen auch visuell erkennbar sind.", "Lageabweichungen sind irrelevant, solange die Mass- und Formabweichungen innerhalb der Toleranzen liegen.", "Massabweichung beschreibt die Abweichungen in der Form eines Bauteils, wie Unrundheit oder Welligkeit, die auch bei korrekten Massen und Lagen auftreten können."],
+    correct: [0],
+    why: "Lageabweichung (Position, Parallelität, Rechtwinkligkeit etc.) betrifft die Relativposition zu einem Bezugselement – korrekt beschrieben. Form- und Lageabweichungen sind meist zu fein, um visuell erkannt zu werden; Lagetoleranzen sind unabhängig von Mass-/Formtoleranzen relevant; und Unrundheit/Welligkeit sind Formabweichungen, nicht Massabweichungen." },
+
+  { tag: "FS23 Q11 · Fertigungstechnik", type: "calc", q: "Ein Messtaster mit Tastkugel-Durchmesser d = 4 mm (r = 2 mm) fährt entlang der Z-Achse auf den eigentlichen Messpunkt zu. Der Winkel α zum Antastpunkt beträgt 20°. Berechnen Sie den fehlenden Abstand Δz = r·(1/cos α − 1).",
+    options: ["128.4 µm", "68.4 µm", "200.0 µm", "34.2 µm"],
+    correct: [0],
+    why: "Δz = 2 mm · (1/cos 20° − 1) = 2 mm · (1,0642 − 1) = 2 mm · 0,0642 = 0,1284 mm = 128,4 µm." },
+
+  { tag: "FS23 Q12 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über Rauheitskenngrössen sind korrekt?",
+    options: ["Rauheitskenngrössen sind unabhängig von der Oberflächenbeschaffenheit eines Materials.", "Rz ist eine Rauheitskenngrösse, die die mittlere Rauhtiefe angibt.", "Ra ist eine Rauheitskenngrösse, die die minimale Rauhtiefe beschreibt.", "Rq ist eine Rauheitskenngrösse, die die mittlere Quadratsumme der Abweichungen von der Mittellinie darstellt."],
+    correct: [1, 3],
+    why: "Rz ist die gemittelte Rautiefe über mehrere Einzelmessstrecken, Rq der quadratische Mittelwert (RMS) der Profilabweichungen. Rauheitskenngrössen hängen direkt von der Oberfläche ab, und Ra ist ein arithmetischer Mittelwert, keine minimale Rauhtiefe." },
+
+  { tag: "FS23 Q13 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Thema numerische Simulation von Fertigungsprozessen sind richtig/falsch?",
+    options: ["Numerische Simulation beinhaltet die Verwendung mathematischer Modelle und Algorithmen, um das Verhalten eines Fertigungssystems numerisch zu analysieren.", "Numerische Simulation ist ein Prozess, bei dem reale Objekte in virtuelle Umgebungen umgewandelt werden.", "Numerische Simulationen basieren ausschliesslich auf empirischen Experimenten und nicht auf theoretischen Annahmen.", "Aussagekräftige Simulationen können ausschliesslich auf der Grundlage theoretischer Annahmen ohne Messdaten durchgeführt werden."],
+    correct: [0],
+    why: "Numerische Simulation nutzt mathematische Modelle/Algorithmen zur Analyse. Sie ist kein blosses 'Digitalisieren' realer Objekte, basiert nicht ausschliesslich auf Experimenten, und benötigt i. d. R. validierende Messdaten statt rein theoretischer Annahmen." },
+
+  { tag: "FS23 Q14 · Fertigungstechnik", type: "tf", q: "Welche Ursachen führen unweigerlich zu Nichtlinearitäten in Simulationen von Giessprozessen?",
+    options: ["Berücksichtigung der Temperatur der Gussform", "Die bei der Formfüllsimulation zu lösenden Navier-Stokes-Gleichungen sind nichtlinear.", "Inhomogene Temperaturverteilung bei der Berechnung des Abkühlvorgangs.", "Berücksichtigung der Wärmestrahlung"],
+    correct: [1, 3],
+    why: "Die konvektiven Terme der Navier-Stokes-Gleichungen sind inhärent nichtlinear, und Wärmestrahlung skaliert mit T⁴ (nichtlinear). Eine reine Temperaturabhängigkeit der Randbedingung bzw. inhomogene Temperaturverteilung macht ein Problem dagegen nicht zwingend nichtlinear." },
+
+  { tag: "FS23 Q15 · Fertigungstechnik", type: "tf", q: "Was trifft bei impliziter Zeitintegration im Vergleich zu expliziter eher zu?",
+    options: ["Die implizite Zeitintegration ist unbedingt stabil.", "Implizite Methoden eignen sich besser für dynamische Prozesse wie Zerspanung als explizite.", "Implizite Methoden konvergieren immer.", "Die gewählte Zeitschrittweite beeinflusst die Konvergenz."],
+    correct: [0, 1, 3],
+    why: "Implizite Verfahren sind unbedingt stabil und daher für quasi-statische/langsame Prozesse (und besser für steife, dynamische Zerspanprobleme) geeignet; die Zeitschrittweite beeinflusst trotzdem die Konvergenz und Genauigkeit der iterativen Lösung. Garantierte Konvergenz bei jeder Schrittweite gibt es jedoch nicht." },
+
+  { tag: "FS23 Q16 · Fertigungstechnik", type: "tf", q: "Was ist der Unterschied zwischen der diskreten Lösung eines Feldproblems (z. B. einer Umformsimulation) und der wahren (analytischen) Lösung?",
+    options: ["Die diskrete Lösung erfüllt das Feldproblem auf dem gesamten Lösungsgebiet.", "Die analytische Lösung erfüllt das Feldproblem auf dem gesamten Lösungsgebiet.", "Die analytische Lösung erfüllt das Feldproblem nur «im Mittel», d. h. im Sinne einer integralen Metrik.", "Die diskrete Lösung muss an unendlich vielen Stellen im Gebiet berechnet werden."],
+    correct: [1],
+    why: "Die analytische Lösung erfüllt die Differentialgleichung punktweise überall im Gebiet. Die diskrete (FE-)Lösung erfüllt das Problem dagegen nur näherungsweise, im schwachen/integralen Sinn, und wird nur an endlich vielen Knoten/Integrationspunkten ausgewertet." },
+
+  { tag: "FS23 Q17 · Fertigungstechnik", type: "tf", q: "Numerische Simulationen enthalten Modellierungs-, Diskretisierungs- und Simulationsfehler. Welche Aussagen sind wahr/falsch?",
+    options: ["Die Wahl eines falschen finiten Elements ist ein Modellierungsfehler.", "Rundungsfehler sind typische Diskretisierungsfehler.", "Wenn finite Elemente stark verformt werden, entstehen Simulationsfehler.", "Die Wahl eines unpassenden Materialmodells ist ein Modellierungsfehler."],
+    correct: [3],
+    why: "Ein unpassendes Materialmodell betrifft die physikalische Beschreibung und ist damit klar ein Modellierungsfehler. Die Elementwahl ist eher ein Diskretisierungsaspekt, Rundungsfehler sind numerische/Maschinenfehler (keine Diskretisierungsfehler im engeren Sinn), und starke Elementverzerrung führt zu Diskretisierungs-, nicht zu separat kategorisierten 'Simulationsfehlern'." },
+
+  { tag: "FS23 Q18 · Fertigungstechnik", type: "tf", q: "Für die Finite-Elemente-Simulation eines thermischen Problems (z. B. Abkühlung eines Gussteils) werden folgende Materialdaten benötigt:",
+    options: ["Die drei unabhängigen Kennwerte sind Wärmekapazität, Dichte und Wärmeleitfähigkeit.", "Die drei unabhängigen Kennwerte sind Wärmekapazität, Dichte und Temperaturleitfähigkeit.", "Es wird nur die Wärmeleitfähigkeit benötigt.", "Zusätzlich zur Wärmekapazität, Dichte und Wärmeleitfähigkeit wird der Wärmeübergangskoeffizient als weiterer Materialkennwert benötigt."],
+    correct: [0],
+    why: "Die Wärmeleitungsgleichung benötigt Wärmekapazität cp, Dichte ρ und Wärmeleitfähigkeit k; die Temperaturleitfähigkeit a = k/(cp·ρ) ist daraus abgeleitet und keine vierte unabhängige Grösse. Der Wärmeübergangskoeffizient ist ein Randbedingungsparameter, kein Materialkennwert." },
+
+  { tag: "FS23 Q19 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Sandguss sind korrekt?",
+    options: ["Beim Sandguss werden verlorene Formen verwendet.", "Beim Sandguss werden Dauermodelle verwendet.", "Beim Sandguss werden verlorene Formen und verlorene Modelle kombiniert.", "Beim Sandguss werden niemals Kerne verwendet."],
+    correct: [0, 1],
+    why: "Sandguss nutzt eine verlorene (einmalige) Sandform, die jedoch mit einem wiederverwendbaren Dauermodell hergestellt wird – daher 'verlorene Formen' UND 'Dauermodelle', nicht 'verlorene Modelle'. Sandkerne werden zudem häufig für Hohlräume eingesetzt." },
+
+  { tag: "FS23 Q20 · Fertigungstechnik", type: "tf", q: "Was ist während des Füllvorgangs eines Giessprozesses zu beachten, um eine hohe Gussteil-Qualität zu gewährleisten?",
+    options: ["Das geschmolzene Metall sollte mit der höchstmöglichen Temperatur eingefüllt werden, um die Fliessfähigkeit zu erhöhen.", "Es sollte die höchstmögliche Giessgeschwindigkeit verwendet werden, um die Zeit der Erstarrung zu minimieren.", "Der Füllvorgang sollte gezielt gesteuert werden, sodass Turbulenzen minimiert werden und die Bildung von Defekten wie Lufteinschlüssen und Kaltverschlüssen verhindert werden.", "Die Form sollte von ihrem höchsten Punkt aus befüllt werden, damit die Schwerkraft das geschmolzene Metall gleichmässig verteilen kann."],
+    correct: [2],
+    why: "Ein kontrolliertes, turbulenzarmes Füllen vermeidet Lufteinschlüsse und Kaltverschlüsse. Zu hohe Temperaturen und Geschwindigkeiten fördern Turbulenz/Oxidation, und ein Befüllen von oben (statt von unten/steigend) begünstigt Tropfenbildung und Lufteinschlüsse." },
+
+  { tag: "FS23 Q21 · Fertigungstechnik", type: "mc", q: "Was ist bei der Geometrie eines Speisers in erster Linie zu beachten? (Einfachnennung)",
+    options: ["Der Speiser sollte eine grössere Oberfläche als das Gussstück haben, um eine schnellere Wärmeabgabe zu gewährleisten.", "Die Geometrie des Speisers sollte eine geringere Oberfläche als das Gussstück haben, um eine schnellere Abkühlung zu ermöglichen.", "Das Verhältnis von Volumen zu Oberfläche des Speisers sollte grösser sein als das des Gussteils.", "Das Verhältnis von Oberfläche zu Volumen des Speisers sollte grösser sein als das des Gussteils."],
+    correct: [2],
+    why: "Ein grösseres Volumen/Oberflächen-Verhältnis (= kleineres Oberflächen/Volumen-Verhältnis, Chvorinov-Modul) bedeutet weniger Wärmeabgabe je Volumen, sodass der Speiser langsamer erstarrt als das Gussstück und bis zum Schluss flüssiges Metall nachspeisen kann." },
+
+  { tag: "FS23 Q22 · Fertigungstechnik", type: "other", q: "Zwei Gefügebilder der gleichen Legierung (AlSi10,6CuMg), hergestellt mit unterschiedlichen Verfahren: (a) zeigt groben, dendritischen Lamellen-artigen Primär-Si, (b) zeigt sehr feine, globulare Mikrostruktur. Ordnen Sie Dendritenarmabstand, Erstarrungsgeschwindigkeit und Giessverfahren zu.",
+    options: ["(a) grösser / geringer / Sandguss — (b) kleiner / höher / Druckguss", "(a) kleiner / höher / Druckguss — (b) grösser / geringer / Sandguss", "(a) grösser / höher / Druckguss — (b) kleiner / geringer / Sandguss", "(a) kleiner / geringer / Sandguss — (b) grösser / höher / Druckguss"],
+    correct: [0],
+    why: "Langsame Erstarrung (Sandguss, geringe Wärmeabfuhr) erlaubt Dendriten viel Zeit zu wachsen → grosser Dendritenarmabstand, grobes Gefüge. Schnelle Erstarrung (Druckguss, hohe Abkühlrate durch die Metallform) unterdrückt das Dendritenwachstum → feines Gefüge mit kleinem Dendritenarmabstand." },
+
+  { tag: "FS23 Q23 · Fertigungstechnik", type: "mc", q: "Welche Aussage über Gusseisen mit Lamellengraphit bzw. Kugelgraphit ist korrekt? (Einfachnennung)",
+    options: ["Der lamellenförmige Graphit wirkt als Hindernis für die Rissausbreitung und verbessert die Zähigkeit im Vergleich zum Kugelgraphit, um den die Risse herumgleiten können. Dadurch wird eine höhere Zugfestigkeit im Grauguss mit Lamellengraphit erreicht.", "Die kugelförmige Struktur in Kugelgraphit bietet eine bessere Verteilung der Spannungen im Material im Vergleich zu flachen und langgestreckten Graphitlamellen und wirkt als Hindernis für die Rissausbreitung. Dadurch wird eine höhere Zugfestigkeit im Gusseisen mit Kugelgraphit erreicht.", "Gusseisen mit Kugelgraphit weist eine geringere Dichte auf aufgrund der kugelförmigen Partikelanordnung. Dadurch wird eine höhere Zugfestigkeit im Gusseisen mit Kugelgraphit erreicht.", "Der lamellenförmige Graphit bietet eine bessere Verteilung der Spannungen im Material im Vergleich zu kugelförmigem Graphit. Dadurch wird eine höhere Zugfestigkeit in Gusseisen mit Lamellengraphit erreicht."],
+    correct: [1],
+    why: "Scharfkantige Graphitlamellen wirken als Kerben und Rissinitiatoren, während kugelförmiger (sphärolithischer) Graphit Spannungen gleichmässiger verteilt und Risswachstum behindert — daher hat Kugelgraphit-Gusseisen eine deutlich höhere Zugfestigkeit und Duktilität als Grauguss mit Lamellengraphit." },
+
+  { tag: "FS23 Q24 · Fertigungstechnik", type: "calc", q: "Bestimmen Sie alle Phasen und ihre Zusammensetzung (in at.-% Sr) in einer Ag-Sr-Legierung mit 90 at.-% Sr bei 600 °C, anhand des Ag-Sr-Phasendiagramms.",
+    options: ["Phase 1: L (83 at.-% Sr), Phase 2: Sr (100 at.-% Sr)", "Phase 1: L (90 at.-% Sr), Phase 2: Ag₂Sr (33 at.-% Sr)", "Phase 1: Sr (100 at.-% Sr) allein, keine zweite Phase", "Phase 1: AgSr (50 at.-% Sr), Phase 2: Sr (100 at.-% Sr)"],
+    correct: [0],
+    why: "Bei 90 at.-% Sr und 600 °C liegt die Legierung im Zweiphasengebiet zwischen der Liquiduslinie (L, hier bei 83 at.-% Sr) und dem reinen Sr (100 at.-% Sr) gemäss dem binären Phasendiagramm — die Hebelregel-Endpunkte definieren diese beiden Phasenzusammensetzungen." },
+
+  { tag: "FS23 Q25 · Fertigungstechnik", type: "other", q: "Bringen Sie die Prozessschritte des Sandgiessens in die richtige Reihenfolge.",
+    options: ["Ausgangsmaterial → Modellherstellung → Formherstellung → Giessen → Entformen → Endbearbeitung", "Modellherstellung → Ausgangsmaterial → Giessen → Formherstellung → Endbearbeitung → Entformen", "Ausgangsmaterial → Formherstellung → Modellherstellung → Giessen → Endbearbeitung → Entformen", "Modellherstellung → Formherstellung → Ausgangsmaterial → Entformen → Giessen → Endbearbeitung"],
+    correct: [0],
+    why: "Zuerst wird aus dem Ausgangsmaterial ein (wiederverwendbares) Modell gefertigt, danach die Sandform um das Modell herum hergestellt, dann gegossen, das erstarrte Teil entformt und zuletzt endbearbeitet (Speiser/Grat entfernen, Nachbearbeitung)." },
+
+  { tag: "FS23 Q26 · Fertigungstechnik", type: "tf", q: "Welche dieser Verfahren werden zur Herstellung von Metallpulver eingesetzt?",
+    options: ["Gasverdüsung (Verdüsung der Schmelze in Druckgas)", "Wasser-/Flüssigkeitsverdüsung", "Spritzgiessen des festen Metalls in eine Kokille", "Zentrifugalverdüsung mittels rotierender Scheibe"],
+    correct: [0, 1, 3],
+    why: "Gas- und Wasserverdüsung sowie Zentrifugalverdüsung (rotierende Scheibe) sind klassische Pulverherstellungsverfahren, ebenso chemische/elektrolytische Verfahren. Spritzgiessen ist dagegen ein Formgebungsverfahren für bereits vorliegendes Material (z. B. MIM-Feedstock), kein Pulverherstellungsverfahren." },
+
+  { tag: "FS23 Q27 · Fertigungstechnik", type: "tf", q: "Stahlpulver und eine Mischung von Stahlpulver mit wenig Zinkstearat (Presshilfsmittel) werden mit gleichen Prozessparametern zu Grünlingen verpresst und gesintert. Welche Aussagen stimmen?",
+    options: ["Die Zugabe von Presshilfsmittel verbessert die Grünlingsdichte.", "Die Zugabe von Presshilfsmittel verbessert die Grünlingsstabilität.", "Die Zugabe von Presshilfsmittel vergrössert die lokalen Dichteunterschiede.", "Beide gesinterten Bauteile besitzen nach dem Sintern die gleiche chemische Zusammensetzung."],
+    correct: [0, 1],
+    why: "Presshilfsmittel (Schmiermittel) reduziert die Reibung zwischen Pulverpartikeln und an der Matrizenwand, was zu homogenerer, höherer Grünlingsdichte und besserer Grünfestigkeit führt. Es verringert die lokalen Dichteunterschiede (statt sie zu vergrössern), und es verbrennt beim Sintern aus – die chemische Zusammensetzung der gesinterten Teile unterscheidet sich daher leicht." },
+
+  { tag: "FS23 Q28 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zu den Mechanismen des Sinterprozesses stimmen?",
+    options: ["Je kleiner die fürs Sintern verwendeten Pulverpartikel, desto langsamer findet der Sintervorgang statt.", "Im Anfangsstadium des Sinterns verringert sich die totale Oberflächenenergie und erhöht sich die totale Korngrenzenenergie.", "Der Gleichgewichtswinkel lässt sich aus dem Verhältnis von Grenzflächenenergie des Korns zu Grenzflächenenergie des Feststoffs errechnen.", "Die beiden grundlegenden Sintermechanismen basieren auf Materialtransport in flüssiger sowie gasförmiger Phase."],
+    correct: [1, 2],
+    why: "Im Anfangsstadium bilden sich Sinterhälse: Oberflächenenergie wird in Korngrenzenenergie umgewandelt, und der Gleichgewichts-(Dihedral-)winkel folgt aus dem Verhältnis von Korngrenzen- zu Oberflächenenergie. Kleinere Partikel haben eine höhere Krümmung und damit eine grössere Triebkraft, sintern also schneller (nicht langsamer); die grundlegenden Mechanismen sind Festkörperdiffusion (Oberflächen-/Korngrenzendiffusion), nicht flüssige/gasförmige Transportmechanismen." },
+
+  { tag: "FS23 Q29 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Konzept der Master Sintering Curve stimmen?",
+    options: ["Die Theorie der Master Sintering Curve basiert auf der Annahme von mehreren thermisch-aktivierten Diffusionsmechanismen.", "Der Parameter Q (Aktivierungsenergie) hängt nur von der elementaren Zusammensetzung des Pulvermaterials ab.", "Die Master Sintering Curves können benutzt werden, um Koprozessierungsparameter für das Multi-Material-Sintern zu finden.", "Die Master Sintering Curve eines Pulvers kann aus einem einzelnen Sinterexperiment bestimmt werden."],
+    correct: [2],
+    why: "Die Master-Sintering-Curve-Theorie vereinfacht bewusst auf EINEN dominanten thermisch aktivierten Mechanismus (konstantes Q), nicht mehrere, und dient dazu, passende gemeinsame Sinterbedingungen für Multi-Material-Bauteile zu finden. Q hängt zudem von Mikrostruktur/Mechanismus ab, nicht nur von der elementaren Zusammensetzung, und zur Bestimmung sind i. d. R. mehrere Experimente mit unterschiedlichen Heizraten nötig." },
+
+  { tag: "FS23 Q30 · Fertigungstechnik", type: "other", q: "Welche Hauptkomponenten gehören zu einem Laserschmelz- (LPBF-) Prozessaufbau?",
+    options: ["Laser, Spiegel/Galvanoscanner (zur Strahlablenkung), Beschichter/Rolle, Pulverauftrags- und Baukammer", "Laser, Elektrode, Schutzgasdüse, Zusatzdraht", "Nur Laser und Bauplattform, ohne weitere Komponenten", "Extruder, Düse, Heizbett, Filamentspule"],
+    correct: [0],
+    why: "Beim pulverbettbasierten Laserschmelzen lenkt ein Spiegel-/Galvanoscanner-System den Laserstrahl über das Pulverbett, ein Beschichter (Rolle/Klinge) trägt das Pulver schichtweise auf, und Pulverauftrags- sowie Baukammer nehmen überschüssiges Pulver bzw. das wachsende Bauteil auf." },
+
+  { tag: "FS23 Q31 · Fertigungstechnik", type: "tf", q: "Welche Aussagen bezüglich der Kostenstruktur der additiven Fertigung stimmen?",
+    options: ["Bei der konventionellen sowie der additiven Fertigung steigen die Kosten mit steigender Gewichtsreduktion des Bauteils.", "Komplexere Bauteile haben keinen Kostenmehraufwand in der additiven Fertigung.", "Die additive Fertigung erlaubt nur in kleinem Rahmen individuelle Anpassungen.", "Die Herstellung eines Bauteils mittels additiver Fertigung ist lohnender, wenn die Zerspanung bei der konventionellen Fertigung grösser und energieintensiver ist."],
+    correct: [1, 3],
+    why: "In der additiven Fertigung ist 'Komplexität kostenlos' — Baukosten hängen primär vom Bauvolumen/-zeit ab, nicht von der geometrischen Komplexität, anders als bei der konventionellen Fertigung. AM lohnt sich besonders, wenn konventionell viel teures Material energieintensiv weggefräst werden müsste (hohes Buy-to-Fly-Verhältnis), und erlaubt im Gegenteil eine sehr hohe Individualisierung." },
+
+  { tag: "FS23 Q32 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die Fliesskurvenermittlung durch eine Stauchprobe stimmen?",
+    options: ["Mit einer Stauchprobe können deutlich höhere Dehnungswerte erreicht werden als mit einer Zugprobe.", "Da man Reibung nie komplett verhindern kann, ist die resultierende Formänderungsverteilung nicht homogen, was in der Auswertung berücksichtigt werden muss.", "Reibung ist in diesem Fall erwünscht, da dadurch die Bildung von Rissen minimiert wird.", "Anders als bei der Zugprobe ist die reale Spannung bei gleicher Dehnung tiefer als die technische Spannung."],
+    correct: [0, 1, 3],
+    why: "Die Stauchprobe vermeidet Einschnürung und erreicht daher viel höhere Dehnungen als der Zugversuch; echte Reibung führt zu inhomogenem 'Fassform'-Fliessen (Barreling), das korrigiert werden muss; und da der Querschnitt beim Stauchen zunimmt (statt abzunehmen), ist die wahre Spannung bei gleicher Dehnung kleiner als die technische. Reibung ist dabei unerwünscht, nicht erwünscht — sie verschlechtert die Homogenität der Messung." },
+
+  { tag: "FS23 Q33 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die Reibung beim Tiefziehen stimmen?",
+    options: ["Beim Tiefziehen ist immer eine möglichst geringe Reibung anzustreben.", "Einsatz von Schmierstoff vermindert zusätzlich Korrosion der Werkstückoberfläche.", "Eine höhere Reibung erhöht den Werkzeugverschleiss.", "Im Walzprozess kann man durch gezielte Beeinflussung der Blechoberfläche die Reibbedingungen im anschliessenden Tiefziehprozess optimieren."],
+    correct: [1, 2, 3],
+    why: "Schmierstoffe schützen zusätzlich vor Korrosion, höhere Reibung erhöht den Werkzeugverschleiss, und die beim Walzen erzeugte Blechoberflächentextur beeinflusst gezielt spätere Reibbedingungen. Reibung ist aber nicht immer zu minimieren: am Ziehring braucht es gezielte (Niederhalter-)Reibung, um Faltenbildung zu verhindern." },
+
+  { tag: "FS23 Q34 · Fertigungstechnik", type: "mc", q: "Ein Blech hat eine senkrechte Anisotropie r > 1 in einer bestimmten Richtung. Was bedeutet das für sein Fliessverhalten in dieser Richtung?",
+    options: ["Das Blech widersteht der Dickenabnahme (Ausdünnung) relativ stärker als der Breitenabnahme — günstig für die Tiefzieheignung.", "Das Blech dünnt leichter aus als es sich in der Breite verformt — ungünstig für die Tiefzieheignung.", "r > 1 bedeutet, dass das Material in dieser Richtung keine plastische Verformung zeigt.", "r hat keinen Einfluss auf das Verhältnis von Dicken- zu Breitenverformung."],
+    correct: [0],
+    why: "Die senkrechte Anisotropie r ist definiert als Verhältnis von Breiten- zu Dickendehnung im Zugversuch (r = ε_Breite/ε_Dicke). r > 1 heisst, das Material verformt sich lieber in der Breite als in der Dicke — es widersteht dem Ausdünnen, was beim Tiefziehen Rissbildung am Stempelradius verhindert und daher erwünscht ist." },
+
+  { tag: "FS23 Q35 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die FLC (Forming Limit Curve) sind zutreffend?",
+    options: ["Das Diagramm ist nur im Hauptdehnungsraum definiert.", "Die FLC beschreibt, wann beim Blechumformprozess ein Riss eintritt.", "Die FLC kann experimentell mittels sogenannten Nakazima-Proben ermittelt werden.", "Die FLC ist nur im Bereich zwischen dem Zugversuch (φ2 = 0,5·φ1) und dem ebenen Dehnungszustand (φ2 = 0) definiert."],
+    correct: [0, 2],
+    why: "Die FLC wird im Hauptdehnungsraum (φ1, φ2) dargestellt und experimentell u. a. mit Nakazima-Stempelversuchen unterschiedlicher Probenbreiten ermittelt. Streng genommen markiert die FLC den Beginn lokaler Einschnürung (nicht direkt den Riss), und sie deckt einen deutlich breiteren Bereich ab — von einachsigem Zug über ebene Dehnung bis zur Gleichdehnung (φ2 = φ1) —, nicht nur den engen genannten Teilbereich." },
+
+  { tag: "FS23 Q36 · Fertigungstechnik", type: "tf", q: "Was ist der Unterschied zwischen ebener und senkrechter Anisotropie in der Blechumformung?",
+    options: ["Ebene Anisotropie bezieht sich auf eine Richtungsabhängigkeit der Materialeigenschaften innerhalb der Blechebene, senkrechte Anisotropie auf eine Richtungsabhängigkeit senkrecht zur Blechebene.", "Bei ebener Anisotropie hängt die senkrechte Anisotropie von der Richtung in der Blechebene ab.", "Ebene Anisotropie bezieht sich auf die Verformbarkeit des Blechs in Dickenrichtung, senkrechte Anisotropie auf die Verformbarkeit innerhalb der Blechebene.", "Bei ebener Anisotropie hat das Blech eine bessere Tiefzieheignung, die senkrechte Anisotropie hat kaum Einfluss auf die Tiefzieheignung."],
+    correct: [0, 1],
+    why: "Ebene Anisotropie (Δr) beschreibt, wie sich der r-Wert mit der Walzrichtung (0°/45°/90°) ändert — also eine Richtungsabhängigkeit innerhalb der Blechebene; senkrechte Anisotropie (r̄) betrifft die Dicken- vs. Breitenverformung senkrecht zur Ebene. Die Definitionen in den letzten beiden Optionen sind vertauscht, und tatsächlich ist es die senkrechte (nicht die ebene) Anisotropie, die massgeblich die Tiefzieheignung bestimmt." },
+
+  { tag: "FS23 Q37 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über Faktoren, die zur Bildung von kontinuierlichen Spänen beitragen.",
+    options: ["Duktile Werkstückmaterialien", "Die Nutzung von Spanbrechern", "Hohe Schnittgeschwindigkeiten", "Steife Werkzeugmaschine"],
+    correct: [0, 2, 3],
+    why: "Duktile Werkstoffe, hohe Schnittgeschwindigkeiten (glatteres Fliessen) und eine steife Werkzeugmaschine (wenig Vibration) begünstigen lange, kontinuierliche Späne. Spanbrecher wirken dem gerade entgegen: sie sind gezielt dazu da, kontinuierliche Späne zu unterbrechen." },
+
+  { tag: "FS23 Q38 · Fertigungstechnik", type: "other", q: "Beim Scherschneiden (Stanzen) zeigt die Schnittfläche typischerweise vier Zonen, von oben nach unten. Welche Reihenfolge ist korrekt?",
+    options: ["Kantenabzug (Einzug) → Glattgeschnittene Zone → Bruchzone → Grat", "Grat → Bruchzone → Glattgeschnittene Zone → Kantenabzug", "Glattgeschnittene Zone → Kantenabzug → Grat → Bruchzone", "Bruchzone → Grat → Kantenabzug → Glattgeschnittene Zone"],
+    correct: [0],
+    why: "Beim Scherschneiden entsteht zuerst (stempelseitig) ein Einzug/Kantenabzug durch elastisch-plastisches Einziehen, dann die glattgeschnittene (geschnittene) Zone, danach die raue Bruchzone, in der sich Risse treffen, und zuletzt (matrizenseitig) ein Grat." },
+
+  { tag: "FS23 Q39 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über die Auswirkungen einer stumpfen Werkzeugspitze auf einen Bearbeitungsprozess.",
+    options: ["Mit zunehmendem Spitzenradius steigt die Schnittkraft, da der effektive Spanwinkel nun kleiner ist.", "Der vergrösserte Spitzenradius ermöglicht eine geringere Schnitttiefe.", "Die stumpfe Werkzeugspitze, die an dieser Oberfläche reibt, kann zu erhöhten Oberflächeneigenspannungen, Rissen und Rissbildung führen.", "Die Neigung der Aufbauschneidenbildung ist erhöht."],
+    correct: [0, 2, 3],
+    why: "Ein grösserer Schneidkantenradius verkleinert den effektiven Spanwinkel und erhöht die Reibung/Schnittkraft, verursacht durch verstärktes Reiben erhöhte Eigenspannungen/Rissneigung an der Oberfläche, und begünstigt durch die stumpfere, reibungsreichere Schneide die Aufbauschneidenbildung. Eine kleinere Schnitttiefe wird dadurch nicht ermöglicht." },
+
+  { tag: "FS23 Q40 · Fertigungstechnik", type: "calc", q: "Ein Teil aus 3 mm dickem Stahlblech mit Aussenmass a = 30 mm, b = 25 mm, Eckenradius R = 4 mm und zwei Bohrungen d = 8 mm soll geschnitten werden. Bei einem (einseitigen) Schnittspalt von c = 0,08 mm: wie gross ist der Lochstempeldurchmesser d₁ für die Bohrungen?",
+    options: ["d₁ = 8,16 mm", "d₁ = 7,84 mm", "d₁ = 8,00 mm", "d₁ = 8,32 mm"],
+    correct: [0],
+    why: "Für die Bohrungen (Lochen) wird die Schneidplattenöffnung um den beidseitigen Schnittspalt grösser als die Nennbohrung ausgeführt: d₁ = d + 2c = 8 + 2·0,08 = 8,16 mm. Analog ergeben sich für den Aussenkontur-Schnitt a₁ = a − 2c = 29,84 mm, b₁ = b − 2c = 24,84 mm und r₁ = R − c = 3,92 mm." },
+
+  { tag: "FS23 Q41 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über die Porosität von Schleifscheiben.",
+    options: ["Sie sollte niedrig sein, um einen gleichmässigeren Materialabtrag und damit eine bessere Oberflächenqualität zu erreichen.", "Sie sollte hoch sein, um den Spänen Raum zu geben und eine effektive Kühlung zu fördern.", "Sie sollte hoch sein, um das Gewicht der Schleifscheibe zu reduzieren.", "Sie sollte niedrig sein, um eine höhere Abtragsleistung zu erzielen und damit die Schleifleistung zu erhöhen."],
+    correct: [1],
+    why: "Eine ausreichende Porosität schafft Spanraum für die abgetragenen Partikel und ermöglicht Kühlschmierstoff-Zufuhr, was Zusetzen/Verschmieren und thermische Schäden verhindert. Gewichtsreduktion ist kein primäres Ziel der Porosität, und zu geringe Porosität verschlechtert eher die Abtragsleistung (Zusetzen der Scheibe), statt sie zu erhöhen." },
+
+  { tag: "FS23 Q42 · Fertigungstechnik", type: "tf", q: "Gemäss der Kienzle-Gleichung ist die Spankraft proportional…",
+    options: ["zur Schnittbreite.", "zum Quadrat der Schnittgeschwindigkeit.", "zur Schnitttiefe.", "zur Härte des Werkzeugwerkstoffs."],
+    correct: [0],
+    why: "Nach Kienzle gilt Fc = kc1.1 · b · h^(1−mc): die Schnittkraft ist linear proportional zur Schnittbreite b. Sie hängt nicht von der Schnittgeschwindigkeit, nicht direkt von der Schnitttiefe (die über die Spanungsgeometrie, nicht 1:1 eingeht) und nicht von der Werkzeughärte ab." },
+
+  { tag: "FS23 Q43 · Fertigungstechnik", type: "other", q: "Ordnen Sie die folgenden Merkmale der werkzeuglosen oder der geometrisch (un)bestimmten (spanenden) Bearbeitung zu.",
+    options: ["Kein physischer Kontakt zwischen Schneidwerkzeug und Werkstück → werkzeuglose Bearbeitung; Werkzeugverschleiss → geometrisch (un)bestimmte Bearbeitung; Höhere Produktivität → geometrisch (un)bestimmte Bearbeitung; Komplexere Formen → werkzeuglose Bearbeitung", "Alle vier Merkmale gehören zur werkzeuglosen Bearbeitung", "Kein physischer Kontakt → geometrisch (un)bestimmte Bearbeitung; restliche drei → werkzeuglose Bearbeitung", "Alle vier Merkmale gehören zur geometrisch (un)bestimmten Bearbeitung"],
+    correct: [0],
+    why: "Werkzeuglose (nicht-konventionelle) Verfahren wie EDM, Laser- oder Wasserstrahlschneiden arbeiten kontaktlos und erlauben komplexere Formen, sind aber in der Regel teurer/langsamer. Spanende (geometrisch bestimmte Schneide) Verfahren nutzen ein physisch kontaktierendes Werkzeug, das verschleisst, erreichen aber meist eine höhere Produktivität." },
+
+  { tag: "FS23 Q44 · Fertigungstechnik", type: "tf", q: "Von welchen der nachfolgenden Grössen hängt der Werkzeugverschleiss gemäss der Taylor-Gleichung ab?",
+    options: ["Schnittgeschwindigkeit", "Vorschub", "Schnitttiefe", "Spanwinkel"],
+    correct: [0],
+    why: "Die klassische Taylor-Gleichung (v·T^n = C) beschreibt die Standzeit T explizit nur als Funktion der Schnittgeschwindigkeit v. Vorschub, Schnitttiefe und Spanwinkel beeinflussen den Verschleiss zwar in der Praxis auch, sind aber nicht Teil der einfachen Taylor-Beziehung." },
+
+  { tag: "FS23 Q45 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie vier geschweisste/gefügte Konstruktionen unter Last: (1) T-Stoss, Last senkrecht auf die Kehlnaht drückend (Biege-/Schälbelastung der Naht). (2) T-Stoss, Last in der Ebene des Grundblechs wirkend (Naht überwiegend auf Scherung belastet). (3) Symmetrischer Kreuzstoss mit axialer Zug-/Druckbelastung beidseitig. (4) Keilförmiger Winkelstoss mit Last quer auf eine Nahtkante drückend (Schäl-/Biegebelastung). Welche Konstruktionen sind für ihre Belastung gut?",
+    options: ["Konstruktion (2) und (3)", "Konstruktion (1) und (4)", "Alle vier Konstruktionen", "Keine der vier Konstruktionen"],
+    correct: [0],
+    why: "Schweissnähte ertragen Scher- und symmetrische Zug-/Druckbelastung gut (Fälle 2 und 3), sind aber empfindlich gegenüber Biege-/Schälbelastung senkrecht zur Naht, da sich die Belastung auf die Nahtwurzel konzentriert (Fälle 1 und 4) — eine ungünstige Konstruktion." },
+
+  { tag: "FS23 Q46 · Fertigungstechnik", type: "mc", q: "Nennen Sie 4 Arten von Kräften/Spannungen, die die Strömung im Schmelzbad beim MSG-Schweissen beeinflussen.",
+    options: ["Auftrieb, Oberflächenspannung, Lorentz-Kraft, Scherspannung des Schutzgasstroms", "Gravitation, Magnetostriktion, Kapillardruck, Reynoldszahl", "Auftrieb, Reibungskoeffizient, Wärmeleitfähigkeit, Viskosität allein", "Coulombkraft, Van-der-Waals-Kraft, Oberflächenspannung, Gravitation"],
+    correct: [0],
+    why: "Die Schmelzbadströmung beim Metall-Schutzgas-Schweissen wird hauptsächlich durch Auftriebskräfte (Dichteunterschiede), Oberflächenspannungsgradienten (Marangoni-Effekt), die elektromagnetische Lorentz-Kraft des Schweissstroms und die Scherspannung des Schutzgasstroms an der Badoberfläche angetrieben." },
+
+  { tag: "FS23 Q47 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Materialübergang beim MSG-Schweissen sind richtig?",
+    options: ["Beim Impulsschweissen wird gezielt zwischen globularem Materialübergang und Sprühtransfer gewechselt, um einzelne Tropfen zu übertragen.", "Beim Impulsschweissen wird zunächst der Kurzschlusstransfer genutzt, um einen Tropfen zu bilden, dann wird der Draht zurückgezogen.", "Beim globularen Übergang erfolgt die Bildung von Tropfen mit der grösstmöglichen Frequenz.", "Das Impulsschweissen maximiert die Abschmelzrate und minimiert den Wärmeeintrag in das Werkstück."],
+    correct: [0],
+    why: "Impulsschweissen moduliert den Strom periodisch zwischen einem niedrigen Grundstrom und einem hohen Impulsstrom, der jeweils genau einen Tropfen im (quasi-)Sprühtransfer ablöst — eine gezielte Alternative zum unkontrollierten Kurzschluss- oder Globulartransfer. Globularer Übergang hat eine niedrige, unregelmässige Tropfenfrequenz, nicht die höchstmögliche, und Impulsschweissen optimiert primär den Wärmeeintrag (niedrig, kontrolliert), nicht in erster Linie die Abschmelzrate." },
+
+  { tag: "FS23 Q48 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Schaeffler-Diagramm sind richtig?",
+    options: ["Mit dem Diagramm kann die resultierende Phasenzusammensetzung beim Schweissen eines Hoch-Mangan-Stahls abgeschätzt werden.", "Mit dem Diagramm kann die resultierende Phasenzusammensetzung beim Schweissen eines Chrom-Nickel-Stahls abgeschätzt werden.", "Mit dem Diagramm kann abgeschätzt werden, welche Gehalte an Hauptlegierungselementen benötigt werden, um ein Zielgefüge nach dem Schweissen zu erreichen.", "Die im Diagramm benutzten Äquivalente berücksichtigen nur die beiden Hauptlegierungselemente korrosionsbeständiger Stähle."],
+    correct: [1, 2]
+    , why: "Das Schaeffler-Diagramm wurde speziell für Chrom-Nickel-(nichtrostende) Stähle entwickelt und erlaubt über Chrom-/Nickeläquivalente, das resultierende Schweissgutgefüge (Ferrit/Austenit/Martensit) sowie benötigte Legierungsgehalte abzuschätzen. Für Hoch-Mangan-Stähle ist es nicht ausgelegt, und die Äquivalente summieren jeweils MEHRERE Legierungselemente (nicht nur zwei)." },
+
+  { tag: "FS23 Q49 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zur Form von Schweissraupen sind richtig?",
+    options: ["Schweissraupen haben kreisförmige Querschnitte.", "Die Querschnittsfläche einer Schweissraupe kann aus der Kontinuitätsgleichung berechnet werden, wenn Drahtvorschubgeschwindigkeit, Drahtdurchmesser und Schweissgeschwindigkeit gegeben sind.", "Start- und Endpunkte einer Schweissraupe weichen von der stationären Querschnittsform ab.", "Die Querschnitte von Schweissraupen können immer durch Parabeln approximiert werden."],
+    correct: [1, 2],
+    why: "Über die Massenerhaltung (Kontinuitätsgleichung) lässt sich aus dem zugeführten Drahtvolumenstrom und der Schweissgeschwindigkeit die resultierende Raupenquerschnittsfläche berechnen; an Start-/Endpunkten weicht die Form wegen instationärer Bedingungen (Einbrand-/Erstarrungsübergänge) von der stationären Form ab. Die Querschnitte sind generell nicht kreisförmig und auch nicht immer durch Parabeln beschreibbar." },
+
+  { tag: "FS23 Q50 · Fertigungstechnik", type: "tf", q: "Welche Aussagen treffen zum Cold-Metal-Transfer (CMT) Verfahren beim Metall-Schutzgas-Schweissen zu?",
+    options: ["Das CMT-Verfahren wurde entwickelt, um Bauteile additiv zu fertigen.", "Das CMT-Verfahren wurde entwickelt, um den Wärmeeintrag zu minimieren.", "Beim CMT-Verfahren wird der Draht mit einer hohen Frequenz vor- und zurückbewegt.", "Das CMT-Verfahren nutzt den Sprühtransfer, um hohe Abschmelzraten zu ermöglichen."],
+    correct: [1, 2],
+    why: "CMT wurde ursprünglich für wärmearmes, spritzerfreies Fügen dünner/wärmeempfindlicher Bleche entwickelt (auch wenn es später für WAAM/additive Fertigung adaptiert wurde) und arbeitet mit hochfrequentem Vor-/Rückzug des Drahtes, der den Kurzschluss kontrolliert ablöst. Es basiert auf einem modifizierten Kurzschlusstransfer, nicht auf Sprühtransfer." },
+];
+const QUESTIONS_FERT_MOCK25 = [
+  { tag: "Mock25 Q1 · Fertigungstechnik", type: "tf", q: "Was versteht man unter Fertigungstechnik?",
+    options: ["Unter Fertigung versteht man die Bearbeitung von Bauteilen ausschliesslich durch zerspanende Verfahren.", "Unter Fertigung versteht man die (reproduzierbare) Umwandlung von Rohstoffen zu Produkten.", "Unter Fertigung versteht man alle Tätigkeiten zur Montage eines oder mehrerer Bauteile.", "Unter Fertigung versteht man die Bearbeitung von Bauteilen ausschliesslich durch fügende Verfahren."],
+    correct: [1],
+    why: "Fertigung umfasst alle reproduzierbaren Verfahren, die Rohstoffe in Produkte umwandeln — Urformen, Umformen, Trennen UND Fügen gehören dazu, nicht nur eine einzelne Verfahrensgruppe wie Zerspanen, Fügen oder Montage." },
+
+  { tag: "Mock25 Q2 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Aspekte stellen Aufgaben der Fertigungstechnik dar?",
+    options: ["Entwicklung von Vertriebskonzepten für Endprodukte", "Analyse von Verbrauchertrends und -verhalten", "Erzeugen eines Mehrwerts", "Minimierung des Energie- und Rohstoffeinsatzes, der Anzahl der Fertigungsschritte und der Umweltbelastung", "Herstellung geometrisch bestimmter fester Körper"],
+    correct: [2, 3, 4],
+    why: "Fertigungstechnik erzeugt Mehrwert durch die Herstellung geometrisch bestimmter fester Körper und zielt auf Ressourcen-/Energieeffizienz. Vertriebskonzepte und Konsumentenverhalten sind Aufgaben des Marketings, nicht der Fertigungstechnik." },
+
+  { tag: "Mock25 Q3 · Fertigungstechnik", type: "tf", q: "Welche Unterstützungen/Features bietet ein NC-Programmiersystem? (Mehrfachnennung möglich)",
+    options: ["NC-Programmverwaltung und Datenübertragung", "Programmierunterstützung beim Drehen, Bohren, Fräsen etc.", "automatische Dimensionierung von Bauteilen", "automatische Schnittaufteilung"],
+    correct: [1, 2, 3],
+    why: "NC-Programmiersysteme unterstützen die Bearbeitungsprogrammierung, die automatische Bauteildimensionierung aus CAD-Daten und die automatische Schnittaufteilung (z. B. Schrupp-/Schlichtschnitte). Reine Programmverwaltung/Datenübertragung ist dagegen eine Funktion des DNC-/Netzwerksystems, nicht des Programmiersystems selbst." },
+
+  { tag: "Mock25 Q4 · Fertigungstechnik", type: "mc", q: "In der ISO-NC-Programmierung bezeichnen die Adressbuchstaben A, B und C typischerweise Steuerbefehle für:",
+    options: ["Satznummern", "Hauptbewegung", "Vorschub", "Winkelbewegungen (Drehachsen um X, Y, Z)"],
+    correct: [3],
+    why: "A, B, C sind in ISO 6983 die Adressbuchstaben für Drehbewegungen um die X-, Y- bzw. Z-Achse (Winkelbewegungen), während Satznummern mit N, Vorschub mit F und Hauptbewegungen mit G-Befehlen codiert werden." },
+
+  { tag: "Mock25 Q5 · Fertigungstechnik", type: "mc", q: "Was versteht man unter dem kalkulatorischen Zinssatz? (Einfachnennung)",
+    options: ["Der kalkulatorische Zinssatz entspricht dem Zinssatz für ein Bankdarlehen, das ein Unternehmer für eine Investition aufnimmt.", "Der kalkulatorische Zinssatz gibt eine fiktive Verzinsung an, mit der ein Unternehmer sein eingesetztes Eigenkapital risikofrei am Finanzmarkt hätte anlegen können.", "Der kalkulatorische Zinssatz entspricht dem prozentualen Gewinn je Aktie einer Aktiengesellschaft.", "Der kalkulatorische Zinssatz entspricht der Verzinsung einer Investition, also dem Gewinn, der durch eine Investition erwirtschaftet wurde."],
+    correct: [1],
+    why: "Der kalkulatorische Zinssatz ist eine fiktive Opportunitätskostengrösse: er bewertet, was das gebundene Eigenkapital alternativ risikofrei am Finanzmarkt hätte erzielen können — unabhängig von einem realen Bankdarlehen oder tatsächlichem Investitionsgewinn." },
+
+  { tag: "Mock25 Q6 · Fertigungstechnik", type: "calc", q: "Ein Unternehmer kauft eine Drehmaschine: 100'000 CHF Anzahlung, 170'000 CHF in Raten über 5 Jahre (Kaufpreis gesamt 270'000 CHF). Die Maschine läuft 10 Jahre à 1'200 h/Jahr und wird danach für ein Drittel des Kaufpreises verkauft. Berechnen Sie die Abschreibung je Betriebsstunde.",
+    options: ["27,00 CHF/h", "15,00 CHF/h", "6,67 CHF/h", "10,00 CHF/h"],
+    correct: [1],
+    why: "Restwert = 270'000/3 = 90'000 CHF. Abschreibungsbetrag = (270'000 − 90'000)/10 Jahre = 18'000 CHF/Jahr. Je Betriebsstunde: 18'000/1'200 h = 15,00 CHF/h." },
+
+  { tag: "Mock25 Q7 · Fertigungstechnik", type: "other", q: "Ordnen Sie die Prozesse nach der zu erwartenden Oberflächenrauheit (1 = tiefste Rauheit, 4 = höchste Rauheit): Drehen, Giessen, Schleifen, Bohren.",
+    options: ["Schleifen(1) < Drehen(2) < Bohren(3) < Giessen(4)", "Drehen(1) < Schleifen(2) < Giessen(3) < Bohren(4)", "Giessen(1) < Bohren(2) < Drehen(3) < Schleifen(4)", "Bohren(1) < Giessen(2) < Schleifen(3) < Drehen(4)"],
+    correct: [0],
+    why: "Schleifen erzeugt die glatteste Oberfläche (Feinbearbeitung), gefolgt von Drehen, dann Bohren (gröber durch Werkzeugführung/Spanabfuhr), und Giessen (unbearbeitete Gussoberfläche) ist am rauesten." },
+
+  { tag: "Mock25 Q8 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zu Fertigungszeichnungen von Werkstücken sind richtig/falsch?",
+    options: ["In einer Fertigungszeichnung müssen alle Masse und Toleranzen eindeutig angegeben sein, um eine genaue Herstellung zu gewährleisten.", "Fertigungszeichnungen benötigen keine Angaben zu Oberflächenbeschaffenheiten, da diese in der Regel standardisiert sind.", "Chemische Veredelungsprozesse können die Oberflächenrauheit im Vergleich zu mechanischen Veredelungen deutlich reduzieren.", "Materialangaben sind optional in Fertigungszeichnungen, da die Materialauswahl in der Regel im Produktionsprozess entschieden wird."],
+    correct: [0, 2],
+    why: "Eine vollständige Fertigungszeichnung muss Masse/Toleranzen eindeutig und Material verbindlich festlegen — beides ist nicht optional oder standardisiert austauschbar. Chemische Verfahren (z. B. Elektropolieren) können tatsächlich glattere Oberflächen erzeugen als viele mechanische Verfahren." },
+
+  { tag: "Mock25 Q9 · Fertigungstechnik", type: "tf", q: "Was sind mögliche Ursachen für Messunsicherheit?",
+    options: ["Temperaturschwankungen können die Messergebnisse beeinflussen und zu Messunsicherheiten führen.", "Die Fähigkeiten und Erfahrungen des Bedienpersonals haben keinen Einfluss auf die Messunsicherheit.", "Störungen durch elektromagnetische Felder verursachen keine signifikante Messunsicherheit in elektronischen Messgeräten.", "Vibrationen in Boden und Luft."],
+    correct: [0, 3],
+    why: "Temperaturschwankungen (thermische Ausdehnung) und Vibrationen sind klassische Ursachen für Messunsicherheit. Bedienerkompetenz und elektromagnetische Störungen beeinflussen elektronische Messgeräte dagegen sehr wohl — die verneinenden Aussagen sind daher falsch." },
+
+  { tag: "Mock25 Q10 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Aussagen beschreiben korrekt die Unterschiede zwischen Messen und Prüfen?",
+    options: ["Prüfen beinhaltet oft einen Vergleich mit einem Standard oder einer Spezifikation, Messen dagegen nicht.", "Messen ist die quantitative Erfassung einer Eigenschaft, während Prüfen die qualitative Beurteilung dieser Eigenschaft beinhaltet.", "Beim Prüfen werden spezifische Messinstrumente benötigt, während beim Messen allgemeine Werkzeuge ausreichen.", "Messen liefert spezifische Daten, wie Länge oder Gewicht, während Prüfen eher auf die Eignung oder Funktionalität eines Teils abzielt."],
+    correct: [1, 3],
+    why: "Messen liefert quantitative Werte (z. B. Länge), während Prüfen qualitativ die Eignung/Funktionalität beurteilt. Tatsächlich ist es eher das Prüfen, das oft einen Vergleich mit einer Spezifikation/Lehre einschliesst (nicht umgekehrt), und für Messen werden oft spezifischere Präzisionsinstrumente benötigt als für einfache Lehren beim Prüfen." },
+
+  { tag: "Mock25 Q11 · Fertigungstechnik", type: "mc", q: "Vier (nicht massstabsgetreue) Rauheitsmessungen wurden aufgenommen: 1. gehonte Oberfläche (Ra=2,4 µm, Rmax=10,2 µm, Rz=5,2 µm). 2. gedrehte Oberfläche (Ra=1,4 µm, Rmax=6,1 µm, Rz=5,5 µm). 3. erodierte Oberfläche (Ra=2,4 µm, Rt=8,4 µm, Rq=12,4 µm). 4. gedrehte Oberfläche (Ra=2,5 µm, Rmax=10,2 µm, Rt=13 µm). Welche Messung enthält einen Fehler?",
+    options: ["Messung 1", "Messung 2", "Messung 3", "Messung 4"],
+    correct: [2],
+    why: "Rq ist die zu Ra gehörende Standardabweichung des Profils und darf nicht grösser als Rt (die Gesamthöhe des Profils) sein, da Rq typischerweise nahe an Ra liegt. In Messung 3 ist Rq = 12,4 µm > Rt = 8,4 µm, was physikalisch unmöglich ist." },
+
+  { tag: "Mock25 Q12 · Fertigungstechnik", type: "tf", q: "Was beschreibt der Prozessfähigkeitsindex (Cp)?",
+    options: ["Die Variation innerhalb der Subgruppen eines Prozesses.", "Die durchschnittliche Leistung eines Prozesses im Vergleich zu den Spezifikationen.", "Das Verhältnis der Spezifikationsbreite zur Prozessstreuung.", "Die Anzahl der Defekte pro Million Möglichkeiten."],
+    correct: [2],
+    why: "Cp = (USL − LSL) / (6σ) setzt die Toleranzbreite ins Verhältnis zur (6-fachen) Prozessstreuung — ohne dabei die Lage des Prozessmittelwerts zu berücksichtigen (dafür ist Cpk zuständig)." },
+
+  { tag: "Mock25 Q13 · Fertigungstechnik", type: "other", q: "Ordnen Sie die ISO-Form-/Lagetoleranzsymbole den Begriffen zu: ein Parallelogramm-Symbol, zwei parallele Diagonallinien, ein Kreis-Symbol, ein Pfeil-Symbol.",
+    options: ["Parallelogramm = Ebenheit, parallele Linien = Parallelität, Kreis = Rundheit, Pfeil = Planlauf", "Parallelogramm = Rundheit, parallele Linien = Ebenheit, Kreis = Planlauf, Pfeil = Parallelität", "Parallelogramm = Planlauf, parallele Linien = Rundheit, Kreis = Parallelität, Pfeil = Ebenheit", "Parallelogramm = Parallelität, parallele Linien = Planlauf, Kreis = Ebenheit, Pfeil = Rundheit"],
+    correct: [0],
+    why: "Nach ISO 1101 steht das Parallelogramm-Symbol für Ebenheit, zwei parallele Linien für Parallelität, ein Kreis für Rundheit (Kreisform) und ein Pfeil für Planlauf (Rundlauf einer Stirnfläche)." },
+
+  { tag: "Mock25 Q14 · Fertigungstechnik", type: "tf", q: "Wofür eignen sich Simulationen in der Fertigung?",
+    options: ["Zur Vorhersage von Prozessgrössen wie Kräften, Temperaturfeldern und Bauteilverzug zur Prozessauslegung.", "Zur virtuellen Prüfung der Machbarkeit eines Fertigungsprozesses, bevor teure Prototypen oder Versuche durchgeführt werden.", "Zur Reduktion von Entwicklungszeit und Anzahl physischer Versuche durch Parameterstudien und Optimierung.", "Zur vollständigen Ersetzung von qualifizierten Fachkräften."],
+    correct: [0, 1, 2],
+    why: "Simulationen dienen der Prozessauslegung, der virtuellen Machbarkeitsprüfung und der Reduktion teurer physischer Versuche durch Parameterstudien. Sie ersetzen aber nicht qualifiziertes Fachpersonal, das die Modelle aufsetzt, validiert und interpretiert." },
+
+  { tag: "Mock25 Q15 · Fertigungstechnik", type: "other", q: "Ordnen Sie die Simulationsmethoden ihrem Simulationstyp zu: 1) Schütteltische, 2) Computational Fluid Dynamics (CFD), 3) Architektonisches Rendering, 4) Windtunnels, 5) Finite-Elemente-Methode (FEM), 6) CAD, 7) Falltests. Typen: a) Analytische/Numerische Simulationen, b) Grafische Simulationen, c) Realexperimente.",
+    options: ["1c, 2a, 3b, 4c, 5a, 6b, 7c", "1a, 2c, 3b, 4a, 5c, 6b, 7a", "1b, 2a, 3c, 4b, 5a, 6c, 7b", "1c, 2b, 3a, 4c, 5b, 6a, 7c"],
+    correct: [0],
+    why: "Schütteltische, Windtunnels und Falltests sind physische Realexperimente (c); CFD und FEM sind analytisch-numerische Simulationen (a); CAD-Modelle und architektonisches Rendering sind grafische/visuelle Simulationen (b)." },
+
+  { tag: "Mock25 Q16 · Fertigungstechnik", type: "tf", q: "Welche Ursachen führen unweigerlich zu Nichtlinearitäten in Simulationen von Umform- und Zerspanprozessen?",
+    options: ["Inhomogene Materialeigenschaften.", "Sich ändernde Umgebungstemperaturen.", "Inhomogene Verformung.", "Grosse Deformationen.", "Kontakt und Reibung zwischen Werkzeugen und Werkstücken.", "Zeitabhängiges Materialverhalten."],
+    correct: [3, 4, 5],
+    why: "Grosse (geometrische) Deformationen, Kontakt/Reibung (Zustandsabhängigkeit) und zeitabhängiges (viskoplastisches) Materialverhalten sind inhärent nichtlineare Effekte. Inhomogene Materialeigenschaften, Umgebungstemperatur oder inhomogene Verformung allein machen ein Problem dagegen nicht zwingend nichtlinear." },
+
+  { tag: "Mock25 Q17 · Fertigungstechnik", type: "tf", q: "Was trifft bei expliziter Zeitintegration im Vergleich zu impliziter eher zu?",
+    options: ["Zeitschritte sind tendenziell kleiner.", "Eher für dynamische Probleme geeignet.", "Zeitschritte sind immer variabel.", "Lösung ist nur bedingt stabil.", "Die Lösung konvergiert schneller."],
+    correct: [0, 1, 3],
+    why: "Explizite Verfahren benötigen sehr kleine (CFL-begrenzte) Zeitschritte, eignen sich dafür gut für schnelle dynamische Vorgänge, und sind nur bedingt (nicht unbedingt) stabil. Die Zeitschritte sind nicht zwingend 'immer variabel', und eine schnellere Konvergenz gibt es hier nicht — explizite Verfahren iterieren pro Zeitschritt gar nicht in diesem Sinne." },
+
+  { tag: "Mock25 Q18 · Fertigungstechnik", type: "tf", q: "Welchen Einfluss hat eine höhere Ortsauflösung auf die Lösung von Simulationen (z. B. Umform-/Giessprozesse) mit FEM bzw. Finite-Differenzen?",
+    options: ["Die Stabilität nimmt ab.", "Der Rechenaufwand wird grösser.", "Die Speicheranforderungen werden geringer.", "Die Genauigkeit steigt.", "Der benötigte Zeitschritt nimmt zu."],
+    correct: [1, 3],
+    why: "Eine feinere Ortsauflösung (mehr Elemente/Knoten) erhöht Rechenaufwand und Speicherbedarf, verbessert aber die Genauigkeit. Bei expliziten Verfahren verkleinert eine feinere Auflösung sogar den zulässigen (CFL-limitierten) Zeitschritt, statt ihn zu vergrössern, und die numerische Stabilität nimmt dadurch nicht grundsätzlich ab." },
+
+  { tag: "Mock25 Q19 · Fertigungstechnik", type: "tf", q: "Die Ungenauigkeit einer kontinuumsmechanischen thermo-mechanischen FE-Simulation eines Zerspanprozesses kann reduziert werden durch:",
+    options: ["Verbesserung der zugrunde liegenden partiellen Differenzialgleichung.", "Verbesserung der Materialbeschreibung.", "Verbesserung der Beschreibung der Randbedingungen.", "Erhöhung der Ortsauflösung.", "Änderung der numerischen Methode (z. B. von FEM zur Finite-Volumen-Methode).", "Reduzierung der Rechengeschwindigkeit der Hardware."],
+    correct: [1, 2, 3],
+    why: "Eine genauere Materialbeschreibung, präzisere Randbedingungen und eine feinere Ortsauflösung verringern Modellierungs- bzw. Diskretisierungsfehler direkt. Die physikalische Differenzialgleichung selbst ist bereits korrekt (Kontinuumsmechanik), ein Methodenwechsel (FEM↔FVM) ändert an der grundsätzlichen Genauigkeit wenig, und die Rechengeschwindigkeit der Hardware beeinflusst nur die Dauer, nicht die Genauigkeit." },
+
+  { tag: "Mock25 Q20 · Fertigungstechnik", type: "mc", q: "Eindimensionale Wärmeleitung in einem Stab: welche Grundgleichung ist korrekt (α = k/(cp·ρ) = Temperaturleitfähigkeit)?",
+    options: ["∂T/∂t = −(k/(cp·ρ))·∇T", "∂T/∂t = (k/(cp·ρ))·ΔT", "∂T/∂t = (k/(cp·ρ))·∇T", "∂T/∂t = (k/(cp·a²))·∆T"],
+    correct: [1],
+    why: "Die instationäre Wärmeleitungsgleichung lautet ∂T/∂t = α·ΔT mit α = k/(cp·ρ) und dem Laplace-Operator Δ (nicht dem Gradienten ∇, und ohne Minuszeichen, da Wärme zu niedrigeren Temperaturen diffundiert und die Gleichung bereits in dieser Form physikalisch konsistent ist)." },
+
+  { tag: "Mock25 Q21 · Fertigungstechnik", type: "other", q: "Eine Gussmaschinenzeichnung zeigt Führungssäulen, Giessform/Kavität, Giesskammer, Giesskolben sowie eine feste und eine bewegliche Maschinenplatte. Welches Gussverfahren ist dargestellt, und wo steht es in der Klassifikation (Dauerform/verlorene Form, mit/ohne Modell)?",
+    options: ["Druckguss — Dauerform, ohne Modell", "Sandguss — verlorene Form, mit Dauermodell", "Feinguss — verlorene Form, mit verlorenem Modell", "Vollformguss (Lost-Foam) — verlorene Form, mit verlorenem Modell"],
+    correct: [0],
+    why: "Giesskammer, Giesskolben und eine zweiteilige, wiederverwendbare Metall-Giessform (mit fester/beweglicher Maschinenplatte zum Öffnen/Schliessen) sind charakteristisch für den Druckguss. Da die Formkavität direkt in die Dauerform eingearbeitet ist, braucht es kein separates Modell — Druckguss gehört zur Klasse 'Dauerformen, ohne Modelle'." },
+
+  { tag: "Mock25 Q22 · Fertigungstechnik", type: "other", q: "Bringen Sie die Prozessschritte des Vollformgussverfahrens (Lost-Foam) in die richtige Reihenfolge.",
+    options: ["Erstellen eines Modells → Zusammenfügen zum Modellbaum → Beschichtung → Einbetten in Sand → Giessen → Entformen", "Einbetten in Sand → Erstellen eines Modells → Beschichtung → Zusammenfügen zum Modellbaum → Giessen → Entformen", "Erstellen eines Modells → Beschichtung → Zusammenfügen zum Modellbaum → Giessen → Einbetten in Sand → Entformen", "Zusammenfügen zum Modellbaum → Erstellen eines Modells → Einbetten in Sand → Beschichtung → Giessen → Entformen"],
+    correct: [0],
+    why: "Beim Lost-Foam-Verfahren werden zunächst Schaummodelle hergestellt, zu einem Modellbaum zusammengefügt, mit einer feuerfesten Schlichte beschichtet, in ungebundenen Sand eingebettet, dann gegossen (wobei der Schaum verdampft) und zuletzt entformt." },
+
+  { tag: "Mock25 Q23 · Fertigungstechnik", type: "mc", q: "Was ist bei der Geometrie eines Speisers in erster Linie zu beachten? (Einfachnennung)",
+    options: ["Der Speiser sollte eine grössere Oberfläche als das Gussstück haben, um eine schnellere Wärmeabgabe zu gewährleisten.", "Die Geometrie des Speisers muss genau die gleiche Oberfläche wie das Gussstück haben.", "Das Verhältnis von Volumen zur Oberfläche muss beim Speiser grösser sein als beim Gussstück, weil über eine geringere Oberfläche weniger Wärme abgeleitet oder abgestrahlt werden kann.", "Die Geometrie des Speisers sollte eine geringere Oberfläche als das Gussstück haben, um eine schnellere Abkühlung zu ermöglichen."],
+    correct: [2],
+    why: "Ein höheres Volumen/Oberflächen-Verhältnis (Erstarrungsmodul) lässt den Speiser langsamer abkühlen als das Gussstück, sodass er bis zuletzt flüssiges Metall nachspeisen kann und Lunker im Bauteil verhindert." },
+
+  { tag: "Mock25 Q24 · Fertigungstechnik", type: "tf", q: "In drei Erstarrungsszenarien S1–S3 wird unendlich schnelle Diffusion im Festen bzw. in der Schmelze unterschiedlich angenommen (S1 entspricht der Gleichgewichts-/Hebelregel-Annahme mit vollständiger Durchmischung in beiden Phasen; S3 entspricht dem Scheil-Modell ohne Festkörperdiffusion, aber vollständiger Durchmischung der Schmelze; S2 liegt dazwischen mit einer endlichen Diffusionsgrenzschicht δ in der Schmelze). Welche Aussagen sind wahr?",
+    options: ["In Szenario 1 wird unendlich schnelle Diffusion im Festen angenommen.", "In Szenario 1 wird unendlich schnelle Diffusion in der Schmelze angenommen.", "In Szenario 2 wird unendlich schnelle Diffusion im Festen angenommen.", "In Szenario 2 wird unendlich schnelle Diffusion in der Schmelze angenommen.", "In Szenario 3 wird unendlich schnelle Diffusion im Festen angenommen.", "In Szenario 3 wird unendlich schnelle Diffusion in der Schmelze angenommen."],
+    correct: [0, 1, 5],
+    why: "S1 (Hebelregel/Gleichgewicht) nimmt vollständige, unendlich schnelle Diffusion in BEIDEN Phasen an. S3 (Scheil-Modell) nimmt KEINE Diffusion im Festen, aber vollständige Durchmischung der Schmelze an. S2 (mit Diffusionsgrenzschicht δ) hat in keiner der beiden Phasen unendlich schnelle Diffusion." },
+
+  { tag: "Mock25 Q25 · Fertigungstechnik", type: "mc", q: "Homogene Keimbildung entsteht spontan im Volumen der Schmelze, heterogene Keimbildung an einer bereits vorhandenen Oberfläche (z. B. Formwand, Fremdpartikel). Welche Definition des kritischen Keimradius ist korrekt?",
+    options: ["Der kritische Keimradius ist der maximale Radius eines Keims, bei dem Kristallwachstum in der Schmelze möglich ist.", "Der kritische Keimradius ist der Radius, ab dem die Bildung von Grenzflächen keine Energie mehr benötigt.", "Der kritische Keimradius ist der Radius, ab dem ein an der Tiegelwand gebildeter Keim als Eigenkeim bezeichnet wird.", "Der kritische Keimradius ist der minimale Radius eines Keims, bei dem für eine Zunahme des Radius weniger Grenzflächenenergie aufgebracht werden muss als Umwandlungsenergie frei wird."],
+    correct: [3],
+    why: "Der kritische Keimradius markiert den Punkt, ab dem das Wachstum des Keims energetisch günstig wird: die bei weiterem Wachstum freiwerdende Volumen-(Umwandlungs-)energie übersteigt die dafür aufzubringende zusätzliche Grenzflächenenergie, sodass der Keim stabil weiterwächst statt sich wieder aufzulösen." },
+
+  { tag: "Mock25 Q26 · Fertigungstechnik", type: "tf", q: "Bei der metallurgischen Massnahme 'Impfen' werden zusätzliche Keimstellen in die Schmelze eingebracht. Welche Aussagen sind korrekt?",
+    options: ["Das Impfen fördert die homogene Keimbildung, während die heterogene Keimbildung unbeeinflusst bleibt.", "Die Mikrostruktur wird durch das Impfen feiner.", "Das Einbringen zusätzlicher Keimstellen verbessert die mechanischen Eigenschaften (Zugfestigkeit, Streckgrenze, Dehnung).", "Ziel des Impfens ist es, die Schmelze gegen Oxidation zu immunisieren."],
+    correct: [1, 2],
+    why: "Zusätzliche Fremdkeime fördern gerade die heterogene (nicht die homogene) Keimbildung, was zu einer feineren Kornstruktur und dadurch zu verbesserten mechanischen Eigenschaften führt. Oxidationsschutz ist kein Ziel des Impfens." },
+
+  { tag: "Mock25 Q27 · Fertigungstechnik", type: "tf", q: "Welche Vorteile der Bauteilherstellung mittels Pulvermetallurgie sind richtig?",
+    options: ["Die meisten werkzeugtechnisch relevanten Metalle sowie Keramiken sind mittels Pulvermetallurgie verarbeitbar.", "Gesinterte Werkstücke können mit wenig Materialverschwendung hergestellt werden.", "Sintern wird ausschliesslich dazu verwendet, um Bauteile mit maximal möglicher Dichte herzustellen.", "Die pulver-basierte additive Fertigung ist sehr energieeffizient."],
+    correct: [0, 1],
+    why: "Pulvermetallurgie verarbeitet eine breite Palette an Metallen und Keramiken nahezu endkonturnah, mit wenig Materialverlust. Sintern wird jedoch bewusst auch zur Erzeugung kontrollierter Porosität (z. B. Filter, Lager) eingesetzt, nicht ausschliesslich für maximale Dichte, und pulverbasierte additive Fertigung ist aufgrund von Laser-/Energiebedarf und Pulverherstellung eher energieintensiv." },
+
+  { tag: "Mock25 Q28 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die Pulvermetallurgie stimmen?",
+    options: ["Die mechanischen Eigenschaften des Bauteils können zu einem gewissen Masse eingestellt werden.", "Der Herstellungsprozess der Pulvermetallurgie eignet sich nicht für Legierungen und Werkstoffe mit sehr hohem Schmelzpunkt.", "Beim Herstellungsprozess muss das Ausgangspulver immer bereits von Anfang an die gewünschte Zusammensetzung aufweisen.", "Die Pulvermetallurgie zeichnet sich durch eine hohe Rohstoffausnutzung bei geringem Energiebedarf aus."],
+    correct: [0, 3],
+    why: "Über Porosität, Korngrösse und Sinterparameter lassen sich mechanische Eigenschaften gezielt einstellen, und das Verfahren nutzt Rohstoffe effizient bei moderatem Energiebedarf (kein Aufschmelzen nötig). Gerade für hochschmelzende Werkstoffe (z. B. Wolfram) ist PM oft die einzig wirtschaftliche Option, und Legierungen können auch durch Mischen unterschiedlicher Pulver während des Prozesses entstehen (keine von Anfang an fixierte Zusammensetzung nötig)." },
+
+  { tag: "Mock25 Q29 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die Eigenschaften von pulvermetallurgischen Sinterbauteilen stimmen?",
+    options: ["Die Porosität des gesinterten Bauteils hängt ausschliesslich von der Temperatur während des Sintervorgangs ab.", "Porosität verbessert die mechanischen Eigenschaften wie Festigkeit, Zähigkeit und Ermüdungseigenschaften des Bauteils.", "Eine höhere Porosität verringert die Bruchdehnung des Bauteils.", "Eine höhere Porosität verbessert die elektrische Leitfähigkeit des Bauteils."],
+    correct: [2],
+    why: "Poren wirken als Spannungskonzentratoren und Rissinitiatoren, was die Bruchdehnung verringert. Porosität verschlechtert Festigkeit/Zähigkeit/Ermüdungsverhalten und elektrische Leitfähigkeit, statt sie zu verbessern, und hängt nicht nur von der Temperatur, sondern auch von Druck, Zeit, Partikelgrösse etc. ab." },
+
+  { tag: "Mock25 Q30 · Fertigungstechnik", type: "other", q: "Ordnen Sie die Prozessschritte der konventionellen Pulvermetallurgie in die richtige Reihenfolge.",
+    options: ["Pulverherstellung → Mischen → Pressen → Sintern → Nachbearbeitung", "Mischen → Pulverherstellung → Sintern → Pressen → Nachbearbeitung", "Pulverherstellung → Pressen → Mischen → Sintern → Nachbearbeitung", "Pressen → Pulverherstellung → Mischen → Nachbearbeitung → Sintern"],
+    correct: [0],
+    why: "Zuerst wird das Metallpulver hergestellt, mit Additiven/Legierungspartnern gemischt, zu einem Grünling gepresst, gesintert (Verdichtung/Verfestigung durch Diffusion) und abschliessend nachbearbeitet (Kalibrieren, Infiltrieren etc.)." },
+
+  { tag: "Mock25 Q31 · Fertigungstechnik", type: "tf", q: "Vier rotationssymmetrische Grünlingsgeometrien (Querschnitt durch Rotationsachse gestreift dargestellt): (1) ein napfartiger Körper mit gekrümmter, konkaver Innenwand; (2) ein Ring mit geraden, zur Pressrichtung parallelen Wänden; (3) ein tailliertes Teil mit gekrümmtem (hinterschnittenem) Profil; (4) ein zahnradähnliches Teil mit geraden, achsparallelen Zahnflanken. Welche Geometrien können mittels uniaxialem Kaltpressen hergestellt werden?",
+    options: ["Geometrie 1 (Napf mit gekrümmter Wand)", "Geometrie 2 (Ring mit geraden Wänden)", "Geometrie 3 (tailliertes/hinterschnittenes Teil)", "Geometrie 4 (Zahnrad mit geraden Zahnflanken)"],
+    correct: [1, 3],
+    why: "Uniaxiales Kaltpressen presst nur entlang einer Achse, daher darf das Querschnittsprofil keine Hinterschneidungen quer zur Pressrichtung aufweisen — nur Geometrien mit geraden, zur Pressachse parallelen Wänden (Ring, Zahnrad) lassen sich entformen. Gekrümmte/taillierte Profile mit Hinterschnitt (Napf, tailliertes Teil) benötigen mehrteilige Werkzeuge oder andere Verfahren." },
+
+  { tag: "Mock25 Q32 · Fertigungstechnik", type: "mc", q: "Im Prozessfenster des Napftiefziehens wird die Niederhalterkraft über dem Ziehverhältnis aufgetragen. Das zulässige 'Gutteil'-Fenster wird von zwei Fehlerbereichen begrenzt. Welche Aussage beschreibt die Achsen und Bereiche korrekt?",
+    options: ["y-Achse: Niederhalterkraft; x-Achse: Ziehverhältnis. Zu hohe Niederhalterkraft führt zu Bodenreissern, zu niedrige zu Faltenbildung.", "y-Achse: Ziehverhältnis; x-Achse: Niederhalterkraft. Zu hohe Niederhalterkraft führt zu Faltenbildung, zu niedrige zu Bodenreissern.", "y-Achse: Niederhalterkraft; x-Achse: Ziehgeschwindigkeit. Beide Fehlerbereiche entstehen nur bei zu hoher Ziehgeschwindigkeit.", "Das Prozessfenster hat keine Fehlerbereiche, nur eine obere Grenze."],
+    correct: [0],
+    why: "Mit steigendem Ziehverhältnis (x-Achse) verengt sich das zulässige Niederhalterkraft-Fenster (y-Achse): zu hohe Kraft verhindert das Nachfliessen des Flansches und reisst den Boden auf (Bodenreisser), zu niedrige Kraft lässt den Flansch aufbeulen und Falten bilden." },
+
+  { tag: "Mock25 Q33 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die Reibung beim Tiefziehen stimmen?",
+    options: ["Beim Tiefziehen ist immer eine möglichst geringe Reibung anzustreben.", "Einsatz von Schmierstoff vermindert zusätzlich Korrosion der Werkstückoberfläche.", "Eine höhere Reibung erhöht den Werkzeugverschleiss.", "Im Walzprozess kann man durch gezielte Beeinflussung der Blechoberfläche die Reibbedingungen im anschliessenden Tiefziehprozess optimieren."],
+    correct: [1, 2, 3],
+    why: "Schmierstoffe schützen zusätzlich vor Korrosion, höhere Reibung erhöht den Werkzeugverschleiss, und die beim Walzen erzeugte Oberflächentextur beeinflusst gezielt spätere Reibbedingungen. Am Niederhalter/Ziehring ist eine gewisse Reibung aber nötig (z. B. um Falten zu vermeiden) — geringstmögliche Reibung ist daher nicht überall das Ziel." },
+
+  { tag: "Mock25 Q34 · Fertigungstechnik", type: "tf", q: "Ein Seitenwandrahmen eines Autos soll mittels Blechumformung hergestellt werden. Was wären geeignete Indikatoren, um die Herstellbarkeit zu überprüfen?",
+    options: ["Das Verhältnis der Ziehtiefe zur Blechoberfläche h/A₀.", "Die Benützung des FLD (Forming Limit Diagram).", "Das Grenzziehverhältnis β₀,max.", "Die maximale lokale Ausdünnung des Blechs (berechnet mit einer Simulation)."],
+    correct: [1, 3],
+    why: "Das Forming Limit Diagram zeigt, ob lokale Dehnungen die Versagensgrenze überschreiten, und die simulierte maximale Ausdünnung ist ein direkter, bauteilspezifischer Herstellbarkeitsindikator für komplexe 3D-Geometrien. Ziehtiefe/Blechoberfläche und das Grenzziehverhältnis sind dagegen eher für einfache rotationssymmetrische Näpfe relevant, nicht für eine komplexe Freiformgeometrie wie einen Seitenwandrahmen." },
+
+  { tag: "Mock25 Q35 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Presshärten sind korrekt?",
+    options: ["Presshärten kann dazu beitragen, die Rückfederung nach dem Öffnen der Werkzeuge zu minimieren.", "Da das Erwärmen des Werkstückes viel Zeit beansprucht, eignet sich dieses Verfahren nur für Einzelteile oder kleine Serien.", "Beim Presshärten wird das Bauteil immer im gleichen Werkzeug abgeschreckt, in dem es gezogen wurde.", "Durch zusätzliches lokales Erwärmen im Erstarrungswerkzeug können gewisse Bereiche im Bauteil gezielt weicher hergestellt werden."],
+    correct: [0, 3],
+    why: "Da das Bauteil im geschlossenen, gekühlten Werkzeug unter Formzwang abgeschreckt wird, ist die Rückfederung sehr gering. Durch gezielte lokale Beheizung einzelner Werkzeugbereiche lassen sich massgeschneiderte, weichere Zonen (z. B. für Crash-Knautschzonen) erzeugen. Presshärten ist (als Serienprozess in der Automobilindustrie) gerade für grosse Serien ausgelegt, nicht nur Einzelteile, und wird zwar üblicherweise, aber nicht zwingend 'immer' im gleichen Werkzeug umgeformt und abgeschreckt." },
+
+  { tag: "Mock25 Q36 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über das Flachwalzen sind korrekt?",
+    options: ["Warmwalzen erzeugt eine schlechtere Oberflächenqualität als Kaltwalzen.", "Je grösser die Dickenabnahme in einem Walzstich, umso grösser die Wahrscheinlichkeit, dass das Material versagt.", "Die Fliessscheide ist der Punkt innerhalb des Walzspaltes, an dem Walzgut und Walze die gleiche Geschwindigkeit haben.", "Das Ziel ist, so wenig Reibung wie möglich zwischen Walze und Walzgut zu haben, um die Abnutzung der Walze zu minimieren."],
+    correct: [0, 2],
+    why: "Warmwalzen erzeugt wegen Zunderbildung/Oxidschicht eine schlechtere Oberfläche als Kaltwalzen, und die Fliessscheide ist genau der Punkt, an dem sich Walzen- und Walzgutgeschwindigkeit angleichen. Eine zu grosse Dickenabnahme führt primär zu höheren Kräften, nicht direkt zu Materialversagen; und ohne ausreichende Reibung könnte das Walzgut gar nicht in den Walzspalt eingezogen werden — ein Minimum an Reibung ist daher notwendig, nicht zu vermeiden." },
+
+  { tag: "Mock25 Q37 · Fertigungstechnik", type: "mc", q: "Aus Kraft-Weg-Daten eines Zugversuchs soll die Fliesskurve für eine Umformsimulation ermittelt werden. Welches ist die korrekte Auswertungsreihenfolge?",
+    options: ["Technische Dehnung/Spannung → log. Dehnung → reale Spannung → Abzug elastischer Anteil", "Technische Dehnung/Spannung → reale Spannung → log. Dehnung → Abzug elastischer Anteil", "Daten nach dem Kraftmaximum abschneiden → Technische Dehnung/Spannung → log. Dehnung → reale Spannung → Abzug elastischer Anteil", "Daten nach dem Kraftmaximum abschneiden → Technische Dehnung/Spannung → reale Spannung → Abzug elastischer Anteil"],
+    correct: [2],
+    why: "Nach dem Kraftmaximum beginnt die Einschnürung, wo die Annahme homogener Dehnung nicht mehr gilt — diese Daten müssen vor der Auswertung abgeschnitten werden. Danach folgt technische Dehnung/Spannung, Umrechnung in logarithmische Dehnung, reale (wahre) Spannung, und zuletzt der Abzug des elastischen Dehnungsanteils, um die rein plastische Fliesskurve zu erhalten." },
+
+  { tag: "Mock25 Q38 · Fertigungstechnik", type: "calc", q: "Ein Zugversuch ergab bei einer maximalen Kraft von 5 kN eine Verschiebung von 50 mm (Anfangslänge 100 mm, Anfangsbreite 10 mm, Anfangsdicke 1 mm). Berechnen Sie die wahre Spannung zu diesem Zeitpunkt (Tipp: zuerst log. Dehnung, dann Volumenkonstanz).",
+    options: ["750,0 MPa", "500,0 MPa", "333,3 MPa", "625,0 MPa"],
+    correct: [0],
+    why: "Logarithmische Dehnung: ε = ln(150/100) ≈ 0,4055. Wahre Spannung über Volumenkonstanz: σ = (F/A₀)·e^ε = (5000 N / 10 mm²) · e^0,4055 = 500 MPa · 1,5 = 750 MPa." },
+
+  { tag: "Mock25 Q39 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über Faktoren, die zur Bildung von diskontinuierlichen Spänen beitragen.",
+    options: ["Spröde Werkstückmaterialien und geringe Spanwinkel.", "Überschuss an Kühlschmierstoff oder hohe Steifigkeit des Werkzeughalters.", "Sehr niedrige oder sehr hohe Schnittgeschwindigkeiten.", "Grosse Schnitttiefen und spröde Werkstoffe."],
+    correct: [0, 2, 3],
+    why: "Spröde Werkstoffe, kleine Spanwinkel, extreme (sehr niedrige oder hohe) Schnittgeschwindigkeiten und grosse Schnitttiefen begünstigen das Brechen des Spans in einzelne Segmente. Kühlschmierstoffüberschuss und Werkzeughaltersteifigkeit sind dagegen keine typischen Einflussfaktoren auf die Spanart." },
+
+  { tag: "Mock25 Q40 · Fertigungstechnik", type: "other", q: "Beim Scherschneiden (Stanzen) zeigt die Schnittfläche typischerweise vier Zonen von oben nach unten. Welche Reihenfolge ist korrekt?",
+    options: ["Kantenabzug (Einzug) → Glattgeschnittene Zone → Bruchzone → Grat", "Grat → Bruchzone → Glattgeschnittene Zone → Kantenabzug", "Glattgeschnittene Zone → Kantenabzug → Grat → Bruchzone", "Bruchzone → Grat → Kantenabzug → Glattgeschnittene Zone"],
+    correct: [0],
+    why: "Stempelseitig entsteht zuerst ein Einzug/Kantenabzug, gefolgt von der glattgeschnittenen Zone, der rauen Bruchzone, in der sich Risse treffen, und matrizenseitig zuletzt ein Grat." },
+
+  { tag: "Mock25 Q41 · Fertigungstechnik", type: "other", q: "Beim Drehen werden Schnittkraft, Vorschubkraft und Passivkraft jeweils über Einstellwinkel κr, Vorschub f, Schnitttiefe ap und Schnittgeschwindigkeit vc aufgetragen. Welche Aussage zu den Grundtrends ist korrekt?",
+    options: ["Schnittkraft steigt näherungsweise linear mit Vorschub f und Schnitttiefe ap, ist aber von der Schnittgeschwindigkeit vc weitgehend unabhängig; der Einstellwinkel κr verändert vor allem das Verhältnis von Vorschub- zu Passivkraft.", "Schnittkraft hängt nur von der Schnittgeschwindigkeit vc ab, alle anderen Parameter sind irrelevant.", "Schnittkraft nimmt mit steigendem Vorschub f ab und mit steigender Schnitttiefe ap ebenfalls ab.", "Der Einstellwinkel κr hat keinerlei Einfluss auf die Kraftkomponenten."],
+    correct: [0],
+    why: "Nach der Kienzle-Beziehung steigt die Schnittkraft annähernd proportional mit Schnitttiefe (Spanungsbreite) und mit einer Potenz des Vorschubs (Spanungsdicke), ist aber kaum von der Schnittgeschwindigkeit abhängig. Der Einstellwinkel verändert die Aufteilung der Kraft in Vorschub- und Passivkraftkomponente, ohne die Schnittkraft selbst stark zu verändern." },
+
+  { tag: "Mock25 Q42 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über die Auswirkungen einer stumpfen Werkzeugspitze auf einen Bearbeitungsprozess.",
+    options: ["Mit zunehmendem Spitzenradius steigt die Schnittkraft, da der effektive Spanwinkel nun kleiner ist.", "Der vergrösserte Spitzenradius ermöglicht eine geringere Schnitttiefe.", "Die stumpfe Werkzeugspitze, die an dieser Oberfläche reibt, kann zu erhöhten Oberflächeneigenspannungen, Rissen und Rissbildung führen.", "Die Neigung der Aufbauschneidenbildung ist erhöht."],
+    correct: [0, 2, 3],
+    why: "Ein grösserer Schneidkantenradius verkleinert den effektiven Spanwinkel und erhöht Reibung/Schnittkraft, verursacht erhöhte Eigenspannungen/Rissneigung durch verstärktes Reiben, und begünstigt Aufbauschneidenbildung. Eine kleinere Schnitttiefe wird dadurch nicht ermöglicht." },
+
+  { tag: "Mock25 Q43 · Fertigungstechnik", type: "tf", q: "Für welche der folgenden Eigenschaften ist Diamant (im Vergleich zu Schnellarbeitsstahl, HSS) das überlegene Werkzeugmaterial?",
+    options: ["Warmhärte", "Verschleisswiderstand", "Schnittgeschwindigkeit (zulässige Höchstwerte)", "Kosten für Werkzeugmaterial (höher)"],
+    correct: [0, 1, 2, 3],
+    why: "Diamant übertrifft HSS deutlich bei Warmhärte, Verschleisswiderstand und erzielbarer Schnittgeschwindigkeit, ist aber auch deutlich teurer. HSS ist demgegenüber überlegen bei Zähigkeit, Schlagfestigkeit, Widerstandsfähigkeit gegen Ausbrüche und Temperaturwechselbeständigkeit — Diamant ist hart, aber spröde." },
+
+  { tag: "Mock25 Q44 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über die Porosität von Schleifscheiben.",
+    options: ["Sie sollte niedrig sein, um einen gleichmässigeren Materialabtrag und damit eine bessere Oberflächenqualität zu erreichen.", "Sie sollte hoch sein, um den Spänen Raum zu geben und eine effektive Kühlung zu fördern.", "Sie sollte hoch sein, um das Gewicht der Schleifscheibe zu reduzieren.", "Sie sollte niedrig sein, um eine höhere Abtragsleistung zu erzielen und damit die Schleifleistung zu erhöhen."],
+    correct: [1],
+    why: "Ausreichende Porosität schafft Spanraum und ermöglicht Kühlschmierstoffzufuhr, was Zusetzen und thermische Schäden verhindert. Gewichtsreduktion ist kein primäres Ziel, und zu geringe Porosität verschlechtert eher die Abtragsleistung." },
+
+  { tag: "Mock25 Q45 · Fertigungstechnik", type: "mc", q: "Nennen Sie die drei Klassen von Verbindungsarten beim Fügen.",
+    options: ["Stoffschlüssig, Formschlüssig, Kraftschlüssig", "Stoffschlüssig, Thermoschlüssig, Elektroschlüssig", "Formschlüssig, Druckschlüssig, Zugschlüssig", "Kraftschlüssig, Lichtschlüssig, Magnetschlüssig"],
+    correct: [0],
+    why: "Die drei klassischen Fügeverbindungsarten sind stoffschlüssig (z. B. Schweissen, Löten/Kleben — Materialverbund), formschlüssig (geometrisches Ineinandergreifen) und kraftschlüssig (Verbindung durch Reibung/Vorspannung, z. B. Schraub-/Klemmverbindungen)." },
+
+  { tag: "Mock25 Q46 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Verbindungsarten sind lösbar?",
+    options: ["Schrauben", "Löten", "Schweissen", "Stifte"],
+    correct: [0, 3],
+    why: "Schraub- und Stiftverbindungen lassen sich zerstörungsfrei wieder lösen. Löt- und Schweissverbindungen sind stoffschlüssig und gelten als unlösbare Verbindungen, da ein Lösen die Verbindung zerstört." },
+
+  { tag: "Mock25 Q47 · Fertigungstechnik", type: "tf", q: "Welche der folgenden Eigenschaften treffen eher auf das Schweissen als auf das Löten zu?",
+    options: ["Hat eine grössere Wärmeeinflusszone.", "Wird bei höherer Temperatur durchgeführt.", "Benötigt immer einen Zusatzwerkstoff.", "Schmilzt die Verbindungspartner vollständig auf."],
+    correct: [0, 1, 3],
+    why: "Schweissen arbeitet bei höheren Temperaturen, schmilzt die Grundwerkstoffe auf und erzeugt eine grössere Wärmeeinflusszone. Löten dagegen erfolgt unterhalb der Schmelztemperatur der Grundwerkstoffe und benötigt (anders als manche Schweissverfahren wie z. B. autogenes WIG ohne Zusatz) immer einen Zusatzwerkstoff (das Lot)." },
+
+  { tag: "Mock25 Q48 · Fertigungstechnik", type: "mc", q: "Welche Liste nennt korrekt die typischen Hauptkomponenten eines WIG-(TIG-)Schweissbrenners?",
+    options: ["Schutzgas, Wolframelektrode, Gasdüse, Zusatzwerkstoff (optional zugeführt)", "Schutzgas, Abschmelzende Drahtelektrode, Lichtbogenstabilisator, Flussmittel", "Laserstrahl, Fokussierlinse, Pulverdüse, Schutzgas", "Elektrodenhalter, Stabelektrode mit Umhüllung, Erdungskabel, Schlacke"],
+    correct: [0],
+    why: "Beim WIG-(TIG-)Schweissen schützt Schutzgas (meist Argon) das Schmelzbad, eine nicht abschmelzende Wolframelektrode erzeugt den Lichtbogen, eine Gasdüse führt das Schutzgas, und Zusatzwerkstoff wird bei Bedarf separat von Hand oder automatisch zugeführt (die Elektrode selbst schmilzt nicht ab)." },
+
+  { tag: "Mock25 Q49 · Fertigungstechnik", type: "mc", q: "Welches Nahtprofil ist typisch für Laserstrahlschweissen (LBW) im Vergleich zu klassischem Lichtbogenschweissen?",
+    options: ["Breite, flache, V-förmige Naht mit grosser Wärmeeinflusszone", "Schmale, tiefe, nahezu parallelwandige Naht mit hohem Tiefe-zu-Breite-Verhältnis und kleiner Wärmeeinflusszone", "Unregelmässige, poröse Naht ohne erkennbares Profil", "Eine Naht ohne jede Aufschmelzung des Grundwerkstoffs"],
+    correct: [1],
+    why: "Die hohe Energiedichte des fokussierten Laserstrahls erzeugt einen 'Keyhole'-Effekt mit sehr schmaler, tiefer, nahezu parallelwandiger Schweissnaht und entsprechend kleiner Wärmeeinflusszone — im Gegensatz zum breiteren, flacheren V-Profil klassischer Lichtbogenverfahren." },
+
+  { tag: "Mock25 Q50 · Fertigungstechnik", type: "tf", q: "Welche Aussagen sind wahr?",
+    options: ["Der Cold-Metal-Transfer-Prozess ist eine Variante des Plasma-Lichtbogenschweissprozesses.", "Das Elektronenstrahlschweissverfahren (EBW) weist im Vergleich zum Laserstrahlschweissen (LBW) eine höhere Wärmequelleneffizienz auf.", "Beim Metallschutzgasschweissen sind die drei wichtigsten Metallübertragungsmodi Kurzschluss, Globular und Sprüh.", "Beim Wolfram-Inertgas-Schweissen (WIG) ermöglicht die Verwendung von Wechselstrom die Erzielung des tiefsten Schmelzbades."],
+    correct: [1, 2],
+    why: "EBW arbeitet im Vakuum mit sehr hohem Wirkungsgrad der Energieeinkopplung (höher als LBW), und die drei klassischen MSG-Übertragungsmodi sind Kurzschluss-, Globular- und Sprühtransfer. CMT ist eine Variante des MSG-/MIG-MAG-Prozesses, nicht des Plasma-Lichtbogenschweissens, und Wechselstrom beim WIG dient primär der Oxidschicht-Reinigung (z. B. bei Aluminium), nicht der maximalen Einbrandtiefe — die grösste Tiefe erzielt man mit Gleichstrom, Elektrode negativ (DC-EN)." },
+];
+const QUESTIONS_FERT_FS26 = [
+  { tag: "FS26 Q1 · Fertigungstechnik", type: "mc", q: "Welche Kostenart gehört zu den jährlichen Maschinenkosten? (SC)",
+    options: ["Materialkosten", "Abschreibungskosten", "Vertriebskosten", "Verpackungskosten"],
+    correct: [1],
+    why: "Abschreibungskosten (Wertverlust der Maschine über die Nutzungsdauer) sind eine klassische jährliche Maschinenkostenart. Material-, Vertriebs- und Verpackungskosten sind produkt- bzw. absatzbezogen, nicht maschinenbezogen." },
+
+  { tag: "FS26 Q2 · Fertigungstechnik", type: "mc", q: "Welche Kosten zählen ebenfalls zu den jährlichen Maschinenkosten? (SC)",
+    options: ["Lohnkosten", "Transportkosten", "Marketingkosten", "Raumkosten"],
+    correct: [3],
+    why: "Raumkosten (Miete/Fläche für den Maschinenstandort) fliessen direkt in den Maschinenstundensatz ein. Lohn-, Transport- und Marketingkosten sind andere Kostenarten (Personal-, Logistik-, Vertriebskosten)." },
+
+  { tag: "FS26 Q3 · Fertigungstechnik", type: "mc", q: "Warum werden Zinskosten im Maschinenstundensatz berücksichtigt? (SC)",
+    options: ["Um die Wiederbeschaffungskosten der Maschine miteinzubeziehen", "Berücksichtigung der Kapitalbindungskosten der investierten finanziellen Mittel", "Wegen der gekoppelten Kosten bezüglich der Produktionsmenge", "Langfristige Planung der Stückkosten über fixen Abschreibungshorizont"],
+    correct: [1],
+    why: "Die kalkulatorischen Zinskosten stellen die Opportunitätskosten des in der Maschine gebundenen Kapitals dar, das sonst z. B. am Finanzmarkt angelegt werden könnte." },
+
+  { tag: "FS26 Q4 · Fertigungstechnik", type: "mc", q: "Der Maschinenstundensatz ist ein Kostensatz für (SC)",
+    options: ["die Nutzung einer Maschine", "die Herstellungskosten eines Produkts durch die Maschine", "Summe der Instandhaltungskosten der Maschine", "Maschinenabwertung durch Produktion"],
+    correct: [0],
+    why: "Der Maschinenstundensatz (CHF/h) bewertet die Kosten der Maschinennutzung je Betriebsstunde — er ist die Grundlage zur Berechnung der Herstellkosten, aber nicht selbst 'die Herstellkosten des Produkts'." },
+
+  { tag: "FS26 Q5 · Fertigungstechnik", type: "calc", q: "Eine Laserschneidmaschine kostet 480'000 CHF, läuft 10 Jahre à 2'000 h/Jahr, Restwert 15 % des Kaufpreises. Kalkulatorischer Zinssatz 5 % auf das halbe investierte Kapital. Raumkosten 24'000 CHF/Jahr, Wartungskosten 16'000 CHF/Jahr. Berechnen Sie den Maschinenstundensatz.",
+    options: ["40,00 CHF/h", "44,00 CHF/h", "46,40 CHF/h", "52,80 CHF/h"],
+    correct: [2],
+    why: "Abschreibung: (480'000 − 0,15·480'000)/10 = 408'000/10 = 40'800 CHF/Jahr. Zinsen: 5 % · (480'000/2) = 12'000 CHF/Jahr. Summe mit Raum- (24'000) und Wartungskosten (16'000): 92'800 CHF/Jahr. Je Stunde: 92'800/2'000 = 46,40 CHF/h." },
+
+  { tag: "FS26 Q6 · Fertigungstechnik", type: "calc", q: "Kunststoffgehäuse: Spritzgussmaschine (120 CHF/h, Zykluszeit 45 s, 4 Gehäuse/Zyklus) + Montagemaschine (75 CHF/h, 1,5 min/Gehäuse) + Materialkosten 8,50 CHF/Gehäuse. Berechnen Sie die Stückkosten.",
+    options: ["9,25 CHF/Stück", "10,00 CHF/Stück", "10,75 CHF/Stück", "12,25 CHF/Stück"],
+    correct: [2],
+    why: "Spritzguss: 120 CHF/h · (45/3600 h) / 4 Stück = 1,50 CHF / 4 = 0,375 CHF/Stück. Montage: 75 CHF/h · (1,5/60 h) = 1,875 CHF/Stück. Plus Material 8,50 CHF. Summe: 0,375+1,875+8,50 = 10,75 CHF/Stück." },
+
+  { tag: "FS26 Q7 · Fertigungstechnik", type: "calc", q: "Drehmaschine (96 CHF/h), Lose à 200 Stück, Bearbeitungszeit 4 min/Stück, einmalige Rüstzeit 40 min/Los, Materialkosten 6,00 CHF/Stück. Berechnen Sie die Stückkosten inkl. anteiliger Rüstkosten.",
+    options: ["12,00 CHF/Stück", "12,72 CHF/Stück", "13,20 CHF/Stück", "22,40 CHF/Stück"],
+    correct: [1],
+    why: "Rüstzeit je Stück: 40 min/200 = 0,2 min. Gesamtzeit je Stück: 4 + 0,2 = 4,2 min = 0,07 h. Maschinenkosten: 96 · 0,07 = 6,72 CHF. Plus Material 6,00 CHF: Summe 12,72 CHF/Stück." },
+
+  { tag: "FS26 Q8 · Fertigungstechnik", type: "calc", q: "Stanzmaschine: 216'000 CHF, kein Restwert, 6 Jahre, 1'800 h/Jahr, Raumkosten 10'800 CHF/Jahr. Zyklus: 30 s für 3 Teile. Materialkosten 4,20 CHF/Teil. Berechnen Sie Maschinenstundensatz und Stückkosten ohne kalkulatorische Zinsen.",
+    options: ["Maschinenstundensatz 20,00 CHF/h; Stückkosten 4,26 CHF/Stück", "Maschinenstundensatz 26,00 CHF/h; Stückkosten 4,27 CHF/Stück", "Maschinenstundensatz 26,00 CHF/h; Stückkosten 5,02 CHF/Stück", "Maschinenstundensatz 30,00 CHF/h; Stückkosten 4,45 CHF/Stück"],
+    correct: [1],
+    why: "Abschreibung: 216'000/6 = 36'000 CHF/Jahr. Plus Raumkosten 10'800 = 46'800 CHF/Jahr. MSS = 46'800/1'800 = 26,00 CHF/h. Maschinenzeit je Teil: 30 s/3 = 10 s = 0,002778 h → 26·0,002778 = 0,0722 CHF. Plus Material 4,20: Summe ≈ 4,27 CHF/Stück." },
+
+  { tag: "FS26 Q9 · Fertigungstechnik", type: "calc", q: "CNC-Fräsmaschine: 120'000 CHF Anzahlung + 180'000 CHF Raten (Kaufpreis 300'000 CHF gesamt), 8 Jahre, 1'500 h/Jahr, Restwert 20 % des Kaufpreises. Mietkosten 18'000 CHF/Jahr. Berechnen Sie den Maschinenstundensatz ohne kalkulatorische Zinsen.",
+    options: ["20,00 CHF/h", "24,00 CHF/h", "32,00 CHF/h", "36,00 CHF/h"],
+    correct: [2],
+    why: "Abschreibung: (300'000 − 0,2·300'000)/8 = 240'000/8 = 30'000 CHF/Jahr. Plus Mietkosten 18'000 = 48'000 CHF/Jahr. MSS = 48'000/1'500 = 32,00 CHF/h." },
+
+  { tag: "FS26 Q10 · Fertigungstechnik", type: "other", q: "Ordnen Sie Warmwalzen, Gesenkschmieden und Rundschleifen nach zu erwartender Oberflächenrauheit (1 = geringste, 3 = höchste Rauheit).",
+    options: ["Rundschleifen(1) < Gesenkschmieden(2) < Warmwalzen(3)", "Warmwalzen(1) < Gesenkschmieden(2) < Rundschleifen(3)", "Gesenkschmieden(1) < Rundschleifen(2) < Warmwalzen(3)", "Rundschleifen(1) < Warmwalzen(2) < Gesenkschmieden(3)"],
+    correct: [0],
+    why: "Rundschleifen ist ein Feinbearbeitungsverfahren mit sehr glatter Oberfläche; Gesenkschmieden erzeugt eine mittlere Oberflächengüte; Warmwalzen erzeugt wegen Zunder/Oxidhaut die rauste Oberfläche der drei Verfahren." },
+
+  { tag: "FS26 Q11 · Fertigungstechnik", type: "tf", q: "Wie unterscheidet sich der Prozessleistungsfähigkeitsindex (Cpk) vom Prozessfähigkeitsindex (Cp)?",
+    options: ["Es gibt keinen Unterschied; Cpk und Cp sind synonyme Begriffe.", "Cpk berücksichtigt sowohl die Prozessstreuung als auch die Lage des Prozessmittels zu den Spezifikationsgrenzen.", "Cpk ist stets grösser als Cp.", "Cpk berücksichtigt nur die natürliche Prozessstreuung, während Cp auch die zentrale Tendenz berücksichtigt."],
+    correct: [1],
+    why: "Cpk kombiniert Streuung UND Zentrierung (Lage des Mittelwerts relativ zu den Grenzen), während Cp nur die reine Streuung relativ zur Toleranzbreite betrachtet. Daher gilt stets Cpk ≤ Cp (nicht grösser), und die letzte Option vertauscht die Rollen von Cp und Cpk." },
+
+  { tag: "FS26 Q12 · Fertigungstechnik", type: "tf", q: "Welche Aussagen beschreiben korrekt die Unterschiede zwischen Messen und Prüfen?",
+    options: ["Prüfen ist immer das Vergleichen des Prüfgegenstandes mit einer Lehre.", "Messen ist die quantitative Erfassung einer Eigenschaft, während Prüfen die qualitative Beurteilung dieser Eigenschaft beinhaltet.", "Beim Prüfen werden spezifische Messinstrumente benötigt, während beim Messen allgemeine Werkzeuge ausreichen.", "Messen liefert spezifische Daten, wie Länge oder Gewicht, während Prüfen eher auf die Eignung oder Funktionalität eines Teils abzielt."],
+    correct: [1, 3],
+    why: "Messen liefert quantitative Werte, Prüfen eine qualitative Eignungs-/Funktionsbeurteilung. 'Prüfen ist IMMER das Vergleichen mit einer Lehre' ist zu absolut formuliert (auch andere Prüfmethoden existieren), und tendenziell benötigt eher das Messen spezifische Präzisionsinstrumente, während Prüfen oft mit einfachen Lehren auskommt." },
+
+  { tag: "FS26 Q13 · Fertigungstechnik", type: "calc", q: "Wellen-Durchmesser: Nennmass 25 mm, LSL 24,980 mm, USL 25,020 mm. Prozessmittelwert x̄ = 25,005 mm, Standardabweichung σ = 5 µm. a) Cp? b) Cpk? c) Auf welchen Wert muss σ (bei gleichem x̄) höchstens reduziert werden, damit Cpk ≥ 1,33?",
+    options: ["Cp = 1,33; Cpk = 1,00; σ ≤ 3,76 µm", "Cp = 1,00; Cpk = 1,33; σ ≤ 5,00 µm", "Cp = 1,33; Cpk = 1,33; σ ≤ 5,00 µm", "Cp = 2,00; Cpk = 1,00; σ ≤ 2,50 µm"],
+    correct: [0],
+    why: "Cp = (USL−LSL)/(6σ) = 0,040/(6·0,005) = 1,33. Cpk = min[(USL−x̄)/(3σ), (x̄−LSL)/(3σ)] = min[0,015/0,015; 0,025/0,015] = min[1,00; 1,67] = 1,00 (begrenzt durch die obere Grenze). Für Cpk ≥ 1,33 muss (USL−x̄)/(3σ) ≥ 1,33 gelten: σ ≤ 0,015/(3·1,33) ≈ 0,00376 mm = 3,76 µm." },
+
+  { tag: "FS26 Q14 · Fertigungstechnik", type: "calc", q: "An einer gedrehten Oberfläche wurden über 5 Einzelmessstrecken Zp,i (höchste Spitze) und Zv,i (tiefstes Tal) gemessen: Zp = 5,0/3,0/4,0/4,5/3,5 µm; Zv = 2,0/4,5/3,0/3,5/2,5 µm. Berechnen Sie Rz, Rmax und Rt.",
+    options: ["Rz = 7,1 µm; Rmax = 8,0 µm; Rt = 9,5 µm", "Rz = 8,0 µm; Rmax = 7,1 µm; Rt = 7,5 µm", "Rz = 7,5 µm; Rmax = 9,5 µm; Rt = 8,0 µm", "Rz = 9,5 µm; Rmax = 8,0 µm; Rt = 7,1 µm"],
+    correct: [0],
+    why: "Einzelhöhen Zi = Zp,i+Zv,i: 7,0 / 7,5 / 7,0 / 8,0 / 6,0 µm. Rz = Mittelwert = 35,5/5 = 7,1 µm. Rmax = grösster Einzelwert = 8,0 µm (Strecke 4). Rt = grösste Einzelspitze + grösstes Einzeltal über die GESAMTE Messstrecke = 5,0 (max Zp) + 4,5 (max Zv) = 9,5 µm." },
+
+  { tag: "FS26 Q15 · Fertigungstechnik", type: "calc", q: "FEM-Torsionsstab (Länge L, Torsionssteifigkeit G·Ip), diskretisiert mit 2 linearen Elementen gleicher Länge h = L/2 (Knoten 1,2,3; Knoten 1 fest eingespannt, Mt an Knoten 3). a) Element-Steifigkeitsmatrix Kᵉ? b) Unreduzierte globale Matrix? c) Wie wird φ1=0 berücksichtigt? d) Reduziertes Gleichungssystem? e) φ3 in Abhängigkeit von L?",
+    options: ["Kᵉ=(GIp/h)[[1,-1],[-1,1]]; K_global mit Diagonale (1,2,1); Zeile/Spalte 1 streichen; F_red=[0,Mt]ᵀ; φ3 = Mt·L/(G·Ip)", "Kᵉ=(GIp/h)[[1,1],[1,1]]; K_global mit Diagonale (2,2,2); Lastvektor mit φ1 multiplizieren; F_red=[Mt,0]ᵀ; φ3 = Mt·L/(2·G·Ip)", "Kᵉ=(GIp/h²)[[1,-1],[-1,1]]; K_global mit Diagonale (1,1,1); Steifigkeiten an Knoten 1 nullsetzen; F_red=[Mt,Mt]ᵀ; φ3 = 2·Mt·L/(G·Ip)", "Kᵉ=(GIp/h)[[-1,1],[1,-1]]; K_global mit Diagonale (2,-2,2); keine Anpassung nötig; F_red=[0,0]ᵀ; φ3 = 0"],
+    correct: [0],
+    why: "Kᵉ = ∫₀ʰ Bᵀ(GIp)B dx mit B=[−1/h,1/h] (konstant) ergibt (GIp/h)·[[1,−1],[−1,1]]. Die Assemblierung der zwei Elemente am gemeinsamen Knoten 2 ergibt die Diagonale (1,2,1). Die Dirichlet-Randbedingung φ1=0 wird durch Streichen von Zeile/Spalte 1 eingebracht; der Lastvektor der verbleibenden Knoten ist [0, Mt]ᵀ (nur an Knoten 3 greift das Moment an). Auflösen von (GIp/h)·[[2,−1],[−1,1]]·[φ2,φ3]ᵀ=[0,Mt]ᵀ liefert φ2=φ3/2 und φ3 = 2·Mt·h/(GIp) = Mt·L/(G·Ip) (mit h=L/2) — exakt die bekannte analytische Torsionsformel." },
+
+  { tag: "FS26 Q16 · Fertigungstechnik", type: "mc", q: "Welcher Schritt beschreibt beim Übergang von der starken Form (DGL) zur diskreten FEM-Lösung den Übergang von einem unendlichdimensionalen kontinuierlichen Problem zu einem endlichdimensionalen algebraischen Gleichungssystem?",
+    options: ["Das Aufstellen der Bilanzgleichungen unter Berücksichtigung der kinematischen Randbedingungen (starke Form).", "Die Multiplikation der Differentialgleichung mit einer Testfunktion und die anschliessende partielle Integration über das Gesamtgebiet (schwache Form).", "Die Approximation der unbekannten Feldgrösse innerhalb der Elemente durch stückweise stetige Ansatzfunktionen (Formfunktionen).", "Die globale Assemblierung der Elementsteifigkeitsmatrizen unter Berücksichtigung der physikalischen Knotennummerierung."],
+    correct: [2],
+    why: "Erst die Approximation des Feldes durch endlich viele Knotenwerte und Formfunktionen reduziert das unendlichdimensionale kontinuierliche Problem auf ein endlichdimensionales algebraisches System. Die schwache Form ist noch kontinuierlich, und die Assemblierung setzt die Diskretisierung bereits voraus." },
+
+  { tag: "FS26 Q17 · Fertigungstechnik", type: "mc", q: "Wie unterscheidet sich die mechanische Kraftübertragung innerhalb des kontinuierlichen FE-Netzes von der an einer Kontaktschnittstelle?",
+    options: ["Im Kontinuum bestimmt die Knotennummerierung den Kraftfluss, während beim Kontakt der E-Modul der Randelemente künstlich modifiziert wird.", "Im Kontinuum ist der Kraftfluss durch gemeinsame Knoten und Formfunktionen inhärent gegeben. Beim Kontakt existiert keine topologische Verbindung; die Kraftübertragung ist eine zustandsabhängige Randbedingung (Druck/Reibung), sobald der Kontaktabstand (Gap) Null wird.", "Kontaktkräfte übertragen im Gegensatz zum Kontinuum sowohl Zug- als auch Druckspannungen stetig, sobald sich die Netze geometrisch überschneiden.", "Die Kraftübertragung im Kontinuum erfordert zwingend das iterative Verfahren, während der Kontakt aufgrund starrer Werkzeuge analytisch gelöst werden kann."],
+    correct: [1],
+    why: "Im Kontinuum ist der Kraftfluss durch die topologische Verbindung gemeinsamer Knoten/Formfunktionen fest vorgegeben. An einer Kontaktfläche gibt es keine solche feste Verbindung — die Kraftübertragung (nur Druck, Reibung) entsteht erst als zustandsabhängige Bedingung, sobald der Spalt (Gap) zu Null wird." },
+
+  { tag: "FS26 Q18 · Fertigungstechnik", type: "tf", q: "Mit welchen Massnahmen kann die lokale Genauigkeit der berechneten Spannungen/Dehnungen in einer FE-Simulation gezielt erhöht werden?",
+    options: ["Lokale Verfeinerung des FE-Netzes (Mesh Refinement) in Zonen mit starken Kerben oder extremen plastischen Scherzonen.", "Automatisches Remeshing während der Simulation, um zu verhindern, dass stark verzerrte Elemente die Jacobi-Determinante gegen Null treiben.", "Deaktivieren der geometrischen Nichtlinearität (Large Displacements), um die Steifigkeitsmatrix konstant zu halten und Diskretisierungsfehler zu minimieren.", "Wechsel von linearen Elementansatzfunktionen zu Elementen höherer Ordnung im Bereich hoher Feldgradienten."],
+    correct: [0, 1, 3],
+    why: "Mesh Refinement, Remeshing gegen Elementverzerrung und Elemente höherer Ordnung erhöhen gezielt die lokale Lösungsgenauigkeit. Das Deaktivieren der geometrischen Nichtlinearität würde dagegen bei grossen Umformungen die Physik falsch abbilden und die Genauigkeit verschlechtern, nicht verbessern." },
+
+  { tag: "FS26 Q19 · Fertigungstechnik", type: "other", q: "Bringen Sie die Prozessschritte des Vollformgussverfahrens (Lost-Foam) in die richtige Reihenfolge.",
+    options: ["Erstellen eines Modells → Zusammenfügen zum Modellbaum → Beschichtung → Einbetten in Sand → Giessen → Entformen", "Einbetten in Sand → Erstellen eines Modells → Beschichtung → Zusammenfügen zum Modellbaum → Giessen → Entformen", "Erstellen eines Modells → Beschichtung → Zusammenfügen zum Modellbaum → Giessen → Einbetten in Sand → Entformen", "Zusammenfügen zum Modellbaum → Erstellen eines Modells → Einbetten in Sand → Beschichtung → Giessen → Entformen"],
+    correct: [0],
+    why: "Zuerst werden Schaummodelle hergestellt, zu einem Modellbaum zusammengefügt, mit feuerfester Schlichte beschichtet, in ungebundenen Sand eingebettet, gegossen (der Schaum verdampft) und zuletzt entformt." },
+
+  { tag: "FS26 Q20 · Fertigungstechnik", type: "tf", q: "Bei der metallurgischen Massnahme 'Impfen' werden zusätzliche Keimstellen in die Schmelze eingebracht. Welche Aussagen sind korrekt?",
+    options: ["Das Impfen fördert die homogene Keimbildung, während die heterogene Keimbildung unbeeinflusst bleibt.", "Die Mikrostruktur wird durch das Impfen feiner.", "Das Einbringen zusätzlicher Keimstellen verbessert die mechanischen Eigenschaften (Zugfestigkeit, Streckgrenze, Dehnung).", "Ziel des Impfens ist es, die Schmelze gegen Oxidation zu immunisieren."],
+    correct: [1, 2],
+    why: "Zusätzliche Fremdkeime fördern die heterogene (nicht homogene) Keimbildung, verfeinern die Mikrostruktur und verbessern dadurch die mechanischen Eigenschaften. Oxidationsschutz ist kein Ziel des Impfens." },
+
+  { tag: "FS26 Q21 · Fertigungstechnik", type: "calc", q: "Berechnen Sie die chemische Zusammensetzung (Gew.-% Al) der intermetallischen Phasen Ti₃Al, TiAl, TiAl₂ und TiAl₃ mit w_Al = (a_Al·X_Al)/(a_Al·X_Al + a_Ti·X_Ti), a_Ti=47,87 u, a_Al=26,98 u.",
+    options: ["Ti₃Al ≈ 15,8 %; TiAl ≈ 36,0 %; TiAl₂ ≈ 53,0 %; TiAl₃ ≈ 62,8 %", "Ti₃Al ≈ 25,0 %; TiAl ≈ 50,0 %; TiAl₂ ≈ 66,7 %; TiAl₃ ≈ 75,0 %", "Ti₃Al ≈ 10,0 %; TiAl ≈ 30,0 %; TiAl₂ ≈ 45,0 %; TiAl₃ ≈ 55,0 %", "Ti₃Al ≈ 20,0 %; TiAl ≈ 40,0 %; TiAl₂ ≈ 58,0 %; TiAl₃ ≈ 68,0 %"],
+    correct: [0],
+    why: "Ti₃Al (X_Al=0,25): w=26,98·0,25/(26,98·0,25+47,87·0,75)=6,745/42,65=15,8 %. TiAl (X_Al=0,5): 13,49/37,43=36,0 %. TiAl₂ (X_Al=2/3): 17,99/33,94=53,0 %. TiAl₃ (X_Al=0,75): 20,24/32,20=62,8 %. Wegen der höheren Atommasse von Ti verschiebt sich der Gewichtsanteil immer unterhalb des reinen Atomanteils von Al." },
+
+  { tag: "FS26 Q22 · Fertigungstechnik", type: "mc", q: "Welches Gussverfahren eignet sich am besten zur Herstellung dünnwandiger Aluminiumbauteile in Grosserie mit hervorragender Oberflächengüte und engen Toleranzen (±0,05–0,15 mm)?",
+    options: ["Sandguss", "Vollformguss", "Druckguss", "Feinguss"],
+    correct: [2],
+    why: "Druckguss presst die Schmelze unter hohem Druck in eine präzise Dauerform und ermöglicht so dünnwandige Grossserienteile mit sehr engen Toleranzen und guter Oberfläche — bei Sandguss, Vollformguss und Feinguss sind Toleranzen/Oberfläche für diese Anforderung weniger geeignet oder die Verfahren sind für Grossserie unwirtschaftlich." },
+
+  { tag: "FS26 Q23 · Fertigungstechnik", type: "tf", q: "Welche Aussagen sind korrekt für das Giessen eines Motorblocks?",
+    options: ["Bei sehr hoher Stückzahl sollte der Motorblock mit Druckguss hergestellt werden, da die niedrigsten Kosten anfallen, sofern keine Sandkerne erforderlich sind.", "Die gleiche Geometrie kann im Druckguss, Sandguss und Feinguss vergossen werden. Demnach kann rein nach Stückzahl entschieden werden, welches Verfahren am rentabelsten ist.", "Sandguss eignet sich am besten für einen Leichtbau-Motorblock, da er dünne Wandstärken am besten realisiert.", "Bei regelmässigen Änderungen an der Geometrie des Motorblocks eignet sich Sandguss am besten aufgrund seiner Flexibilität."],
+    correct: [0, 3],
+    why: "Bei sehr hohen Stückzahlen (ohne komplexe Sandkerne) ist Druckguss meist am kostengünstigsten, und Sandguss-Modelle/Formen lassen sich schnell und günstig an Geometrieänderungen anpassen. Die Verfahren sind jedoch NICHT geometrisch beliebig austauschbar (unterschiedliche Formfüllbarkeit/Wandstärken), und Sandguss realisiert gerade KEINE besonders dünnen Wandstärken (das ist die Stärke des Druckgusses)." },
+
+  { tag: "FS26 Q24 · Fertigungstechnik", type: "mc", q: "Welche Hauptfunktion hat der Speiser beim Sandguss?",
+    options: ["Das Metall gleichmässig in den Formhohlraum zu leiten und Turbulenzen zu verringern.", "Als Vorratsbehälter für geschmolzenes Metall zu dienen, das in den Gusskörper eingespeist wird, um den Schwund während der Erstarrung auszugleichen.", "Verunreinigungen und Oxide aus dem geschmolzenen Metall herauszufiltern, bevor es in die Form gelangt.", "Die Giesstemperatur des geschmolzenen Metalls zu regeln."],
+    correct: [1],
+    why: "Der Speiser ist ein Reservoir an flüssigem Metall, das den Erstarrungsschwund im Gussstück ausgleicht, indem er selbst zuletzt erstarrt. Das Leiten/Beruhigen der Schmelze ist Aufgabe des Anschnittsystems, nicht des Speisers." },
+
+  { tag: "FS26 Q25 · Fertigungstechnik", type: "mc", q: "Womit befasst sich das Niyama-Kriterium in Giessprozessen?",
+    options: ["Vorhersage von thermischen Spannungen in Gussstücken", "Bewertung der Oberflächenrauheit des Endprodukts", "Vorhersage von Erstarrungslunkern und Mikroporosität in Gussstücken", "Bestimmung der optimalen Abkühlgeschwindigkeit"],
+    correct: [2],
+    why: "Das Niyama-Kriterium (basierend auf dem lokalen Temperaturgradienten und der Abkühlrate nahe der Erstarrungsfront) dient zur Vorhersage von Mikroporosität und Erstarrungslunkern in Gussteilen." },
+
+  { tag: "FS26 Q26 · Fertigungstechnik", type: "mc", q: "Welchen Vorteil bietet kugeliger (sphärischer) Graphit in Gusseisenteilen?",
+    options: ["Verbesserte Duktilität und Zähigkeit", "Erhöhte Härte und Sprödigkeit", "Gröberes Gefüge und schnellere Abkühlung", "Höherer Schmelzpunkt"],
+    correct: [0],
+    why: "Kugelgraphit vermeidet die kerbwirkenden, scharfkantigen Lamellen des Lamellengraphits und verteilt Spannungen gleichmässiger, was zu deutlich höherer Duktilität und Zähigkeit führt (duktiles Gusseisen)." },
+
+  { tag: "FS26 Q27 · Fertigungstechnik", type: "calc", q: "Sandguss unter Schwerkraft: Giesshöhe h=0,3 m, erforderlicher Durchfluss Q=500 cm³/s, g=9,81 m/s² (Reibung/Kompressibilität vernachlässigt). a) Geschwindigkeit am Anguss (Torricelli v=√(2gh))? b) Erforderliche Querschnittsfläche A=Q/v? c) Bei rechteckigem Querschnitt mit Breite=3×Tiefe: Breite und Tiefe?",
+    options: ["v ≈ 2,43 m/s; A ≈ 206 mm²; Tiefe ≈ 8,29 mm, Breite ≈ 24,9 mm", "v ≈ 1,71 m/s; A ≈ 292 mm²; Tiefe ≈ 9,86 mm, Breite ≈ 29,6 mm", "v ≈ 2,43 m/s; A ≈ 412 mm²; Tiefe ≈ 11,7 mm, Breite ≈ 35,2 mm", "v ≈ 3,43 m/s; A ≈ 146 mm²; Tiefe ≈ 6,97 mm, Breite ≈ 20,9 mm"],
+    correct: [0],
+    why: "v = √(2·9,81·0,3) = √5,886 ≈ 2,426 m/s. A = Q/v = 0,0005/2,426 ≈ 2,061·10⁻⁴ m² = 206,1 mm². Mit Breite b=3t und A=b·t=3t²: t=√(206,1/3)≈8,29 mm, b=3t≈24,9 mm." },
+
+  { tag: "FS26 Q28 · Fertigungstechnik", type: "mc", q: "Was stimmt in Bezug auf die bei der dendritischen Erstarrung entstehenden Sekundärarme?",
+    options: ["Sie sind die primären Kristallstrukturen in grobkörnigen Gussteilen; sie entstehen aufgrund schneller Abkühlungsgeschwindigkeiten.", "Sekundärdendritenarme entstehen als seitliche Verzweigungen des Hauptdendriten, wenn Konzentrationsunterschiede in der Schmelze zu konstitutioneller Unterkühlung und damit zu einer instabilen Erstarrungsfront führen.", "Sie sind unerwünschte Verunreinigungen in der Kristallstruktur, die bei der Wärmebehandlung nach dem Giessen entfernt werden müssen.", "Sie bilden sich nur in einkristallinen Gussteilen und erhöhen die Materialfestigkeit erheblich."],
+    correct: [1],
+    why: "Sekundärarme entstehen durch konstitutionelle Unterkühlung vor der Erstarrungsfront (Anreicherung/Verarmung von Legierungselementen), die die ebene Front destabilisiert und zu seitlichen Verzweigungen des Hauptdendriten führt." },
+
+  { tag: "FS26 Q29 · Fertigungstechnik", type: "mc", q: "Worin unterscheiden sich homogene und heterogene Keimbildung beim Giessen?",
+    options: ["Homogene Keimbildung erfolgt spontan in der Schmelze, während heterogene Keimbildung an bereits vorhandenen Oberflächen (z. B. Formwänden/Einschlüssen) stattfindet und weniger Unterkühlung erfordert.", "Homogene Keimbildung verläuft schneller und führt zu feineren Körnern; heterogene Keimbildung verläuft langsamer, führt jedoch zu gröberen Körnern.", "Die heterogene Keimbildung erfordert eine stärkere Unterkühlung; die homogene Keimbildung findet beim Gleichgewichtsschmelzpunkt statt.", "Beide erfordern den gleichen Grad an Unterkühlung, doch die heterogene Keimbildung kann durch Kornverfeinerung verstärkt werden."],
+    correct: [0],
+    why: "Heterogene Keimbildung nutzt bereits vorhandene Oberflächen (Formwände, Fremdpartikel), die die nötige Keimbildungsenergie senken — sie benötigt daher deutlich WENIGER Unterkühlung als die homogene Keimbildung, die rein spontan im Volumen stattfindet." },
+
+  { tag: "FS26 Q30 · Fertigungstechnik", type: "other", q: "Drei Körper (A, B, C) erstarren aus der gleichen Schmelze mit unterschiedlicher Wärmeabfuhr-Richtung. In A verbleibt die letzte Schmelze als kleine, teropfenförmige Tasche nahe der Mitte, ohne eine Aussenwand zu berühren. In B verbleibt die letzte Schmelze als durchgehende Schicht über die volle Breite am oberen Rand. In C verbleibt die letzte Schmelze als keilförmige (dreieckige) Tasche am oberen Rand, umgeben von bereits erstarrtem Material links, rechts und unten. Ordnen Sie A, B, C den Wärmeabfuhr-Arten zu.",
+    options: ["A = allseitige Wärmeabfuhr; B = einseitige Wärmeabfuhr; C = dreiseitige Wärmeabfuhr", "A = einseitige Wärmeabfuhr; B = dreiseitige Wärmeabfuhr; C = allseitige Wärmeabfuhr", "A = dreiseitige Wärmeabfuhr; B = allseitige Wärmeabfuhr; C = einseitige Wärmeabfuhr", "A = einseitige Wärmeabfuhr; B = allseitige Wärmeabfuhr; C = dreiseitige Wärmeabfuhr"],
+    correct: [0],
+    why: "Bei Wärmeabfuhr von allen Seiten konvergieren die Erstarrungsfronten gleichmässig zur Mitte, sodass die letzte Schmelze als kleine, zentrale Tasche verbleibt (A). Bei nur einseitiger Abfuhr wandert eine ebene Front gleichmässig voran, und die letzte Schmelze bildet eine volle Schicht am gegenüberliegenden Rand (B). Bei dreiseitiger Abfuhr (eine Seite isoliert) konvergieren die Fronten zur offenen Seite hin und bilden dort eine keilförmige Resttasche (C)." },
+
+  { tag: "FS26 Q31 · Fertigungstechnik", type: "tf", q: "Ein Getriebegehäuse aus Aluminium wird gegossen. Beurteilen Sie die Konstruktionsaussagen hinsichtlich der Vermeidung von Lunkern und guter mechanischer Eigenschaften.",
+    options: ["Möglichst gleichmässige Wanddicken und ausgerundete Übergänge vermindern lokale Wärmeknoten und Spannungsspitzen.", "Ein Speiser muss einen grösseren Erstarrungsmodul als der von ihm gespeiste Bauteilbereich besitzen, damit er später erstarrt.", "Kreuzende Rippen und abrupte Wanddickensprünge sind günstig, weil sie gerichtete Erstarrung ohne zusätzliche Massnahmen sicherstellen.", "Scharfe Innenecken sind unkritisch, da dort nur geringe thermische Spannungen auftreten."],
+    correct: [0, 1],
+    why: "Gleichmässige Wanddicken/Radien vermeiden Wärmeknoten, und ein Speiser muss per Definition (Chvorinov-Modul) einen grösseren Erstarrungsmodul als das gespeiste Bauteil haben, um selbst zuletzt zu erstarren. Kreuzende Rippen und abrupte Wanddickensprünge erzeugen dagegen gerade ungewollte Wärmeknoten (nicht gerichtete Erstarrung), und scharfe Innenecken sind hochkritisch (Spannungskonzentration, lokale Wärmeknoten)." },
+
+  { tag: "FS26 Q32 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zu Vorteilen der Bauteilherstellung mittels Pulvermetallurgie stimmen?",
+    options: ["Die meisten werkzeugtechnisch relevanten Metalle sowie Keramiken sind mittels Pulvermetallurgie verarbeitbar.", "Gesinterte Werkstücke können mit wenig Materialverschwendung formgebend hergestellt werden.", "Sintern wird ausschliesslich dazu verwendet, um Bauteile mit maximal möglicher Dichte herzustellen.", "Die pulver-basierte additive Fertigung ist energieeffizient."],
+    correct: [0, 1],
+    why: "PM verarbeitet eine breite Palette an Metallen/Keramiken nahezu endkonturnah mit wenig Materialverlust. Sintern wird aber auch gezielt zur Erzeugung kontrollierter Porosität eingesetzt, nicht nur für maximale Dichte, und pulverbasierte additive Fertigung ist wegen Laser-/Pulverherstellungsaufwand eher energieintensiv als besonders effizient." },
+
+  { tag: "FS26 Q33 · Fertigungstechnik", type: "tf", q: "Welche Aussagen über die Eigenschaften von pulvermetallurgischen Sinterbauteilen stimmen?",
+    options: ["Die Porosität des Endstücks hängt ausschliesslich von der Temperatur während des Sintervorgangs ab.", "Porosität verbessert die mechanischen Eigenschaften wie Festigkeit, Zähigkeit und Ermüdungseigenschaften des Bauteils.", "Eine höhere Porosität verringert die Bruchdehnung des Bauteils.", "Eine höhere Porosität verbessert die elektrische Leitfähigkeit des Bauteils."],
+    correct: [2],
+    why: "Poren wirken als Spannungskonzentratoren und verringern die Bruchdehnung. Porosität hängt von mehreren Parametern ab (nicht nur Temperatur), verschlechtert Festigkeit/Zähigkeit/Ermüdung statt sie zu verbessern, und verringert (statt verbessert) die elektrische Leitfähigkeit." },
+
+  { tag: "FS26 Q34 · Fertigungstechnik", type: "tf", q: "Vier rotationssymmetrische Grünlingsgeometrien: (1) Napf mit gekrümmter, konkaver Innenwand; (2) Ring mit geraden, achsparallelen Wänden; (3) tailliertes Teil mit gekrümmtem Profil; (4) zahnradähnliches Teil mit geraden Zahnflanken. Welche können mittels uniaxialem Kaltpressen hergestellt werden?",
+    options: ["Geometrie 1 (Napf mit gekrümmter Wand)", "Geometrie 2 (Ring mit geraden Wänden)", "Geometrie 3 (tailliertes Teil)", "Geometrie 4 (Zahnrad mit geraden Zahnflanken)"],
+    correct: [1, 3],
+    why: "Uniaxiales Kaltpressen erfordert ein Profil ohne Hinterschneidungen quer zur Pressachse — nur gerade, achsparallele Profile (Ring, Zahnrad) lassen sich aus der Matrize entformen. Gekrümmte/taillierte Konturen (Napf, tailliertes Teil) benötigen andere Verfahren oder mehrteilige Werkzeuge." },
+
+  { tag: "FS26 Q35 · Fertigungstechnik", type: "calc", q: "Zylindrischer Grünling (Ø 20 mm, Höhe 100 mm) wird einseitig mit p₀=500 MPa gepresst, μ=0,1, k=1. p(z)=p₀·e^(−4kμz/D). a) Druck in 10 mm Tiefe? b) In welcher Tiefe sind nur noch 65 % des Ausgangsdrucks vorhanden?",
+    options: ["p(10mm) ≈ 409,4 MPa; z(65%) ≈ 21,5 mm", "p(10mm) ≈ 450,0 MPa; z(65%) ≈ 15,0 mm", "p(10mm) ≈ 367,9 MPa; z(65%) ≈ 30,0 mm", "p(10mm) ≈ 409,4 MPa; z(65%) ≈ 43,0 mm"],
+    correct: [0],
+    why: "Exponent bei z=10mm: 4·1·0,1·10/20 = 0,2. p(10) = 500·e^(−0,2) ≈ 500·0,8187 ≈ 409,4 MPa. Für p=0,65·p₀: e^(−4kμz/D)=0,65 → z = −ln(0,65)·D/(4kμ) = 0,4308·20/0,4 ≈ 21,5 mm." },
+
+  { tag: "FS26 Q36 · Fertigungstechnik", type: "calc", q: "Master-Sintering-Curve-Arbeitsintegral Θ(t,T)=∫(1/T)·exp(−Q/RT) dt, Q=100 kJ/mol, R=8,315 J/(mol·K). a) Θ für 20 min bei 900 °C (isotherm)? b) Ist Θ gleich gross, wenn T (in K) halbiert und t verdoppelt wird?",
+    options: ["Θ_a ≈ 3,6·10⁻⁵ s/K; bei b) ist Θ um ca. 4 Grössenordnungen kleiner, also nicht gleich", "Θ_a ≈ 3,6·10⁻⁵ s/K; bei b) ist Θ exakt gleich gross", "Θ_a ≈ 1,2·10⁻² s/K; bei b) ist Θ doppelt so gross", "Θ_a ≈ 7,2·10⁻⁵ s/K; bei b) ist Θ um den Faktor 2 kleiner"],
+    correct: [0],
+    why: "T=1173,15 K, t=1200 s: Q/RT=100000/(8,315·1173,15)≈10,25, exp(−10,25)≈3,53·10⁻⁵. Θ_a=1200·(1/1173,15)·3,53·10⁻⁵≈3,6·10⁻⁵ s/K. Bei halbiertem T verdoppelt sich Q/RT auf ≈20,50, der Exponentialterm wird quadriert (≈1,25·10⁻⁹), und trotz doppelter Zeit und halbiertem T im Vorfaktor sinkt Θ um rund 4 Grössenordnungen — die exponentielle Arrhenius-Abhängigkeit dominiert die linearen Vorfaktoren bei weitem." },
+
+  { tag: "FS26 Q37 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zu Walzgerüsten sind richtig/falsch?",
+    options: ["Ein Duo-Walzgerüst besitzt zwei Walzen, die eine formt das Werkstück um, die andere nimmt die Walzkräfte auf.", "Ein Quarto-Walzgerüst stützt kleine Arbeitswalzen mit grösseren Stützwalzen ab und verringert dadurch die Durchbiegung.", "Ein Sendzimir-Gerüst eignet sich für sehr dünne Bänder mit hoher Massgenauigkeit, ist aber konstruktiv aufwendig und teuer.", "Die Stützwalzen eines Quarto-Walzgerüstes berühren direkt das Walzgut und bestimmen dessen Oberflächentextur."],
+    correct: [1, 2],
+    why: "Das Quarto-Gerüst stützt kleine Arbeitswalzen mit grossen Stützwalzen ab, was die Durchbiegung reduziert; das Sendzimir-(Cluster-)Gerüst ermöglicht sehr dünne, präzise Bänder, ist aber aufwendig/teuer. Bei einem Duo-Gerüst wirken BEIDE Walzen symmetrisch auf das Werkstück (nicht eine nur kraftaufnehmend), und die Stützwalzen eines Quarto-Gerüsts berühren das Walzgut NICHT direkt — nur die Arbeitswalzen tun das." },
+
+  { tag: "FS26 Q38 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zu Fehlern und Fehlerbildern beim Walzen sind richtig/falsch?",
+    options: ["Randwelligkeit entsteht, wenn die Randbereiche stärker verlängert werden als die Bandmitte.", "Reissverschlussartige Risse in der Bandmitte sind ein Hinweis auf eine über die Breite gleichmässige Verformung.", "Randrisse können ein nachträgliches Besäumen erforderlich machen und erhöhen damit die Kosten.", "Schuppenbildung ist eine gezielt eingebrachte Oberflächentextur zur Verbesserung des späteren Tiefziehprozesses."],
+    correct: [0, 2],
+    why: "Randwelligkeit entsteht durch stärkere Längung der Ränder (Überschuss an Material, das ausweicht), und Randrisse erfordern kostentreibendes Besäumen. Reissverschlussartige Mittenrisse zeigen gerade eine UNGLEICHMÄSSIGE Verformung über die Breite an, und Schuppenbildung ist ein Oberflächendefekt (abblätternde Zunderschicht), keine gezielte Texturierung." },
+
+  { tag: "FS26 Q39 · Fertigungstechnik", type: "tf", q: "Welche Materialeigenschaften erhöhen die Rückfederung nach einem Tiefziehprozess?",
+    options: ["Hoher E-Modul", "Hohe Fliessspannung kf", "Hohe Gleichmassdehnung Ag", "Tiefe ebene Anisotropie"],
+    correct: [1],
+    why: "Die Rückfederung skaliert mit dem Verhältnis kf/E: eine hohe Fliessspannung erhöht die elastische Rückfederung. Ein hoher (nicht tiefer) E-Modul VERRINGERT dagegen die Rückfederung, und Gleichmassdehnung sowie ebene Anisotropie sind keine primären Einflussgrössen der Rückfederungsformel." },
+
+  { tag: "FS26 Q40 · Fertigungstechnik", type: "other", q: "Auf einem von-Mises-Fliessort im (σ1,σ2)-Hauptspannungsraum liegen vier Spannungspunkte: Punkt 1 bei σ1>0, σ2=0 (auf der σ1-Achse); Punkt 2 bei σ1≈σ2>0 (am 'Spitz' der Ellipse auf der Diagonalen σ1=σ2); Punkt 3 bei σ1=0, σ2>0 (auf der σ2-Achse); Punkt 4 auf der Minor-Achse-Richtung mit σ1≈−σ2 (reiner Schub). Welche plastischen Dehnungsinkremente (dε1:dε2:dε3) ergibt die Normalenregel (assoziiertes Fliessgesetz) an jedem Punkt?",
+    options: ["1: einachsiger Zug (1:−0,5:−0,5); 2: Gleichdehnung/äquibiaxial (1:1:−2); 3: einachsiger Zug Richtung 2 (−0,5:1:−0,5); 4: reiner Schub (1:−1:0)", "1: äquibiaxial (1:1:−2); 2: reiner Schub (1:−1:0); 3: einachsiger Zug (1:−0,5:−0,5); 4: einachsiger Zug Richtung 2 (−0,5:1:−0,5)", "Alle vier Punkte ergeben das gleiche Dehnungsinkrement (1:1:1), da der Fliessort konstant ist.", "Die Normalenregel liefert hier keine eindeutige Richtung, da von-Mises isotrop ist."],
+    correct: [0],
+    why: "Nach der Normalenregel steht das plastische Dehnungsinkrement senkrecht auf dem Fliessort am aktuellen Spannungspunkt. Auf der σ1-Achse (σ2=0) ergibt sich der klassische einachsige Zugzustand (1:−0,5:−0,5, plastische Inkompressibilität). Am symmetrischen Scheitelpunkt σ1=σ2 ist die Normale entlang der Diagonalen gerichtet → äquibiaxiale Dehnung (1:1:−2). Auf der σ2-Achse ergibt sich spiegelbildlich einachsiger Zug in Richtung 2. Auf der Minor-Achse (σ1≈−σ2) ist die Normale senkrecht dazu gerichtet → reiner Schub/ebene Dehnung (1:−1:0)." },
+
+  { tag: "FS26 Q41 · Fertigungstechnik", type: "mc", q: "Für eine Blechumformsimulation sollen Fliessspannungen bei Dehnungen deutlich über der Gleichmassdehnung des Zugversuchs bestimmt werden. Welches Prüfverfahren ist dafür am passendsten?",
+    options: ["Kerbschlagbiegeversuch", "Bulge Test", "Rockwell-Prüfung", "Korrosionsprüfung"],
+    correct: [1],
+    why: "Der hydraulische Tiefungsversuch (Bulge Test) vermeidet Einschnürung und erlaubt dadurch, Fliessspannungen bei sehr viel höheren Dehnungen zu ermitteln als der Zugversuch (der bei der Gleichmassdehnung durch Einschnürung begrenzt ist)." },
+
+  { tag: "FS26 Q42 · Fertigungstechnik", type: "mc", q: "Beim Walzen wird ein Aufspalten des Bandes in Walzrichtung beobachtet (Crocodiling). Welche Erklärung passt am besten?",
+    options: ["Ungünstige Zugspannungen im Kernbereich führen zu Innenrissen, die sich beim Austritt öffnen.", "Eine zu hohe Niederhalterkraft verhindert das Nachfliessen im Flansch.", "Eine vollständige Rekristallisation der Oberfläche vor dem Kern erzeugt den Riss.", "Ein hoher mittlerer r-Wert erzeugt Zipfel am Bandrand."],
+    correct: [0],
+    why: "Crocodiling entsteht durch inhomogene Verformung über die Dicke: im Kernbereich bauen sich Zugspannungen auf, die beim Austritt aus dem Walzspalt zu einem axial aufspaltenden Innenriss führen (ähnlich einem Krokodilmaul). Niederhalterkraft und Zipfelbildung betreffen dagegen das Tiefziehen, nicht das Flachwalzen." },
+
+  { tag: "FS26 Q43 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zur Rückfederung beim Biegen und Ziehen sind richtig/falsch?",
+    options: ["Rückfederung entsteht durch den elastischen Anteil der Verformung nach dem Entlasten.", "Bei gleicher Geometrie führt ein grösseres Verhältnis aus Fliessspannung zu E-Modul zu mehr elastischer Rückfederung.", "Überbiegen oder eine entsprechend angepasste Werkzeugkompensation können Massabweichungen durch Rückfederung reduzieren.", "Warmblechumformung hochfester Bleche erhöht die Rückfederung, weil die Fliessspannung beim Umformen steigt."],
+    correct: [0, 1, 2],
+    why: "Rückfederung ist der elastische Rückgang nach dem Entlasten, skaliert mit kf/E, und lässt sich durch Überbiegen/Werkzeugkompensation ausgleichen. Warmumformung senkt dagegen die Fliessspannung (nicht erhöht sie), wodurch die Rückfederung bei warmer Umformung typischerweise GERINGER statt höher ausfällt." },
+
+  { tag: "FS26 Q44 · Fertigungstechnik", type: "calc", q: "An einem Blech wurden folgende r-Werte gemessen: r0=1,8, r45=1,2, r90=2,0. a) r̄ = (r0+2r45+r90)/4? b) Δr = (r0−2r45+r90)/2? c) Tiefzieheignung? d) Folge eines grossen |Δr| für einen tiefgezogenen Rundnapf?",
+    options: ["r̄=1,55, Δr=0,70; gute Tiefzieheignung (r̄>1); grosses |Δr| führt zu Zipfelbildung (Earing) am Napfrand", "r̄=1,55, Δr=0,70; schlechte Tiefzieheignung (r̄>1 ist ungünstig); kein Effekt auf die Napfform", "r̄=1,67, Δr=0,30; gute Tiefzieheignung; führt zu gleichmässigem Napfrand ohne Zipfel", "r̄=1,67, Δr=1,00; schlechte Tiefzieheignung; führt zu Rissbildung im Napfboden"],
+    correct: [0],
+    why: "r̄=(1,8+2·1,2+2,0)/4=6,2/4=1,55. Δr=(1,8−2·1,2+2,0)/2=1,4/2=0,70. Ein hoher r̄ (>1) bedeutet hohen Widerstand gegen Ausdünnung in Dickenrichtung — gut für die Tiefzieheignung. Ein grosser Betrag von Δr (ebene Anisotropie) führt zu ungleichmässiger Wandhöhe am Napfrand (Zipfelbildung/Earing), da der r-Wert richtungsabhängig variiert." },
+
+  { tag: "FS26 Q45 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Materialfluss beim Tiefziehen sind richtig?",
+    options: ["Der Materialfluss erfolgt radial aus dem Flansch in die Zarge.", "Im Bodenbereich herrschen überwiegend Zugspannungen.", "Falten entstehen durch zu hohe Niederhalterkräfte.", "Reibung kann die Ziehkraft deutlich erhöhen."],
+    correct: [0, 1, 3],
+    why: "Material fliesst radial vom Flansch in die Zarge, der Boden wird überwiegend biaxial gezogen (Zugspannungen durch den Stempel), und Reibung (Flansch/Niederhalter/Ziehring) erhöht die nötige Ziehkraft deutlich. Falten entstehen dagegen gerade bei zu NIEDRIGER Niederhalterkraft (ungenügende Stützwirkung gegen Aufbeulen), nicht bei zu hoher." },
+
+  { tag: "FS26 Q46 · Fertigungstechnik", type: "tf", q: "Nehmen von links nach rechts (Kobalt-Gusslegierungen → unbeschichtete Hartmetalle → beschichtete Hartmetalle → polykristallines CBN) die folgenden Materialeigenschaften zu oder ab?",
+    options: ["Warmhärte", "Schnittgeschwindigkeit (erzielbare Höchstwerte)", "Zähigkeit", "Widerstandsfähigkeit gegen Ausbrüche"],
+    correct: [0, 1],
+    why: "Von Kobalt-Gusslegierungen über Hartmetalle bis zu CBN NIMMT die Warmhärte und die erzielbare Schnittgeschwindigkeit ZU, während Zähigkeit und Widerstandsfähigkeit gegen Ausbrüche ABnehmen — härtere, verschleissfestere Werkzeugwerkstoffe sind in der Regel spröder." },
+
+  { tag: "FS26 Q47 · Fertigungstechnik", type: "mc", q: "Ordnen Sie das Werkzeugmaterial 'Keramiken' an der richtigen Stelle in die Reihe Kobalt-Gusslegierungen → unbeschichtete Hartmetalle → beschichtete Hartmetalle → polykristallines CBN ein (nach zunehmender Warmhärte/abnehmender Zähigkeit).",
+    options: ["Vor den Kobalt-Gusslegierungen", "Zwischen unbeschichteten und beschichteten Hartmetallen", "Zwischen beschichteten Hartmetallen und polykristallinem CBN", "Nach dem polykristallinen CBN"],
+    correct: [2],
+    why: "In der klassischen Härte-/Zähigkeits-Rangfolge der Werkzeugwerkstoffe liegen Keramiken (Oxid-/Mischkeramiken) zwischen beschichteten Hartmetallen und CBN: härter und hitzebeständiger als beschichtetes Hartmetall, aber weniger hart/verschleissfest als CBN." },
+
+  { tag: "FS26 Q48 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen zum Thema Verschleiss.",
+    options: ["Ausgeprägter Freiflächenverschleiss kann auch bei unveränderten Schnittparametern zu erhöhten Schnittkräften führen, da sich die wirksame Werkzeuggeometrie verändert.", "Kolkverschleiss wird hauptsächlich durch mechanische Abrasion auf der Freifläche verursacht und ist daher vor allem bei hohen Schnittgeschwindigkeiten zu erwarten.", "Thermische Rissbildung wird durch zyklische Temperaturänderungen begünstigt und tritt daher besonders häufig bei unterbrochenen Schnitten auf.", "Tribochemischer Verschleiss wird durch mechanische Beanspruchung verursacht und spielt bei niedrigen Temperaturen eine ausgeprägtere Rolle."],
+    correct: [0, 2],
+    why: "Freiflächenverschleiss verändert die effektive Werkzeuggeometrie (Freiwinkel) und kann so Schnittkräfte erhöhen; thermische Risse entstehen durch zyklische Temperaturwechsel, typisch beim unterbrochenen Schnitt (Fräsen). Kolkverschleiss tritt dagegen auf der Spanfläche auf und wird primär durch Diffusion/thermochemische Effekte bei hoher Temperatur verursacht (nicht primär mechanische Abrasion auf der Freifläche), und tribochemischer Verschleiss ist chemisch/thermisch bedingt und daher bei HOHEN (nicht niedrigen) Temperaturen ausgeprägter." },
+
+  { tag: "FS26 Q49 · Fertigungstechnik", type: "mc", q: "Welche Aussage über den Zusammenhang zwischen Werkstoffverhalten (Spannungs-Dehnungs-Kurve) und Spanart trifft am ehesten zu?",
+    options: ["Ein duktiler Werkstoff mit deutlicher Verfestigung neigt zu kontinuierlichen Fliessspänen, während ein spröder Werkstoff mit geringer Dehnung zu diskontinuierlichen (segmentierten/Bruch-)Spänen neigt.", "Die Spanart hängt ausschliesslich von der Schnittgeschwindigkeit ab, nicht vom Werkstoffverhalten.", "Jeder Werkstoff erzeugt unabhängig von seiner Spannungs-Dehnungs-Kurve den gleichen Spantyp.", "Ein höherer E-Modul allein bestimmt, ob ein Span kontinuierlich oder diskontinuierlich ist."],
+    correct: [0],
+    why: "Werkstoffe mit hoher Duktilität und ausgeprägter Verfestigung fliessen gleichmässig und bilden lange, kontinuierliche Späne, während spröde Werkstoffe mit geringer Bruchdehnung eher brechen und diskontinuierliche (fragmentierte) Späne bilden. Die Schnittgeschwindigkeit und der E-Modul allein bestimmen die Spanart nicht." },
+
+  { tag: "FS26 Q50 · Fertigungstechnik", type: "other", q: "Sind die folgenden Merkmale bei der werkzeuglosen oder bei der spanenden (geometrisch bestimmte/unbestimmte Schneide) Bearbeitung mehrheitlich vorherrschend: kein physischer Kontakt zwischen Werkzeug/Werkstück; Werkzeugverschleiss; teurere Ausrüstung; komplexere Formen?",
+    options: ["werkzeuglos: kein Kontakt, teurere Ausrüstung, komplexere Formen — spanend: Werkzeugverschleiss", "werkzeuglos: Werkzeugverschleiss, komplexere Formen — spanend: kein Kontakt, teurere Ausrüstung", "werkzeuglos: alle vier Merkmale", "spanend: alle vier Merkmale"],
+    correct: [0],
+    why: "Werkzeuglose (nicht-konventionelle) Verfahren wie EDM, Laser- oder Wasserstrahlschneiden arbeiten kontaktlos, ermöglichen komplexere Formen, benötigen aber teurere Spezialausrüstung. Spanende Verfahren nutzen eine physisch kontaktierende Schneide, die verschleisst." },
+
+  { tag: "FS26 Q51 · Fertigungstechnik", type: "tf", q: "Werden die folgenden Faktoren typischerweise bei der Berechnung der Werkzeugstandzeit (Taylor-Gleichung) berücksichtigt?",
+    options: ["Schnittgeschwindigkeit", "Material des Werkstücks", "Masse des Werkstücks", "Material des Werkzeugs"],
+    correct: [0, 1, 3],
+    why: "Die (erweiterte) Taylor-Gleichung berücksichtigt Schnittgeschwindigkeit sowie werkstoff-/werkzeugabhängige Koeffizienten (Werkstück- und Werkzeugmaterial). Die reine Masse des Werkstücks ist dagegen kein Standzeit-relevanter Parameter." },
+
+  { tag: "FS26 Q52 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie, ob die folgenden Zuordnungen der Werkzeugwinkel korrekt sind.",
+    options: ["Keilwinkel: ist der Winkel zwischen der Span- und der Freifläche.", "Neigungswinkel: ist der Winkel zwischen der Nebenschneide und Werkzeugbezugsebene.", "Freiwinkel: ist der Winkel zwischen der Werkzeugbezugsebene und der Freifläche.", "Spanwinkel: ist der Winkel zwischen der Spanfläche und der Werkzeugbezugsebene."],
+    correct: [0, 2, 3],
+    why: "Keilwinkel (zwischen Span- und Freifläche), Freiwinkel (zwischen Bezugsebene und Freifläche) und Spanwinkel (zwischen Spanfläche und Bezugsebene) sind korrekt definiert. Der Neigungswinkel (λ) ist dagegen definiert als Winkel zwischen der HAUPTschneide (nicht der Nebenschneide) und der Werkzeugbezugsebene." },
+
+  { tag: "FS26 Q53 · Fertigungstechnik", type: "tf", q: "Die Kienzle-Gleichung berechnet die Schnittkraft Fc. Beurteilen Sie die folgenden Aussagen zu Einflussgrössen und Anwendung.",
+    options: ["Die flächenbezogene Schnittkraft k'c ist keine Konstante, sondern nimmt mit zunehmender Spanungsdicke h ab.", "Die Schnittkraft Fc steigt linear mit der Schnittbreite b an.", "Der Hauptwert der spezifischen Schnittkraft kc1.1 beschreibt die spezifische Schnittkraft für einen Spanungsquerschnitt von 1 mm² bei einer Spanungsdicke von h = 1 mm.", "Nach der Kienzle-Gleichung führt eine Verkleinerung der Schnittbreite b sowie eine Vergrösserung der Spanungsdicke h (bei sonst gleichen Parametern) in jedem Fall zu einer höheren Schnittkraft Fc."],
+    correct: [0, 1, 2],
+    why: "kc = kc1.1·h^(−mc) nimmt mit h ab (Grösseneffekt), Fc = kc1.1·b·h^(1−mc) ist linear in b, und kc1.1 ist per Definition der Referenzwert bei b=h=1mm. Eine VERKLEINERUNG von b (bei sonst gleichen Parametern) senkt Fc jedoch (da Fc proportional zu b ist) — die vierte Aussage behauptet fälschlich, dies erhöhe die Kraft 'in jedem Fall'." },
+
+  { tag: "FS26 Q54 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die nachfolgenden Aussagen zum Drahterodieren.",
+    options: ["Da beim Drahterodieren kein direkter Kontakt zwischen Drahtelektrode und Werkstück besteht, eignet sich das Verfahren besonders gut für die verzugsfreie Bearbeitung von isolierender Keramik.", "Die Dicke der Recast-Schicht (White Layer) nimmt vom ersten groben Schruppvorgang hin zur feinen Endbearbeitung stetig zu.", "Die beim Prozess entstehende oberflächliche Recast-Schicht verschweisst Mikrorisse im Material, wodurch sich die Wechselfestigkeit des Bauteils erhöht.", "Um im Endbearbeitungsschritt eine besonders hohe Oberflächenqualität zu erzielen, muss der Energieeintrag besonders gleichmässig mittels langer Pulsdauer erfolgen."],
+    correct: [],
+    why: "Alle vier Aussagen sind falsch: Drahterodieren (EDM) funktioniert nur bei elektrisch LEITFÄHIGEN Werkstoffen, nicht bei isolierender Keramik. Die Recast-Schicht nimmt von grob zu fein hin AB (nicht zu), da Schrupp-Pulse mehr Energie einbringen. Die Recast-Schicht ist typischerweise spröde/rissbehaftet und SENKT die Wechselfestigkeit statt sie zu erhöhen. Und eine glatte Endbearbeitung erfordert gerade KURZE Pulsdauern mit geringem Energieeintrag, nicht lange Pulse." },
+
+  { tag: "FS26 Q55 · Fertigungstechnik", type: "calc", q: "Ein Spiralbohrer mit d=10 mm, Schnittgeschwindigkeit vc=30 m/min. Berechnen Sie die erforderliche Spindeldrehzahl n.",
+    options: ["n ≈ 955 min⁻¹", "n ≈ 300 min⁻¹", "n ≈ 1'910 min⁻¹", "n ≈ 477 min⁻¹"],
+    correct: [0],
+    why: "n = (vc·1000)/(π·d) = (30·1000)/(π·10) = 30'000/31,42 ≈ 955 min⁻¹." },
+
+  { tag: "FS26 Q56 · Fertigungstechnik", type: "tf", q: "CNC mit absoluter Programmierung (G90), Werkzeugstart (X,Y,Z)=(10,10,0). Welche Aussagen sind richtig/falsch?",
+    options: ["Der Befehl G00 X20 Y10 bewegt das Werkzeug im Eilgang auf die Position X=20mm, Y=10mm.", "Der Befehl G01 X10 bedeutet, dass sich das Werkzeug ausgehend von der aktuellen Position um 10mm in X-Richtung bewegt, also auf Position (20,10,0).", "Der Befehl G01 X40 Y20 R2 erzeugt eine Kreisbewegung im Uhrzeigersinn bis X=40mm, Y=20mm mit Radius R=2mm.", "G90 bedeutet, dass sich alle Koordinatenangaben auf den Werkstücknullpunkt beziehen."],
+    correct: [0, 3],
+    why: "G00 X20 Y10 fährt im Eilgang direkt zur absoluten Position (20,10). G90 bedeutet absolute Koordinaten relativ zum Werkstücknullpunkt. Da G90 aktiv ist, bedeutet 'G01 X10' die ABSOLUTE Position X=10 (keine Bewegung, da das Werkzeug schon dort steht) — nicht eine relative Bewegung um 10mm; und G01 ist ein LINEARER Interpolationsbefehl, keine Kreisbewegung (dafür wären G02/G03 nötig)." },
+
+  { tag: "FS26 Q57 · Fertigungstechnik", type: "calc", q: "Bohrprozess: d=16 mm, n=3000 min⁻¹, Vorschub pro Umdrehung f=0,08 mm/U. Berechnen Sie das Zeitspanvolumen Qw.",
+    options: ["Qw ≈ 48'250 mm³/min", "Qw ≈ 24'130 mm³/min", "Qw ≈ 96'500 mm³/min", "Qw ≈ 12'060 mm³/min"],
+    correct: [0],
+    why: "Vorschubgeschwindigkeit vf = f·n = 0,08·3000 = 240 mm/min. Querschnittsfläche A = (π/4)·d² = (π/4)·16² ≈ 201,1 mm². Qw = A·vf ≈ 201,1·240 ≈ 48'250 mm³/min." },
+
+  { tag: "FS26 Q58 · Fertigungstechnik", type: "calc", q: "CNC mit G90, Kreisbewegungsstart bei X=10mm, Y=10mm. G-Code: G03 X30 Y10 I10 J5. Bestimmen Sie die Koordinaten des Kreismittelpunkts.",
+    options: ["(20 mm, 15 mm)", "(10 mm, 5 mm)", "(30 mm, 15 mm)", "(20 mm, 10 mm)"],
+    correct: [0],
+    why: "I und J geben den Mittelpunkt relativ zum Startpunkt an: Mittelpunkt = Start + (I,J) = (10+10, 10+5) = (20, 15). Kontrolle: Abstand Start–Mittelpunkt = √(10²+5²) ≈ 11,18 = Abstand Endpunkt(30,10)–Mittelpunkt(20,15) = √(10²+5²) ≈ 11,18 — konsistent als Kreisradius." },
+
+  { tag: "FS26 Q59 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen über Faktoren, die zur Bildung von diskontinuierlichen Spänen beitragen.",
+    options: ["Spröde Werkstückmaterialien", "Geringe Spanwinkel", "Überschuss an Kühlschmierstoff", "Hohe Steifigkeit des Werkzeughalters"],
+    correct: [0, 1],
+    why: "Spröde Werkstoffe und kleine Spanwinkel begünstigen das Brechen des Spans in diskontinuierliche Segmente. Kühlschmierstoffüberschuss und Werkzeughaltersteifigkeit sind dagegen keine typischen Einflussfaktoren auf die Spanart." },
+
+  { tag: "FS26 Q60 · Fertigungstechnik", type: "other", q: "Im Kraft-Zeit-Diagramm eines Scherschneidprozesses sind 5 Zeitpunkte markiert, in dieser Reihenfolge: (1) ganz am Anfang, kurz bevor die Kraft zu steigen beginnt; (2) am Anfang des (nahezu linearen) Kraftanstiegs; (3) am Kraftmaximum/der Kuppe der Kurve; (4) direkt nach dem plötzlichen Kraftabfall mit anschliessenden Schwingungen; (5) bei einer kleinen Erhebung im weiteren, abklingenden Kurvenverlauf. Ordnen Sie den fünf Zeitpunkten die Phasen A–E zu: A) Kraft steigt linear, keine bleibende Verformung. B) Fortschreitender Riss trennt den Werkstoff vollständig, elastische Energie wird freigesetzt. C) Blechniederhalter kommt in Kontakt mit dem Werkstück. D) Plastische Deformation setzt ein, Blech beginnt abzuscheren. E) Energiefreisetzung belastet Werkzeug und Presse.",
+    options: ["1=C, 2=A, 3=D, 4=B, 5=E", "1=A, 2=C, 3=B, 4=D, 5=E", "1=C, 2=D, 3=A, 4=E, 5=B", "1=E, 2=D, 3=C, 4=B, 5=A"],
+    correct: [0],
+    why: "Zuerst kommt der Niederhalter in Kontakt (C), dann steigt die Kraft linear-elastisch an, ohne bleibende Verformung (A), am Kraftmaximum beginnt die plastische Deformation/Abscherung (D), beim plötzlichen Kraftabfall trennt der fortschreitende Riss den Werkstoff vollständig unter Freisetzung elastischer Energie (B), und die resultierende Energiefreisetzung belastet anschliessend Werkzeug und Presse (E) — sichtbar als Nachschwingen der Kurve." },
+
+  { tag: "FS26 Q61 · Fertigungstechnik", type: "tf", q: "Beurteilen Sie die folgenden Aussagen zu Feinschneiden im Vergleich zum konventionellen Scherschneiden.",
+    options: ["Feinschneiden erzeugt Innen- und Aussenformen rechtwinklig zur Planfläche mit geringer Oberflächenrauheit.", "Feinschneiden weist im Vergleich zum konventionellen Scherschneiden grössere Masstoleranzen (geringere Massgenauigkeit) auf.", "Beim Feinschneiden wird ein wesentlich kleinerer Schneidspalt als beim konventionellen Scherschneiden verwendet.", "Feinschneiden ist, ähnlich wie das konventionelle Scherschneiden, durch einen ausgeprägten Schnittschlag gekennzeichnet."],
+    correct: [0, 2],
+    why: "Feinschneiden nutzt einen sehr kleinen (nahe Null) Schneidspalt und einen Ringzacken-Niederhalter, wodurch über die gesamte Blechdicke glatte, rechtwinklige Schnittflächen entstehen. Dadurch sind die Masstoleranzen GENAUER (kleiner, nicht grösser) als beim konventionellen Scherschneiden, und der für konventionelles Schneiden typische plötzliche Schnittschlag tritt beim Feinschneiden gerade NICHT auf (kontrollierter, impulsarmer Ablauf)." },
+
+  { tag: "FS26 Q62 · Fertigungstechnik", type: "calc", q: "Ein Bohrer (d=12 mm) bearbeitet Ck45 (kc1.1=2220 N/mm², 1−mc=0,86) mit Einstellwinkel κ=70°, vc=25 m/min. Maximale Antriebsleistung Pmax=800 W (Vorschubanteil vernachlässigbar, beide Schneiden im Eingriff). Welche maximale Spanungsdicke h darf gewählt werden?",
+    options: ["h ≈ 0,044 mm", "h ≈ 0,088 mm", "h ≈ 0,022 mm", "h ≈ 0,176 mm"],
+    correct: [0],
+    why: "Fc,gesamt = Pmax/vc = 800 W/(25/60 m/s) = 1920 N, je Schneide 960 N. Spanbreite je Schneide b = d/(2·sin κ) = 12/(2·sin70°) ≈ 6,38 mm. Aus Fc = kc1.1·h^(1−mc)·b: 960 = 2220·h^0,86·6,38 → h^0,86 ≈ 0,0677 → h ≈ 0,0677^(1/0,86) ≈ 0,044 mm." },
+
+  { tag: "FS26 Q63 · Fertigungstechnik", type: "tf", q: "Welche Funktionen hat das Schutzgas beim Schutzgasschweissen?",
+    options: ["Es schützt das Schmelzbad vor Reaktionen mit atmosphärischen Gasen.", "Es stabilisiert den Lichtbogen.", "Es erhöht die Härte der Schweissnaht durch chemische Reaktionen mit dem Grundwerkstoff.", "Es beeinflusst das Aussehen der Schweissnaht."],
+    correct: [0, 1, 3],
+    why: "Schutzgas schirmt das Schmelzbad vor Luftzutritt ab, stabilisiert den Lichtbogen und beeinflusst (je nach Gasmischung) Nahtform und -aussehen. Eine gezielte Härtesteigerung durch chemische Reaktion mit dem Grundwerkstoff ist dagegen nicht die Funktion des Schutzgases — im Gegenteil soll es unerwünschte Reaktionen verhindern." },
+
+  { tag: "FS26 Q64 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zur Wärmeeinflusszone (WEZ) sind korrekt?",
+    options: ["In der WEZ findet kein Aufschmelzen statt.", "Die WEZ kann veränderte Gefüge- und Festigkeitseigenschaften aufweisen.", "Die WEZ ist unabhängig von der Schweissgeschwindigkeit.", "Die WEZ liegt im Grundwerkstoff angrenzend an die Schweissnaht."],
+    correct: [0, 1, 3],
+    why: "Die WEZ ist per Definition der nicht-aufgeschmolzene Grundwerkstoffbereich neben der Naht, der durch den Wärmeeintrag veränderte Gefüge-/Festigkeitseigenschaften erhält. Ihre Ausdehnung hängt jedoch vom Wärmeeintrag und damit direkt von der Schweissgeschwindigkeit ab (langsamer = mehr Wärmeeintrag = grössere WEZ) — sie ist also nicht unabhängig davon." },
+
+  { tag: "FS26 Q65 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zu ZTU-Diagrammen sind korrekt?",
+    options: ["ZTU-Diagramme gelten nur für unlegierte Stähle.", "ZTU-Diagramme eignen sich zur Vorhersage von Gefügen bei kontinuierlicher Abkühlung aus dem Austenitbereich.", "ZTU-Diagramme beschreiben Gefügeumwandlungen unter definierten Abkühlbedingungen.", "ZTU-Diagramme erlauben die Vorhersage von Phasen nach mehreren Aufheiz- und Abkühlzyklen."],
+    correct: [1, 2],
+    why: "ZTU-(TTT/CCT-)Diagramme beschreiben Gefügeumwandlungen unter definierten (meist einmaligen, kontinuierlichen) Abkühlbedingungen aus dem Austenitgebiet — für legierte UND unlegierte Stähle. Für mehrfache Aufheiz-/Abkühlzyklen (z. B. Mehrlagenschweissen) sind einfache ZTU-Diagramme nicht ausgelegt." },
+
+  { tag: "FS26 Q66 · Fertigungstechnik", type: "tf", q: "Welche Aussagen zum Lichtbogen sind wahr?",
+    options: ["Der Lichtbogen liefert die notwendige Wärme zum Aufschmelzen von Grund- und Zusatzwerkstoff.", "Er entsteht nur bei Verwendung eines Schutzgases.", "Der Lichtbogen ionisiert das Gas zwischen Elektrode und Werkstück.", "Die Stabilität des Lichtbogens beeinflusst die Qualität der Schweissnaht."],
+    correct: [0, 2, 3],
+    why: "Der Lichtbogen liefert die Schmelzwärme, ionisiert das dazwischenliegende Gas zu einem Plasma, und seine Stabilität bestimmt massgeblich die Nahtqualität. Ein Lichtbogen kann aber auch ohne separates Schutzgas existieren (z. B. umhüllte Stabelektroden, deren Umhüllung selbst Schutzgas erzeugt, oder in Luft)." },
+
+  { tag: "FS26 Q67 · Fertigungstechnik", type: "tf", q: "Bewerten Sie die folgenden Aussagen zum Punktschweissen.",
+    options: ["Punktschweissen wird hauptsächlich zum Verbinden von dünnen Metallblechen verwendet, wie sie in der Automobilindustrie verwendet werden.", "Beim Punktschweissen ist die Verwendung von Zusatzmaterial nicht erforderlich.", "Beim Punktschweissen wird ein Laser verwendet, um die Metalloberflächen zu verbinden.", "Die Festigkeit einer Punktschweissnaht hängt von der Dicke der zu schweissenden Materialien und der angelegten Stromstärke ab."],
+    correct: [0, 1, 3],
+    why: "Widerstandspunktschweissen verbindet typischerweise dünne Bleche (z. B. Karosseriebau) ohne Zusatzwerkstoff, rein durch Widerstandserwärmung unter Druck und Strom — die Nugget-Festigkeit hängt von Blechdicke und Stromstärke ab. Es wird kein Laser verwendet; das wäre Laserschweissen, ein anderes Verfahren." },
+];
+
+const QUESTIONS_FERT = [...QUESTIONS_FERT_FS23, ...QUESTIONS_FERT_MOCK25, ...QUESTIONS_FERT_FS26];
+
 /* ── Subjects ── */
 const SUBJECTS = [
   { id: 'mgmt', name: 'Managerial Economics', questions: QUESTIONS_MGMT },
+  { id: 'fert', name: 'Fertigungstechnik', questions: QUESTIONS_FERT },
 ];
 const SEMESTERS = [
   { id: 'sem4', name: '4. Semester', subjects: [
@@ -2890,7 +3732,8 @@ const ALL_SUBJECTS = [...SUBJECTS, ...SEMESTERS.flatMap(s => s.subjects)];
 const TYPE_LABELS = { tf: 'True/False', mc: 'Multiple Choice', calc: 'Calculating', other: 'Other' };
 const EXAM_LABELS = { '23W': 'Winter 2023', '24W': 'Winter 2024', '25W': 'Winter 2025',
   Ex1: 'Exercise 1', Ex2: 'Exercise 2', Ex3: 'Exercise 3', Ex4: 'Exercise 4', Ex5: 'Exercise 5',
-  Ex6: 'Exercise 6', Ex7: 'Exercise 7', Ex8: 'Exercise 8', Ex9: 'Exercise 9', Ex10: 'Exercise 10' };
+  Ex6: 'Exercise 6', Ex7: 'Exercise 7', Ex8: 'Exercise 8', Ex9: 'Exercise 9', Ex10: 'Exercise 10',
+  FS23: 'Prüfung FS 2023', Mock25: 'Probeklausur FS 2025', FS26: 'Prüfung FS 2026' };
 let QUESTIONS = [];
 let SUBJECT = null;
 
@@ -2903,7 +3746,7 @@ function poolRemove(qi) { const k = wrongPool.indexOf(qi); if (k > -1) { wrongPo
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const chapOf = i => QUESTIONS[i].tag.split(' · ')[1];
-const examOf = i => { const m = QUESTIONS[i].tag.match(/^(\d\dW|Ex\d+)\b/); return m ? m[1] : null; };
+const examOf = i => { const m = QUESTIONS[i].tag.match(/^(\d\dW|Ex\d+|FS\d+|Mock\d+)\b/); return m ? m[1] : null; };
 
 function startGame(m, chap) {
 mode = m;
@@ -2993,7 +3836,7 @@ const examSection = document.getElementById('examsection');
 const examGrid = document.getElementById('examgrid');
 examGrid.innerHTML = '';
 const exams = [...new Set(QUESTIONS.map((_, i) => examOf(i)).filter(Boolean))].sort((a, b) => {
-  const n = s => s.startsWith('Ex') ? 1000 + parseInt(s.slice(2)) : parseInt(s);
+  const n = s => { const m = s.match(/(\d+)/); const v = m ? parseInt(m[1]) : 0; return s.startsWith('Ex') ? 1000 + v : v; };
   return n(a) - n(b);
 });
 if (exams.length > 0) {
