@@ -159,6 +159,7 @@ transition: all .15s;
 .mcopt.iswrong { border-color: #a4404f; background: #47202a; color: #fecdd3; }
 .mcopt.iswrong .mcbox { background: #a4404f; border-color: #a4404f; color: #fecdd3; }
 .mcopt.iswrong .mcbox::after { content: '✗'; }
+.mcopt.selected.iscorrect, .mcopt.selected.iswrong { border-width: 3px; }
 .mc-actions { display: flex; gap: 12px; margin-top: 4px; }
 .mc-actions .opt.skip { flex: 1; }
 .mc-actions .nextbtn { flex: 2; }
@@ -291,7 +292,7 @@ font-family: inherit; transition: transform .15s;
       <div class="chap-grid" id="typegrid"></div>
     </div>
     <div id="examsection" style="display:none;">
-      <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study by exam:</p>
+      <p style="color:var(--muted); font-size:14px; margin:26px 0 0;">…or study by exam/exercise:</p>
       <div class="chap-grid" id="examgrid"></div>
     </div>
   </div>
@@ -1787,7 +1788,7 @@ let order = [];     // indices into QUESTIONS for the current run
    Format: { tag, q, options: [...], correct: [indices], why }
    Source: past exams P_2023W/2024W/2025W_A_Managerial — 4. Semester
    ════════════════════════════════════════════════════════════════ */
-const QUESTIONS_MGMT = [
+const QUESTIONS_MGMT_EXAM = [
   { tag: "23W Q1 · 4. Semester", type: "mc", q: "Suppose that there is currently an excess demand for wheat on the world market. The market equilibrium can be reached by:",
     options: ["Increasing wheat prices.", "Inducing a leftward shift of the demand curve.", "Inducing a rightward shift of the supply curve.", "All of the above."],
     correct: [0],
@@ -2079,6 +2080,801 @@ const QUESTIONS_MGMT = [
     why: "Because the firm is a price taker, it can sell any quantity at the market price but nothing above it — a horizontal, perfectly elastic demand curve." },
 ];
 
+/* ════════════════════════════════════════════════════════════════
+   QUESTIONS — Managerial Economics, Exercise Series (Serien) 1–10
+   Format: { tag, type, q, options: [...], correct: [indices], why }
+   Source: Exercise1_sol – Exercise10_sol (with solutions) — 4. Semester
+   ════════════════════════════════════════════════════════════════ */
+const QUESTIONS_MGMT_EXERCISES = [
+  { tag: "Ex1 Q1.1 · 4. Semester", type: "mc", q: "Microeconomics is the branch of economics that deals with which of the following topics?",
+    options: ["The behavior of individual consumers.", "Unemployment and interest rates.", "The behavior of individual firms and investors.", "B and C.", "A and C."],
+    correct: [4],
+    why: "Microeconomics studies the behavior of individuals and firms in making decisions — that's choices (a) and (c), not macro topics like unemployment and interest rates." },
+
+  { tag: "Ex1 Q1.2 · 4. Semester", type: "mc", q: "The problem of scarcity means that people face trade-offs. Which of the following trade-offs are the concern of microeconomics?",
+    options: ["Trade-offs faced by consumers in the purchase of goods.", "Trade-offs faced by workers between work and leisure.", "Trade-offs faced by firms in what goods to produce.", "All of the above."],
+    correct: [3],
+    why: "All of these are trade-offs economic agents face given limited resources — consumers, workers and firms all confront the opportunity cost of their choices." },
+
+  { tag: "Ex1 Q1.3 · 4. Semester", type: "mc", q: "The key assumption underlying the theory of the firm is that:",
+    options: ["Firms are assumed to maximize sales revenue.", "Managers are assumed to maximize the number of employees in their department.", "Firms are assumed to maximize profits.", "None of the above."],
+    correct: [2],
+    why: "Microeconomics is governed by optimization under constraints: firms maximize profits given their cost constraint, just as individuals maximize utility given their budget constraint." },
+
+  { tag: "Ex1 Q1.4 · 4. Semester", type: "mc", q: "The trade-offs facing consumers include:",
+    options: ["How to allocate income across goods and services.", "How to allocate income between current consumption and future consumption.", "Both A and B.", "None of the above."],
+    correct: [2],
+    why: "Consumers allocate resources across goods and services at a point in time, and also between present and future consumption — both are relevant trade-offs." },
+
+  { tag: "Ex1 Q1.5 · 4. Semester", type: "mc", q: "Firms face trade-offs in production, including decisions related to:",
+    options: ["Which products to produce.", "How much of a particular product to produce.", "The best way to produce a given amount of output.", "All of the above."],
+    correct: [3],
+    why: "In their maximization problem firms decide simultaneously what to produce, how much, and with which technology." },
+
+  { tag: "Ex1 Q1.6a · 4. Semester", type: "calc", q: "The demand function for good X is QD = 100 − 2PX − 3PY + 5m. If income (m) increases, demand for X:",
+    options: ["decreases", "increases", "stays constant"],
+    correct: [1],
+    why: "Income has a positive coefficient (+5) in the demand function, so demand for X rises as income rises." },
+
+  { tag: "Ex1 Q1.6b · 4. Semester", type: "calc", q: "The demand function for good X is QD = 100 − 2PX − 3PY + 5m. If the price of good Y increases, demand for X:",
+    options: ["decreases", "increases", "stays constant"],
+    correct: [0],
+    why: "PY has a negative coefficient (−3), so demand for X falls as PY rises — X and Y are complements." },
+
+  { tag: "Ex1 Q1.6c · 4. Semester", type: "calc", q: "The demand function for good X is QD = 100 − 2PX − 3PY + 5m. If the price of good X increases, demand for X:",
+    options: ["decreases", "increases", "stays constant"],
+    correct: [0],
+    why: "PX has a negative coefficient (−2) in its own demand function, as expected for an ordinary good." },
+
+  { tag: "Ex1 Q1.7a · 4. Semester", type: "mc", q: "The demand function for good X is QD = 100 − 2PX − 3PY + 5m. With higher income...",
+    options: ["...the demand for X increases, hence X is a normal good.", "...the demand for X decreases, hence X is a normal good.", "...the demand for X decreases, hence X is an inferior good.", "...the demand for X increases, hence X is an inferior good."],
+    correct: [0],
+    why: "Goods are normal if consumers buy more of them as income rises. Since demand for X rises with income (positive coefficient on m), X is a normal good." },
+
+  { tag: "Ex1 Q1.7b · 4. Semester", type: "mc", q: "The demand function for good X is QD = 100 − 2PX − 3PY + 5m. With the price of good Y increasing...",
+    options: ["...the demand for X increases, hence Y is a substitute for X.", "...the demand for X increases, hence Y is a complement for X.", "...the demand for X decreases, hence Y is a substitute for X.", "...the demand for X decreases, hence Y is a complement for X."],
+    correct: [3],
+    why: "Two goods are complements if a price rise in one lowers demand for the other. Since PY has a negative sign in X's demand function, X and Y are complements." },
+
+  { tag: "Ex1 Q1.8 · 4. Semester", type: "mc", q: "When an industry's raw material costs increase, other things remaining the same,",
+    options: ["The supply curve shifts to the left.", "The supply curve shifts to the right.", "Output increases regardless of the market price and the supply curve shifts upward.", "Output decreases and the market price also decreases."],
+    correct: [0],
+    why: "Higher input costs mean the firm can only produce a smaller amount at any given price, so the supply curve shifts to the left (up)." },
+
+  { tag: "Ex1 Q1.10 · 4. Semester", type: "mc", q: "Starting from an initial equilibrium, how do firms in the market react when the price of coffee increases from $6.00 to $7.50 per pound, with no change in production costs?",
+    options: ["The supply curve shifts to the right and the quantity supplied increases to 10 million pounds per year.", "The supply curve shifts, but the market moves to a point where quantity supplied increases to 9 million pounds per year.", "The market moves temporarily, but eventually settles where the quantity supplied is 10 million pounds.", "The supply curve does not shift, but the quantity supplied increases from 7 to 9 million pounds per year."],
+    correct: [3],
+    why: "Since firms' cost of production hasn't changed, they stay on the same supply curve — they simply move along it, selling more at the higher price (7→9 million pounds)." },
+
+  { tag: "Ex1 Q1.11 · 4. Semester", type: "mc", q: "When the current price is above the market-clearing level we would expect:",
+    options: ["Quantity demanded to exceed quantity supplied.", "Quantity supplied to exceed quantity demanded.", "A shortage.", "Greater production to occur during the next period."],
+    correct: [1],
+    why: "If price is above the market-clearing level, a surplus is generated as supply exceeds demand." },
+
+  { tag: "Ex1 Q1.12 · 4. Semester", type: "mc", q: "Assume that the current market price is below the market clearing level. We would expect:",
+    options: ["A surplus to accumulate.", "Downward pressure on the current market price.", "Upward pressure on the current market price.", "Lower production during the next time period."],
+    correct: [2],
+    why: "Below the market-clearing price, demand exceeds supply (a shortage), creating upward pressure on the price toward equilibrium." },
+
+  { tag: "Ex1 Q1.13a · 4. Semester", type: "calc", q: "The demand for books is QD = 120 − P and the supply of books is QS = 5P. What is the equilibrium price of books?",
+    options: ["5", "10", "15", "20", "None of the above"],
+    correct: [3],
+    why: "Setting demand equal to supply: 5P = 120 − P ⇒ 6P = 120 ⇒ P* = 20." },
+
+  { tag: "Ex1 Q1.13b · 4. Semester", type: "calc", q: "The demand for books is QD = 120 − P and the supply of books is QS = 5P. What is the equilibrium quantity of books sold?",
+    options: ["25", "50", "75", "100", "None of the above"],
+    correct: [3],
+    why: "Plugging P* = 20 into either function: Q* = 120 − 20 = 100 (or 5×20 = 100)." },
+
+  { tag: "Ex1 Q1.18 · 4. Semester", type: "mc", q: "Elasticity measures:",
+    options: ["The slope of a demand curve.", "The inverse of the slope of a demand curve.", "The percentage change in one variable in response to a one percent increase in another variable.", "Sensitivity of price to a change in quantity."],
+    correct: [2],
+    why: "The price elasticity of demand, for example, measures the percentage change in quantity demanded resulting from a 1-percent increase in price — a unit-free ratio of percentage changes." },
+
+  { tag: "Ex1 Q1.19 · 4. Semester", type: "mc", q: "If two goods are substitutes, the cross-price elasticity of demand must be:",
+    options: ["Negative.", "Positive.", "Zero.", "Infinite."],
+    correct: [1],
+    why: "If goods are substitutes (e.g. butter and margarine), a price rise in one increases demand for the other, so the cross-price elasticity is positive." },
+
+  { tag: "Ex1 Q1.22a · 4. Semester", type: "mc", q: "X and Y are complements, and the demand for X changes strongly as a consequence of price changes in Y. Which best describes the cross-price elasticity?",
+    options: ["A small negative number (E < 0).", "A large negative number (E << 0).", "A small positive number (E > 0).", "A large positive number (E >> 0)."],
+    correct: [1],
+    why: "Complements have negative cross-price elasticity; 'changes strongly' means the magnitude is large, hence a large negative number." },
+
+  { tag: "Ex1 Q1.22b · 4. Semester", type: "mc", q: "X and Y are complements, and the demand for X changes little as a consequence of price changes in Y. Which best describes the cross-price elasticity?",
+    options: ["A small negative number (E < 0).", "A large negative number (E << 0).", "A small positive number (E > 0).", "A large positive number (E >> 0)."],
+    correct: [0],
+    why: "Complements have negative cross-price elasticity; 'changes little' means the magnitude is small, hence a small negative number." },
+
+  { tag: "Ex1 Q1.22c · 4. Semester", type: "mc", q: "X and Y are substitutes, and the demand for X changes little as a consequence of price changes in Y. Which best describes the cross-price elasticity?",
+    options: ["A small negative number (E < 0).", "A large negative number (E << 0).", "A small positive number (E > 0).", "A large positive number (E >> 0)."],
+    correct: [2],
+    why: "Substitutes have positive cross-price elasticity; 'changes little' means the magnitude is small, hence a small positive number." },
+
+  { tag: "Ex1 Q1.22d · 4. Semester", type: "mc", q: "X and Y are substitutes, and the demand for X changes strongly as a consequence of price changes in Y. Which best describes the cross-price elasticity?",
+    options: ["A small negative number (E < 0).", "A large negative number (E << 0).", "A small positive number (E > 0).", "A large positive number (E >> 0)."],
+    correct: [3],
+    why: "Substitutes have positive cross-price elasticity; 'changes strongly' means the magnitude is large, hence a large positive number." },
+
+  { tag: "Ex1 Q1.23 · 4. Semester", type: "mc", q: "For automobile demand, the response of demand to income changes tends to be larger in the:",
+    options: ["Short run.", "Long run.", "The income response is the same in the long run and the short run.", "We do not have enough information to answer this question."],
+    correct: [0],
+    why: "Automobiles are durable goods, so the short-run income elasticity of demand is much larger than the long-run elasticity." },
+
+  { tag: "Ex1 Q1.24 · 4. Semester", type: "mc", q: "Due to capacity constraints, the price elasticity of supply for most products is:",
+    options: ["The same in the long run and the short run.", "Greater in the long run than the short run.", "Greater in the short run than in the long run.", "Too uncertain to be estimated."],
+    correct: [1],
+    why: "In the short run, constrained capacity prevents firms from expanding output much even as prices rise; in the long run firms can invest in more capacity, making supply more elastic." },
+
+  { tag: "Ex2 Q2.1 · 4. Semester", type: "mc", q: "The theory of consumer behavior assumes that consumers can compare and rank all possible market baskets. This assumption is called:",
+    options: ["Completeness.", "Transitivity.", "Nonsatiation (more is preferred to less).", "Rationality."],
+    correct: [0],
+    why: "Completeness is the assumption that consumers can rank all possible choices." },
+
+  { tag: "Ex2 Q2.2 · 4. Semester", type: "mc", q: "A curve that represents all combinations of market baskets that provide the same level of utility to a consumer is called:",
+    options: ["A budget line.", "An isoquant.", "An indifference curve.", "A demand curve."],
+    correct: [2],
+    why: "The indifference curve maps all combinations that provide the same utility level for a consumer (the isoquant is the producer analogue, mapping equal output)." },
+
+  { tag: "Ex2 Q2.4 · 4. Semester", type: "mc", q: "Indifference curves are convex to the origin because of:",
+    options: ["Transitivity of consumer preferences.", "The assumption of a diminishing marginal rate of substitution.", "The assumption that more is preferred to less.", "The assumption of completeness.", "None of the above."],
+    correct: [1],
+    why: "Consumers typically enjoy a mixture of goods, so the MRS diminishes as one good is substituted for another — this diminishing MRS is what makes indifference curves convex." },
+
+  { tag: "Ex2 Q2.5 · 4. Semester", type: "calc", q: "A consumer's two bundles differ only in that clothing falls from 10 to 6 units as food rises from 2 to 3 units, with utility unchanged. What is the (absolute value of the) marginal rate of substitution between these bundles?",
+    options: ["4", "-0.25", "10", "6"],
+    correct: [0],
+    why: "The consumer gives up 4 units of clothing (10→6) to gain 1 unit of food (2→3), so MRS = 4/1 = 4." },
+
+  { tag: "Ex2 Q2.6 · 4. Semester", type: "calc", q: "Your utility function for food (F) and clothing (C) is u(F,C) = F + 4C. If you reduce your clothing consumption by 2 units, how much do you have to increase your food consumption in order to maintain the same utility level?",
+    options: ["2 units", "4 units", "6 units", "8 units"],
+    correct: [3],
+    why: "The utility function implies a constant exchange rate of 4 units of food per 1 unit of clothing. Reducing clothing by 2 units requires increasing food by 4×2 = 8 units." },
+
+  { tag: "Ex2 Q2.7a · 4. Semester", type: "mc", q: "Anna likes hamburgers and does not draw any additional utility from consuming beer. Which type of indifference curve describes her preferences?",
+    options: ["Linear (perfect substitutes).", "L-shaped (perfect complements).", "Horizontal (one good gives no extra utility).", "Convex, with a slope that steepens as income rises."],
+    correct: [2],
+    why: "If a good gives no additional utility, the indifference curves are horizontal lines — moving along them (more beer, same hamburgers) doesn't raise utility." },
+
+  { tag: "Ex2 Q2.7b · 4. Semester", type: "mc", q: "Benjamin likes hamburgers: the more income he has, the less beer and the more hamburgers he consumes. Which best describes how his indifference curves change with income?",
+    options: ["The slope of his indifference curves gets flatter at higher income.", "The slope of his indifference curves gets steeper at higher income.", "His indifference curves become horizontal.", "His indifference curves become L-shaped."],
+    correct: [0],
+    why: "As income rises he substitutes toward hamburgers and away from beer, meaning he's willing to give up less hamburger for one more beer — the indifference curves get flatter." },
+
+  { tag: "Ex2 Q2.7c · 4. Semester", type: "mc", q: "Sophia likes beer and hamburgers, but for her it is important to always consume the maximum of just one good, no matter the prices. Which type of indifference curve describes her preferences?",
+    options: ["Linear (perfect substitutes).", "L-shaped (perfect complements).", "A curve with a 'kink' where the consumer always picks a corner solution, consuming only one good.", "Smooth and convex, as for a typical consumer."],
+    correct: [2],
+    why: "Wanting to always consume only one good at the maximum (never a mixture) corresponds to a corner-solution preference, unlike the usual convex indifference curves of a consumer who prefers a mixture." },
+
+  { tag: "Ex2 Q2.7d · 4. Semester", type: "mc", q: "Daniel likes to drink exactly 3 beers with every hamburger he consumes, with no benefit from extra of either alone. Which type of indifference curve describes his preferences?",
+    options: ["Linear (perfect substitutes).", "L-shaped (perfect complements), kinked at a fixed 3-beer-to-1-hamburger ratio.", "Horizontal.", "Vertical."],
+    correct: [1],
+    why: "Beer and hamburgers are perfect complements for Daniel in a fixed 3:1 ratio — an extra hamburger gives no extra satisfaction unless paired with 3 beers, which is the defining feature of L-shaped indifference curves." },
+
+  { tag: "Ex2 Q2.7e · 4. Semester", type: "mc", q: "Christian likes beer and hamburgers. The more income he has, the more he values the consumption of beer (his willingness to trade hamburgers for beer rises with income). What happens to his indifference curves as income rises?",
+    options: ["They become horizontal.", "Their slope gets steeper, reflecting a higher willingness to give up hamburgers for beer.", "Their slope gets flatter.", "They remain perfectly linear at all income levels."],
+    correct: [1],
+    why: "If Christian values beer more as income rises, he is willing to substitute more hamburgers for one more beer, which makes the indifference curves steeper at higher income/utility levels." },
+
+  { tag: "Ex2 Q2.7f · 4. Semester", type: "mc", q: "Franziska likes beer three times more than she likes hamburgers, no matter the prices — she is always willing to trade 3 hamburgers for 1 beer. Which type of indifference curve describes her preferences?",
+    options: ["Linear (perfect substitutes) with a constant slope.", "L-shaped (perfect complements).", "Convex with a changing slope.", "Horizontal."],
+    correct: [0],
+    why: "A constant trade-off ratio regardless of the quantities already consumed (3 hamburgers always worth 1 beer to her) is the definition of perfect substitutes, giving linear indifference curves." },
+
+  { tag: "Ex2 Q2.8 · 4. Semester", type: "mc", q: "The budget constraint for a consumer who only buys apples (A) and bananas (B) is PA·A + PB·B = I. To plot this budget constraint with apples on the horizontal axis, we should use a budget line represented by the slope-intercept equation:",
+    options: ["A = −I/PA + (PB/PA)B", "A = I/PA − (PB/PA)B", "B = −I/PB + (PA/PB)A", "B = I/PB − (PA/PB)A"],
+    correct: [3],
+    why: "With apples on the horizontal axis the line must be a function of apples, i.e. B(A). The budget line always has a negative slope and a positive intercept (income and prices are positive), which rules out the other options." },
+
+  { tag: "Ex2 Q2.10 · 4. Semester", type: "mc", q: "An individual consumes only two goods, X and Y. Which of the following expressions represents the utility maximizing market basket?",
+    options: ["MRSxy is at a maximum.", "Px/Py = money income.", "MRSxy = money income.", "MRSxy = Px/Py.", "All of the above."],
+    correct: [3],
+    why: "Utility is maximized where the indifference curve is tangent to the budget line — where marginal benefit (MRS) equals marginal cost (the price ratio): MRSxy = Px/Py." },
+
+  { tag: "Ex2 Q2.11 · 4. Semester", type: "calc", q: "Tim views apples and oranges as perfect substitutes, with MRS = 1 for all combinations. The price of apples is CHF2/kg, the price of oranges is CHF3/kg, and Tim's budget is CHF30/week. What is Tim's utility-maximizing choice?",
+    options: ["4 kg of apples and 6 kg of oranges", "5 kg of apples and 5 kg of oranges", "10 kg of oranges and no apples", "15 kg of apples and no oranges", "None of the above"],
+    correct: [3],
+    why: "Since apples and oranges are perfect substitutes at a 1:1 rate but apples are cheaper, Tim spends his entire budget on apples: CHF30 / CHF2 = 15 kg of apples, no oranges." },
+
+  { tag: "Ex2 Q2.14 · 4. Semester", type: "mc", q: "Oscar consumes only two goods, X and Y. Assume Oscar is not at a corner solution, but is maximizing utility. Which of the following is NOT necessarily true?",
+    options: ["MRSxy = Px/Py.", "MUx/MUy = Px/Py.", "Px/Py = money income.", "Px/Py = slope of the indifference curve at the optimal choice.", "MUx/Px = MUy/Py."],
+    correct: [2],
+    why: "At the interior optimum, MRSxy = Px/Py = MUx/MUy = slope of the indifference curve, and MUx/Px = MUy/Py all hold. But the price ratio equaling 'money income' makes no dimensional sense and isn't implied by utility maximization." },
+
+  { tag: "Ex2 Q2.15a · 4. Semester", type: "mc", q: "A consumer optimally chooses X and Y given prices (pX, pY). The price of good X doubles. What happens to demand and the MRS (evaluated at the new optimum)?",
+    options: ["Demand for X decreases, demand for Y increases, and the MRS increases.", "Demand for X and Y both decrease, and the MRS increases.", "Demand for X decreases, the change in demand for Y is ambiguous, and the MRS decreases.", "Demand for X decreases, the change in demand for Y is ambiguous, and the MRS increases."],
+    correct: [3],
+    why: "The substitution effect lowers demand for X and raises demand for Y; the income effect (consumer is poorer) lowers demand for both, so the net effect on Y is ambiguous. Since pX/pY rises, the MRS at the new optimum (which equals the price ratio) increases." },
+
+  { tag: "Ex2 Q2.15b · 4. Semester", type: "mc", q: "A consumer optimally chooses X and Y given prices (pX, pY). The prices of both X and Y double. What happens to demand and the MRS?",
+    options: ["Demand for X and Y both decrease, and the MRS increases.", "Demand for X and Y both decrease, and the MRS remains the same.", "Demand for X and Y both decrease, and the MRS decreases.", "Demand for X and Y both stay constant, and the MRS increases."],
+    correct: [1],
+    why: "With both prices doubling and income unchanged, the consumer can afford less of both goods, so demand for both falls. Since the price ratio pX/pY is unchanged, the MRS at the optimum stays the same." },
+
+  { tag: "Ex2 Q2.15c · 4. Semester", type: "mc", q: "A consumer optimally chooses X and Y given prices (pX, pY) and income. Income doubles (prices unchanged). What happens to demand and the MRS?",
+    options: ["Demand for X and Y both increase, and the MRS increases.", "Demand for X and Y both increase, and the MRS remains the same.", "Demand for X and Y both decrease, and the MRS decreases.", "Demand for X and Y both stay constant, and the MRS increases."],
+    correct: [1],
+    why: "A doubled income lets the consumer afford more of each good (assuming both are normal goods), so demand for both rises. Since the price ratio is unchanged, the MRS at the optimum doesn't change." },
+
+  { tag: "Ex2 Q2.15d · 4. Semester", type: "mc", q: "A consumer optimally chooses X and Y given prices and income. The prices of X and Y, as well as income, all double. What happens to demand and the MRS?",
+    options: ["Demand for X and Y both increase, and the MRS increases.", "Demand for X and Y both remain constant, and the MRS remains the same.", "Demand for X and Y both decrease, and the MRS decreases.", "Demand for X increases, demand for Y decreases, and the MRS increases."],
+    correct: [1],
+    why: "When prices and income all scale by the same factor, the budget line doesn't move at all, so the optimal consumption bundle — and the MRS at that bundle — stays exactly the same." },
+
+  { tag: "Ex3 Q3.1 · 4. Semester", type: "mc", q: "Which of the following claims is true at each point along a price-consumption curve (the locus of utility-maximizing bundles as the price of one good varies, income and the other price fixed)?",
+    options: ["Utility is maximized but income is not all spent.", "All income is spent, but utility is not maximized.", "Utility is maximized, and all income is spent.", "The level of utility is constant."],
+    correct: [2],
+    why: "Each point on the price-consumption curve is a tangency between the budget line and an indifference curve — utility is maximized, and (since the consumer is on the budget line) all income is spent. Utility itself changes along the curve." },
+
+  { tag: "Ex3 Q3.2 · 4. Semester", type: "mc", q: "The income-consumption curve:",
+    options: ["Illustrates the combinations of incomes needed with various levels of consumption of a good.", "Is another name for the income-demand curve.", "Illustrates the utility-maximizing combinations of goods associated with every income level.", "Shows the utility-maximizing quantity of some good (on the horizontal axis) as a function of income (on the vertical axis)."],
+    correct: [2],
+    why: "The income-consumption curve combines all utility-maximizing bundles of two goods as income varies (prices held fixed), tracing the effect of income on the optimal choice." },
+
+  { tag: "Ex3 Q3.3 · 4. Semester", type: "mc", q: "An Engel curve (which relates a good's consumed quantity to income) is backward-bending when:",
+    options: ["The good is inferior after a certain level of income.", "The good is inferior at low levels of income.", "The good is inferior for all levels of income.", "The good is normal above a certain level of income."],
+    correct: [0],
+    why: "A backward-bending Engel curve means consumption rises with income at first, then falls after a certain income threshold — the good becomes inferior only past that point (e.g. supermarket bread vs. bakery bread as income grows)." },
+
+  { tag: "Ex3 Q3.4a · 4. Semester", type: "mc", q: "Along the downward-sloping portion of a price-consumption curve (where consuming more of one good due to its falling price means consuming less of the other), the two goods are:",
+    options: ["Substitutes.", "Complements.", "Independent.", "Unrelated."],
+    correct: [0],
+    why: "A negative relationship between the two goods' consumption as one's price falls — more of the cheaper good, less of the other — is the signature of substitutes." },
+
+  { tag: "Ex3 Q3.4b · 4. Semester", type: "mc", q: "Along the upward-sloping portion of a price-consumption curve (where consuming more of one good due to its falling price also means consuming more of the other), the two goods are:",
+    options: ["Substitutes.", "Complements.", "Independent.", "Unrelated."],
+    correct: [1],
+    why: "A positive relationship between the two goods' consumption — more of the cheaper good accompanied by more of the other too — is the signature of complements." },
+
+  { tag: "Ex3 Q3.5 · 4. Semester", type: "mc", q: "After a good falls in price, consumers tend to buy more of the good that has become cheaper and less of those goods that are now relatively more expensive. This fact is called:",
+    options: ["The income effect.", "The substitution effect.", "The wealth effect.", "The price effect."],
+    correct: [1],
+    why: "This reallocation toward the relatively cheaper good, holding utility/purchasing power fixed, is exactly the substitution effect." },
+
+  { tag: "Ex3 Q3.6 · 4. Semester", type: "mc", q: "After a good falls in price, consumers can buy the same amount of the good for less money, leaving money left over for additional purchases, expanding consumption of all goods. This fact is called:",
+    options: ["The income effect.", "The substitution effect.", "The wealth effect.", "The price effect."],
+    correct: [0],
+    why: "The freed-up purchasing power from paying less for the same bundle is the income effect of the price change." },
+
+  { tag: "Ex3 Q3.8 · 4. Semester", type: "mc", q: "Assume beer is a normal good. If the price of beer rises, the substitution effect results in the person buying ___ of beer and the income effect results in the person buying ___ of beer.",
+    options: ["more; more", "more; less", "less; more", "less; less"],
+    correct: [3],
+    why: "A price rise makes beer relatively more expensive (substitution effect: less beer) and makes the consumer poorer; since beer is normal, being poorer also means buying less (income effect: less beer too)." },
+
+  { tag: "Ex3 Q3.9 · 4. Semester", type: "mc", q: "Assume beer is an inferior good. If the price of beer falls, the substitution effect results in the person buying ___ of beer and the income effect results in the person buying ___ of beer.",
+    options: ["more; more", "more; less", "less; more", "less; less"],
+    correct: [1],
+    why: "A price fall makes beer relatively cheaper (substitution effect: more beer), but makes the consumer effectively richer; since beer is inferior, being richer means buying less of it (income effect: less beer)." },
+
+  { tag: "Ex3 Q3.10 · 4. Semester", type: "mc", q: "The horizontal summation of the demands of each consumer at different price levels is called:",
+    options: ["The market demand curve.", "The price elasticity of market demand.", "Speculative demand.", "Consumer surplus."],
+    correct: [0],
+    why: "Summing each consumer's quantity demanded at every price level — i.e. adding the individual demand curves horizontally — gives the market demand curve." },
+
+  { tag: "Ex3 Q3.11 · 4. Semester", type: "calc", q: "Three consumers — Gina, Mary and Lena — are the only buyers of good X. At a price of $10,000, Gina demands 5 units, Mary demands 8 units, and Lena demands 4 units. What is the market quantity demanded at that price?",
+    options: ["15 units.", "17 units.", "30,000 units.", "None of the above."],
+    correct: [1],
+    why: "Market demand at a given price is the sum of each individual's quantity demanded: 5 + 8 + 4 = 17 units." },
+
+  { tag: "Ex3 Q3.12 · 4. Semester", type: "calc", q: "The demand for pizza is such that at a price of $20, consumers buy 100 pizzas per week, and the maximum anyone would pay for a pizza is $40. At a price of $20, what are total expenditure and consumer surplus, respectively?",
+    options: ["$2000; $2000.", "$1000; $2000.", "$2000; $1000.", "$1000; $1000."],
+    correct: [2],
+    why: "Total expenditure is price × quantity: $20 × 100 = $2000. Consumer surplus is the triangle between the $40 maximum price and the $20 market price: ($40−$20)×100/2 = $1000." },
+
+  { tag: "Ex3 Q3.13 · 4. Semester", type: "calc", q: "The aggregate demand for good X is Q = 20 − P. If the price rises from P = CHF4 to P = CHF5, what is the change in consumer surplus?",
+    options: ["CHF4.50", "CHF5.50", "CHF15.50", "CHF16"],
+    correct: [2],
+    why: "At P=4, Q=16, so CS = (20−4)×16/2 = CHF128. At P=5, Q=15, so CS = (20−5)×15/2 = CHF112.50. The change in consumer surplus is 128 − 112.50 = CHF15.50." },
+
+  { tag: "Ex3 Q3.14 · 4. Semester", type: "calc", q: "The aggregate demand for good X is Q = 20 − P, and the market price is P = CHF8. What is the maximum amount that consumers are willing to pay for the quantity demanded at this price?",
+    options: ["CHF72", "CHF96", "CHF144", "CHF168"],
+    correct: [3],
+    why: "At P=8, Q=12. The maximum willingness to pay equals total expenditure plus consumer surplus: 8×12 + (20−8)×12/2 = 96 + 72 = CHF168." },
+
+  { tag: "Ex4 Q4.1 · 4. Semester", type: "mc", q: "A production function assumes a given:",
+    options: ["Technology.", "Set of input prices.", "Ratio of input prices.", "Amount of capital and labor.", "Amount of output."],
+    correct: [0],
+    why: "A production function describes what is technically feasible given a specified combination of inputs, under a given production technology." },
+
+  { tag: "Ex4 Q4.2 · 4. Semester", type: "mc", q: "Which of the following equations based on capital (K) and labor (L) inputs does not represent a plausible production function?",
+    options: ["F(K,L) = 3KL", "F(K,L) = 3K", "F(K,L) = K + L − 1", "F(K,L) = 10(KL)^0.5"],
+    correct: [2],
+    why: "With a −1 intercept, F(0,0) = −1, implying negative output when the firm uses no inputs at all — implausible for a production function." },
+
+  { tag: "Ex4 Q4.3 · 4. Semester", type: "mc", q: "In a textile firm, labor is the only short-term variable input. The manager notices that the marginal product of labor is the same for each unit of labor. This implies:",
+    options: ["The average product of labor is always greater than the marginal product of labor.", "The average product of labor is always equal to the marginal product of labor.", "The average product of labor is always less than the marginal product of labor.", "As more labor is used, the average product of labor falls.", "There is no unambiguous relationship between labor's marginal and average products."],
+    correct: [1],
+    why: "A constant marginal product implies the production function is linear in L, i.e. q(L)=aL, so APL = q/L = a = MPL for every unit of labor." },
+
+  { tag: "Ex4 Q4.4 · 4. Semester", type: "mc", q: "If the law of diminishing returns applies to labor then:",
+    options: ["The marginal product of labor must eventually become negative.", "The average product of labor must eventually become negative.", "The marginal product of labor must rise and then fall as employment rises.", "The average product of labor must rise and then fall as employment increases.", "After some level of employment, the marginal product of labor must fall."],
+    correct: [4],
+    why: "Diminishing marginal returns means every additional worker eventually produces less and less additional output — i.e. after some level of employment the marginal product of labor falls (it need not become negative)." },
+
+  { tag: "Ex4 Q4.5 · 4. Semester", type: "mc", q: "Technological improvement shifts a firm's production function (output vs. labor) upward/counterclockwise, while any given production function still shows diminishing marginal returns to labor. Which conclusion follows?",
+    options: ["Productivity increases with technology, but just as labor is subject to diminishing returns, so is technology.", "Technology increases output per period, but the contributions of technology are also subject to diminishing marginal returns.", "Even though any given production process exhibits diminishing returns, labor productivity increases with technological improvements.", "Without an increase in the productivity of labor, the contributions of technology are insufficient to avoid diminishing returns."],
+    correct: [2],
+    why: "At any technology level the production function still shows diminishing returns to labor, but better technology raises the average product of labor at any given quantity of labor — i.e. labor productivity rises with technological improvement." },
+
+  { tag: "Ex4 Q4.6 · 4. Semester", type: "mc", q: "As an economy recovers from a recession, observed labor productivity tends to decline, assuming technology and factor utilisation do not change. Which factor best explains this?",
+    options: ["The total product remains the same during the recovery, but the number of workers declines.", "The total product increases during the recovery, but the number of workers declines.", "The marginal product of labor declines as new workers enter the expanding work force.", "The marginal product of labor increases at a slower rate than the decline in employment."],
+    correct: [2],
+    why: "As unemployment falls and more workers enter the labor force, diminishing returns mean the marginal (and hence average) product of labor declines." },
+
+  { tag: "Ex4 Q4.7 · 4. Semester", type: "mc", q: "The function which shows combinations of inputs that yield the same output is called a(n):",
+    options: ["Isoquant curve.", "Isocost curve.", "Production function.", "Production possibilities frontier."],
+    correct: [0],
+    why: "Analogous to the consumer's indifference curve, the isoquant curve shows all input combinations that yield the same output level." },
+
+  { tag: "Ex4 Q4.8 · 4. Semester", type: "mc", q: "An upward sloping isoquant:",
+    options: ["Can be derived from a production function with one input.", "Can be derived from a production function where reductions in the use of any input always reduce output.", "Cannot be derived from a production function defined under the assumption that the firm operates efficiently.", "Can be derived whenever one input is available at zero cost to the firm.", "None of the above."],
+    correct: [2],
+    why: "A production function is defined as the maximum output obtainable from each input combination, so an isoquant must be downward sloping — an upward-sloping one would imply more of both inputs yields the same output, contradicting efficient production." },
+
+  { tag: "Ex4 Q4.9 · 4. Semester", type: "tf", q: "The marginal rate of technical substitution (MRTS) is always equal to: (select all that apply)",
+    options: ["The absolute value of the slope of an isoquant.", "The ratio of the marginal products of the inputs.", "The ratio of the prices of the inputs."],
+    correct: [0, 1],
+    why: "At any point on the isoquant, MRTS = −∆K/∆L, which equals the slope of the isoquant and (since total output change along the isoquant is zero) also equals MPL/MPK. The input price ratio only equals the MRTS at the firm's cost-minimizing input choice, not always." },
+
+  { tag: "Ex4 Q4.10a · 4. Semester", type: "mc", q: "A firm's isoquant for full-time and part-time workers is linear (a straight line), i.e. they are perfect substitutes. Which statement best describes this firm?",
+    options: ["To operate each machine, a firm always needs both full-time and part-time workers; the MRTS can take on any value.", "Without changing produced output, a firm can always substitute two part-time workers for one full-time worker.", "To operate each machine, a firm always needs at least two full-time and one part-time worker.", "To operate each machine, a firm always needs two full-time workers."],
+    correct: [1],
+    why: "A linear isoquant means a fixed, constant substitution ratio between full-time and part-time workers — they're perfect substitutes at a fixed rate." },
+
+  { tag: "Ex4 Q4.10b · 4. Semester", type: "mc", q: "A firm's isoquant for full-time and part-time workers is L-shaped (a right angle), i.e. they are perfect complements. Which statement best describes this firm?",
+    options: ["To operate each machine, a firm always needs both full-time and part-time workers; the MRTS can take on any value.", "Without changing produced output, a firm can always substitute two part-time workers for one full-time worker.", "To operate each machine, a firm always needs at least two full-time and one part-time worker.", "To operate each machine, a firm always needs two full-time workers."],
+    correct: [2],
+    why: "An L-shaped isoquant (perfect complements) means the firm needs both types of workers in a fixed ratio — here, always at least two full-time workers together with one part-time worker to run a machine." },
+
+  { tag: "Ex4 Q4.10c · 4. Semester", type: "mc", q: "A firm's isoquant for full-time and part-time workers is horizontal, i.e. output only depends on the number of full-time workers. Which statement best describes this firm?",
+    options: ["To operate each machine, a firm always needs both full-time and part-time workers; the MRTS can take on any value.", "Without changing produced output, a firm can always substitute two part-time workers for one full-time worker.", "To operate each machine, a firm always needs at least two full-time and one part-time worker.", "To operate each machine, a firm always needs two full-time workers."],
+    correct: [3],
+    why: "A horizontal isoquant means part-time workers contribute nothing to output — only the number of full-time workers (here, two per machine) determines production." },
+
+  { tag: "Ex4 Q4.10d · 4. Semester", type: "mc", q: "A firm's isoquant for full-time and part-time workers is convex, i.e. the MRTS differs at every combination of the two. Which statement best describes this firm?",
+    options: ["To operate each machine, a firm always needs both full-time and part-time workers; the MRTS can take on any value.", "Without changing produced output, a firm can always substitute two part-time workers for one full-time worker.", "To operate each machine, a firm always needs at least two full-time and one part-time worker.", "To operate each machine, a firm always needs two full-time workers."],
+    correct: [0],
+    why: "A convex isoquant (the usual case) means the firm combines both types of workers, and the rate at which it can substitute one for the other (the MRTS) changes along the curve." },
+
+  { tag: "Ex4 Q4.11 · 4. Semester", type: "calc", q: "A firm's marginal product of labor is 4 and its marginal product of capital is 5. If the firm adds one unit of labor but wants its output quantity unchanged, the firm should:",
+    options: ["Use five fewer units of capital.", "Use 0.8 fewer units of capital.", "Use 1.25 fewer units of capital.", "Add 1.25 units of capital."],
+    correct: [1],
+    why: "MRTS = MPL/MPK = 4/5 = 0.8, so to stay on the same isoquant after adding one unit of labor, the firm must reduce capital by 0.8 units." },
+
+  { tag: "Ex4 Q4.12 · 4. Semester", type: "calc", q: "Given the production functions Q1 = L + K, Q2 = L^0.5 K^0.5, Q3 = LK, Q4 = L^0.1 K^0.9 (all using labor L and capital K), which does not exhibit constant returns to scale?",
+    options: ["Q1", "Q2", "Q3", "Q4"],
+    correct: [2],
+    why: "Doubling both inputs: Q1 doubles, Q2 doubles, Q4 doubles (all constant RTS), but Q3 = (2L)(2K) = 4LK quadruples — Q3 exhibits increasing, not constant, returns to scale." },
+
+  { tag: "Ex4 Q4.13a · 4. Semester", type: "calc", q: "A firm's production function is Y = F(K,L) = A·L^a·K^b (A,L,K,a,b > 0). The marginal product of labor is positive for:",
+    options: ["All a > 0", "All a > 1", "Never"],
+    correct: [0],
+    why: "MPL = Aa·L^(a−1)K^b, which is positive whenever a > 0, regardless of how large a is." },
+
+  { tag: "Ex4 Q4.13b · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the marginal product of capital is positive for:",
+    options: ["All b > 0", "All b > 1", "Never"],
+    correct: [0],
+    why: "By the same logic as for labor, MPK = Ab·L^a·K^(b−1) > 0 whenever b > 0." },
+
+  { tag: "Ex4 Q4.13c · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the marginal product of labor is increasing (in L) for:",
+    options: ["All a > 0", "All a > 1", "All a < 1", "Never"],
+    correct: [1],
+    why: "The second derivative of output w.r.t. L has sign (a−1); MPL is increasing in L exactly when a > 1." },
+
+  { tag: "Ex4 Q4.13d · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the marginal product of capital is increasing (in K) for:",
+    options: ["All b > 0", "All b > 1", "All b < 1", "Never"],
+    correct: [1],
+    why: "By analogy with labor, MPK is increasing in K exactly when b > 1." },
+
+  { tag: "Ex4 Q4.13e · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the marginal product of labor is decreasing (in L) for:",
+    options: ["All a > 0", "All a > 1", "All a < 1", "Never"],
+    correct: [2],
+    why: "MPL is decreasing in L exactly when a < 1 (the opposite case from the increasing-MPL condition)." },
+
+  { tag: "Ex4 Q4.13f · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the marginal product of capital is decreasing (in K) for:",
+    options: ["All b > 0", "All b > 1", "All b < 1", "Never"],
+    correct: [2],
+    why: "MPK is decreasing in K exactly when b < 1." },
+
+  { tag: "Ex4 Q4.13g · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the production process exhibits increasing returns to scale if:",
+    options: ["a + b > 1", "a + b < 1", "a + b = 1", "a = b"],
+    correct: [0],
+    why: "Scaling both inputs by t multiplies output by t^(a+b); this exceeds t (i.e. output more than proportionally increases) exactly when a+b > 1." },
+
+  { tag: "Ex4 Q4.13h · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the production process exhibits decreasing returns to scale if:",
+    options: ["a + b > 1", "a + b < 1", "a + b = 1", "a = b"],
+    correct: [1],
+    why: "Output scales by t^(a+b); this is less than t exactly when a+b < 1." },
+
+  { tag: "Ex4 Q4.13i · 4. Semester", type: "calc", q: "For Y = A·L^a·K^b (A,L,K,a,b > 0), the production process exhibits constant returns to scale if:",
+    options: ["a + b > 1", "a + b < 1", "a + b = 1", "a = b"],
+    correct: [2],
+    why: "Output scales by t^(a+b); this exactly equals t (proportional scaling) exactly when a+b = 1." },
+
+  { tag: "Ex4 Q4.14 · 4. Semester", type: "tf", q: "A firm's production function is Y = A·L^a·K^b (A,a,b > 0). Which of the following scenario combinations are possible? (select all that apply)",
+    options: ["Increasing MPL, and decreasing returns to scale.", "Increasing MPL, and constant returns to scale.", "Increasing MPL, and increasing returns to scale.", "Increasing returns to scale, increasing MPL, decreasing MPK.", "Increasing returns to scale, increasing MPL, increasing MPK.", "Increasing returns to scale, decreasing MPL, decreasing MPK.", "Constant returns to scale, decreasing MPL, decreasing MPK.", "Decreasing returns to scale, decreasing MPL, decreasing MPK."],
+    correct: [2, 3, 4, 5, 6, 7],
+    why: "Increasing MPL means a>1, which (since b>0) forces a+b>1, i.e. increasing returns to scale — so 'increasing MPL' can never pair with decreasing or constant returns to scale (ruling out the 1st and 2nd scenarios), but always pairs with increasing RTS (3rd, and 4th/5th depending on b). Any RTS case is compatible with decreasing MPL/MPK (a<1, b<1) for suitable a,b, so the remaining four scenarios are all achievable with the right choice of a and b." },
+
+  { tag: "Ex4 Q4.15 · 4. Semester", type: "tf", q: "A firm's production function is Y = F(K,L), and output increases by a factor β > 1 when both K and L are increased by the same factor α > 1. Which of the following statement(s) about the capital-output ratio (K/Y) is/are correct? (select all that apply)",
+    options: ["The capital-output ratio decreases with one more unit of Y, when the firm's process exhibits constant returns to scale.", "The capital-output ratio increases with one more unit of Y, when the firm's process exhibits decreasing returns to scale.", "The capital-output ratio decreases with one more unit of Y, when the firm's process exhibits increasing returns to scale.", "The capital-output ratio decreases with one more unit of Y, when the firm's process exhibits decreasing returns to scale.", "The capital-output ratio is non-decreasing with one more unit of Y, when the firm's process exhibits constant returns to scale."],
+    correct: [1, 2, 4],
+    why: "With decreasing returns to scale, α > β (inputs must grow faster than output), so K/Y = αK_old/(βY_old) rises. With increasing returns to scale, α < β, so K/Y falls. With constant returns to scale, α = β, so K/Y stays exactly the same — it is unchanged (hence 'non-decreasing' is true, but 'decreases' is not)." },
+
+  { tag: "Ex4 Q4.16a · 4. Semester", type: "calc", q: "Does F(K,L) = min(aK, bL) exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [2],
+    why: "Doubling both inputs: min(a·2K, b·2L) = 2·min(aK,bL), i.e. output exactly doubles — constant returns to scale (this Leontief function is homogeneous of degree 1)." },
+
+  { tag: "Ex4 Q4.16b · 4. Semester", type: "calc", q: "Does F(K,L) = aK + bL exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [2],
+    why: "This linear function is homogeneous of degree 1: doubling K and L exactly doubles output — constant returns to scale." },
+
+  { tag: "Ex4 Q4.16c · 4. Semester", type: "calc", q: "Does F(K,L) = max(aK, bL) exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [2],
+    why: "Scaling both inputs by t scales max(aK,bL) by exactly t as well — constant returns to scale." },
+
+  { tag: "Ex4 Q4.16d · 4. Semester", type: "calc", q: "Does F(K,L) = A·K^a·L^b with a+b > 1 exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [0],
+    why: "Scaling inputs by t scales output by t^(a+b); since a+b>1, output more than doubles when inputs double — increasing returns to scale." },
+
+  { tag: "Ex4 Q4.16e · 4. Semester", type: "calc", q: "Does F(K,L) = A·K^a·L^b with a+b = 1 exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [2],
+    why: "With a+b=1, output scales exactly proportionally with inputs — constant returns to scale." },
+
+  { tag: "Ex4 Q4.16f · 4. Semester", type: "calc", q: "Does F(K,L) = A·K^a·L^b with a+b < 1 exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [1],
+    why: "With a+b<1, output scales less than proportionally with inputs — decreasing returns to scale." },
+
+  { tag: "Ex4 Q4.16g · 4. Semester", type: "calc", q: "Does F(K,L) = (a²K² + b²L²)^0.5 exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [2],
+    why: "Scaling K and L by t: (a²(tK)²+b²(tL)²)^0.5 = t·(a²K²+b²L²)^0.5, so output scales exactly by t — constant returns to scale." },
+
+  { tag: "Ex4 Q4.16h · 4. Semester", type: "calc", q: "Does F(K,L) = (K + L)^0.5 exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [1],
+    why: "Scaling K and L by t: (tK+tL)^0.5 = t^0.5·(K+L)^0.5. Since the exponent 0.5 < 1, output scales less than proportionally — decreasing returns to scale." },
+
+  { tag: "Ex4 Q4.16i · 4. Semester", type: "calc", q: "Does F(K,L) = K^0.5 + L exhibit increasing, decreasing, or constant returns to scale?",
+    options: ["Increasing", "Decreasing", "Constant"],
+    correct: [1],
+    why: "Doubling both inputs gives (2K)^0.5 + 2L = √2·K^0.5 + 2L, which is less than 2·(K^0.5+L) since √2 < 2. Mixing a sub-linear (K^0.5) and linear (L) term this way yields less-than-proportional scaling overall — decreasing returns to scale." },
+
+  { tag: "Ex5 Q5.2 · 4. Semester", type: "mc", q: "Which of the following costs always declines as output increases?",
+    options: ["Average cost", "Marginal cost", "Fixed cost", "Average fixed cost", "Average variable cost"],
+    correct: [3],
+    why: "Average fixed cost (AFC = FC/Q) is the only cost that always falls as output rises, regardless of the shape of the cost curve — a fixed numerator spread over more units." },
+
+  { tag: "Ex5 Q5.3 · 4. Semester", type: "mc", q: "Your firm owns an old, fully depreciated truck that costs CHF1.20/hour to operate, but you could rent it out to another firm for CHF15.00/hour. What is the opportunity cost of operating this truck in your own business?",
+    options: ["CHF1.20 per hour", "CHF15.00 per hour", "CHF16.20 per hour", "Less than CHF1.20 per hour"],
+    correct: [1],
+    why: "The opportunity cost is the value of the best forgone alternative — here, the CHF15.00/hour you could have earned by renting it out." },
+
+  { tag: "Ex5 Q5.4 · 4. Semester", type: "mc", q: "In a short-run production process, marginal cost is rising and average variable cost is falling as output increases. Thus:",
+    options: ["Average fixed cost is constant.", "Marginal cost is above average variable cost.", "Marginal cost is below average fixed cost.", "Marginal cost is below average variable cost."],
+    correct: [3],
+    why: "An average can only fall if the newly added (marginal) value is below that average — so if AVC is falling, marginal cost must be below AVC." },
+
+  { tag: "Ex5 Q5.5 · 4. Semester", type: "mc", q: "Which of the following relationships is NOT valid?",
+    options: ["Rising marginal cost implies that average total cost is also rising.", "When marginal cost is below average total cost, the latter is falling.", "When marginal cost is above average variable cost, AVC is rising.", "None of the above."],
+    correct: [0],
+    why: "Average total cost only rises when the marginal unit costs more than the current average — not simply whenever marginal cost itself is rising (MC can rise while still being below ATC, in which case ATC still falls)." },
+
+  { tag: "Ex5 Q5.6 · 4. Semester", type: "mc", q: "A firm faces a higher rent for its production plant (an increase in fixed costs). What can we infer about the minimum point on its ATC curve?",
+    options: ["The output at minimum ATC is larger (the minimum point moves to the right).", "The output at minimum ATC is smaller (the minimum point moves to the left).", "The output at minimum AVC is smaller (the minimum point moves to the left).", "None of the above."],
+    correct: [0],
+    why: "Higher fixed costs raise the AFC curve and make it fall more steeply; since ATC = AFC + AVC, its minimum shifts to a higher output level — further to the right." },
+
+  { tag: "Ex5 Q5.7 · 4. Semester", type: "mc", q: "If a factory has a short-run capacity constraint (e.g. a plant can only produce 800 units/day at maximum capacity), the marginal cost of production becomes ___ at the capacity constraint.",
+    options: ["Infinite", "Zero", "Highly elastic", "Less than the average variable cost"],
+    correct: [0],
+    why: "Once output is fixed at the capacity limit in the short run, producing even one more unit is simply not possible at any cost — the marginal cost of that extra unit is effectively infinite." },
+
+  { tag: "Ex5 Q5.8 · 4. Semester", type: "tf", q: "At the optimum combination of two inputs: (select all that apply)",
+    options: ["The slopes of the isoquant and isocost curves are equal.", "Costs are minimized for the production of a given output.", "The marginal rate of technical substitution equals the ratio of input prices.", "The isocost curve lies above the isoquant."],
+    correct: [0, 1, 2],
+    why: "At the cost-minimizing input combination, the isoquant and isocost curve are tangent (equal slopes), which is exactly the condition MRTS = input price ratio, and by definition this is where cost is minimized for that output level." },
+
+  { tag: "Ex5 Q5.9 · 4. Semester", type: "mc", q: "With its current levels of input use, a firm's MRTS is 3 (capital on the vertical axis, labor on the horizontal axis). This implies:",
+    options: ["The firm could produce 3 more units of output if it increased capital by one unit (holding labor constant).", "The firm could produce 3 more units of output if it increased labor by one unit (holding capital constant).", "If the firm reduced capital by one unit, it would have to hire 3 more workers to maintain output.", "If it used one more unit of both capital and labor, the firm could produce 3 more units of output.", "The marginal product of labor is 3 times the marginal product of capital."],
+    correct: [4],
+    why: "MRTS = MPL/MPK, so an MRTS of 3 means the marginal product of labor is three times the marginal product of capital — it describes a ratio of marginal products, not output gained from adding one input alone." },
+
+  { tag: "Ex5 Q5.10 · 4. Semester", type: "mc", q: "Assume a firm's production process is subject to increasing returns to scale. Long-run average costs over this output will tend to:",
+    options: ["Increase.", "Decline.", "Remain constant.", "Fall to a minimum and then rise."],
+    correct: [1],
+    why: "With increasing returns to scale, output rises more than proportionally with inputs, so (taking input prices as given) total cost grows more slowly than output — long-run average cost declines." },
+
+  { tag: "Ex5 Q5.11 · 4. Semester", type: "mc", q: "When there are economies of scale,",
+    options: ["MC > AC, so cost-output elasticity is greater than AC.", "MC < AC, so cost-output elasticity is less than AC.", "MC < AC, so cost-output elasticity is greater than 1.", "MC < AC, so cost-output elasticity is less than 1.", "Long-run marginal cost is declining."],
+    correct: [3],
+    why: "Economies of scale mean average cost falls as output rises, which happens exactly when marginal cost is below average cost, i.e. when the cost-output elasticity (percentage cost change per percentage output change) is less than 1." },
+
+  { tag: "Ex6 Q6.1 · 4. Semester", type: "mc", q: "A household's utility is U(X,Y) = X^a·Y^b, with budget constraint m = X + PyY (price of X normalized to 1). What is the optimal demand for good X?",
+    options: ["X = m·a/(a+b)", "X = m·b/(a+b)", "X = m/(a+b)", "X = m·(a+b)/a"],
+    correct: [0],
+    why: "This is a Cobb-Douglas demand: the optimal spending share on X is a/(a+b) of income (with Px=1), so X* = m·a/(a+b)." },
+
+  { tag: "Ex6 Q6.2 · 4. Semester", type: "mc", q: "Refer to the utility function and budget constraint in the previous question (U = X^a·Y^b, m = X + PyY). What is the optimal demand for good Y?",
+    options: ["Y = (m/Py)·b/(a+b)", "Y = (m/1)·b/(a+b)", "Y = (m/Py)·(1)/(a+b)", "Y = m·b/(a+b)"],
+    correct: [0],
+    why: "The optimal spending share on Y is b/(a+b) of income, and dividing that expenditure by Py gives the quantity: Y* = (m/Py)·b/(a+b)." },
+
+  { tag: "Ex6 Q6.3a · 4. Semester", type: "calc", q: "Given the demand functions X* = m·a/(a+b) and Y* = (m/Py)·b/(a+b), is X a normal or an inferior good?",
+    options: ["Normal good", "Inferior good"],
+    correct: [0],
+    why: "X* rises linearly with income m (holding prices fixed), so demand for X increases as income rises — the definition of a normal good." },
+
+  { tag: "Ex6 Q6.3b · 4. Semester", type: "calc", q: "Given the demand functions X* = m·a/(a+b) and Y* = (m/Py)·b/(a+b), is Y a normal or an inferior good?",
+    options: ["Normal good", "Inferior good"],
+    correct: [0],
+    why: "Y* also rises linearly with income m (holding prices fixed), so demand for Y increases as income rises — Y is a normal good too." },
+
+  { tag: "Ex6 Q6.4 · 4. Semester", type: "tf", q: "A household's utility is U(X,Y) = 2X + Y, and the budget constraint is 10 = 2X + Y (so Px=2, Py=1, m=10). Which consumption bundle(s) are feasible and optimal? (select all that apply)",
+    options: ["X=0, Y=10", "X=5, Y=0", "X=1, Y=8", "X=3, Y=2"],
+    correct: [0, 1, 2],
+    why: "Since the utility function and the budget line have the same slope (both goods give the same marginal utility per dollar), every bundle that exactly exhausts the budget is equally optimal. (0,10), (5,0) and (1,8) are all exactly on the budget line; (3,2) only costs 2×3+2=8 < 10, so it doesn't use up the full budget and is not optimal." },
+
+  { tag: "Ex6 Q6.5 · 4. Semester", type: "mc", q: "Same utility function U(X,Y) = 2X + Y as before, but now Px = 2 and Py = 2 (budget 10 = 2X + 2Y). Which consumption bundle is feasible and optimal?",
+    options: ["X=0, Y=10", "X=5, Y=0", "X=1, Y=8", "X=3, Y=2"],
+    correct: [1],
+    why: "With Px=2 and Py=2, good X now gives twice the utility per dollar as Y (marginal utility 2 for X vs. 1 for Y, at equal prices), so the consumer optimally spends the entire budget on X alone: X=5, Y=0." },
+
+  { tag: "Ex7 Q7.1 · 4. Semester", type: "tf", q: "A price taker can be: (select all that apply)",
+    options: ["A firm that accepts different prices from different customers.", "A consumer who accepts different prices from different firms.", "A perfectly competitive firm.", "A firm that cannot influence the market price."],
+    correct: [2, 3],
+    why: "A price taker simply accepts the single going market price because it (or they) individually cannot influence it — this describes a perfectly competitive firm, which by definition cannot affect the market price." },
+
+  { tag: "Ex7 Q7.2 · 4. Semester", type: "mc", q: "Which of the following is a key assumption of a perfectly competitive market?",
+    options: ["Firms can influence market price.", "Commodities have few sellers.", "It is difficult for new sellers to enter the market.", "Each seller has a very small share of the market.", "Homogeneous products."],
+    correct: [4],
+    why: "A key assumption of perfect competition is that all firms sell a homogeneous (undifferentiated) product, so consumers choose purely on price." },
+
+  { tag: "Ex7 Q7.3 · 4. Semester", type: "mc", q: "A firm maximizes profit by operating at the level of output where:",
+    options: ["Average revenue equals average cost.", "Average revenue equals average variable cost.", "Total costs are minimized.", "Marginal revenue equals marginal cost.", "Marginal revenue exceeds marginal cost by the greatest amount."],
+    correct: [3],
+    why: "Profit π(q) = R(q) − C(q) is maximized where its derivative is zero: MR(q) = MC(q)." },
+
+  { tag: "Ex7 Q7.5 · 4. Semester", type: "mc", q: "Because of the relationship between a perfectly competitive firm's demand curve and its marginal revenue curve, the profit-maximization condition for the firm can be written as:",
+    options: ["P = MR.", "P = AVC.", "AR = MR.", "P = MC.", "P = AC."],
+    correct: [3],
+    why: "A perfectly competitive firm faces a perfectly elastic (horizontal) demand curve, along which price, average revenue and marginal revenue all coincide, so the general MR=MC condition becomes P=MC." },
+
+  { tag: "Ex7 Q7.6 · 4. Semester", type: "tf", q: "Assume C(q) is weakly convex, R(q) is weakly concave, and both C(q) and MC(q) are always weakly positive. Marginal profit is strictly negative when: (select all that apply)",
+    options: ["Marginal revenue is strictly negative.", "Total cost exceeds total revenue.", "Output exceeds the profit-maximizing level.", "Profit is negative."],
+    correct: [0, 2],
+    why: "Marginal profit = MR(q) − MC(q). If MR is strictly negative while MC≥0, marginal profit is automatically negative. Also, with MR decreasing and MC increasing, marginal profit is negative for any output beyond the profit-maximizing level q* (where MC=MR). Total or marginal profit being negative overall doesn't by itself pin down the sign of marginal profit at the margin." },
+
+  { tag: "Ex7 Q7.13i · 4. Semester", type: "mc", q: "A firm's production function is Y = A·L^a·K^b (A,L,K,a,b > 0), operating in the long run under perfect competition, with wage w and capital cost r. What is the optimal combination of inputs (L in terms of K)?",
+    options: ["L = ar·K / (bw)", "L = br·K / (aw)", "L = aw·K / (br)", "L = wr·K / (ab)"],
+    correct: [0],
+    why: "Cost minimization requires MRTS = MPL/MPK = w/r. Computing MRTS for this Cobb-Douglas function and setting it equal to w/r and solving for L gives L = (ar/bw)·K." },
+
+  { tag: "Ex7 Q7.13ii · 4. Semester", type: "mc", q: "For the same setup (Y = A·L^a·K^b, optimal L = (ar/bw)·K), what is the profit-maximizing output Y as a function of capital K?",
+    options: ["Y = A(ar/bw)^a · K^(a+b)", "Y = A(br/aw)^a · K^(a+b)", "Y = A(aw/br)^a · K^(a+b)", "Y = A(wr/ab)^a · K^(a+b)"],
+    correct: [0],
+    why: "Substituting L = (ar/bw)·K into Y = A·L^a·K^b gives Y = A·(ar/bw)^a·K^a·K^b = A(ar/bw)^a·K^(a+b)." },
+
+  { tag: "Ex7 Q7.13iii · 4. Semester", type: "mc", q: "With cost function C(L,K) = wL + rK and optimal L = (ar/bw)·K, what is the cost function expressed only in terms of capital K?",
+    options: ["C(K) = r·(a+b)/b · K", "C(K) = r·(a+b)/a · K", "C(K) = r(1 + (aw/br)^2)·K", "C(K) = w·(a+b)/b · K"],
+    correct: [0],
+    why: "Substituting L = (ar/bw)·K into C = wL + rK gives C = w(ar/bw)K + rK = (ar/b)K + rK = r·(a+b)/b · K." },
+
+  { tag: "Ex7 Q7.15a · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the short run, P ≥ AVC always applies.",
+    options: ["True", "False"],
+    correct: [0],
+    why: "If price didn't even cover AVC, it would always be more profitable to shut down (q=0) in the short run, contradicting the assumption that the firm produces a positive amount." },
+
+  { tag: "Ex7 Q7.15b · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the long run, firms always make positive economic profit.",
+    options: ["True", "False"],
+    correct: [1],
+    why: "In a perfectly competitive market, free entry drives long-run economic profits to exactly zero, not a positive amount." },
+
+  { tag: "Ex7 Q7.15c · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the short run, firms always make economic profit if P > AVC.",
+    options: ["True", "False"],
+    correct: [1],
+    why: "Firms make economic profit in the short run only if P exceeds average TOTAL cost (ATC), not merely average variable cost — a firm with P between AVC and ATC still produces but makes a loss." },
+
+  { tag: "Ex7 Q7.15d · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the long run, P ≥ ATC always applies.",
+    options: ["True", "False"],
+    correct: [0],
+    why: "Since firms can always avoid fixed costs by exiting in the long run, any firm remaining in the market must have price at least covering ATC; if P > ATC, entry of new firms pushes P back down to ATC." },
+
+  { tag: "Ex7 Q7.15e · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the short run, MC(q) = MR(q) and MR−MC is decreasing in q, always applies at the firm's chosen output.",
+    options: ["True", "False"],
+    correct: [0],
+    why: "This is exactly the short-run profit-maximization condition (first-order condition plus the standard second-order condition for a maximum)." },
+
+  { tag: "Ex7 Q7.15f · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the long run, ATC > AVC applies, and in the short run ATC = AVC applies.",
+    options: ["True", "False"],
+    correct: [1],
+    why: "It's the other way around: with positive fixed costs in the short run, ATC > AVC there, while in the long run (no fixed costs assumed) ATC = AVC." },
+
+  { tag: "Ex7 Q7.15g · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the short run, firms always make economic profit if P > ATC.",
+    options: ["True", "False"],
+    correct: [0],
+    why: "In the short run price is fixed and exogenous to the firm, so if P exceeds ATC at the chosen output, the firm necessarily earns positive economic profit." },
+
+  { tag: "Ex7 Q7.15h · 4. Semester", type: "tf", q: "Assume perfect competition, no fixed costs in the long run, and that firms produce a positive amount in both the short and long run. In the short run, P ≥ ATC always applies.",
+    options: ["True", "False"],
+    correct: [1],
+    why: "In the short run firms can make positive (P>ATC), negative (P<ATC) or zero (P=ATC=MC) profit — price is not guaranteed to cover ATC." },
+
+  { tag: "Ex8 Q8.1 · 4. Semester", type: "mc", q: "Which of the following is NOT true for a monopolist firm?",
+    options: ["A monopolist firm is the sole producer in the market.", "The optimal price a monopolist should charge is determined from the demand curve for its product.", "A monopolist can charge as high a price as it likes and people will still buy its product.", "The demand curve for a monopolist's product is downward sloping."],
+    correct: [2],
+    why: "A monopolist is still bound by consumers' reservation prices and the shape of the demand curve — it cannot charge an arbitrarily high price and still sell the same quantity." },
+
+  { tag: "Ex8 Q8.2 · 4. Semester", type: "mc", q: "Compared to the equilibrium price and quantity in a competitive market, a monopolist will charge a ___ price and sell a ___ quantity.",
+    options: ["Higher; larger", "Lower; larger", "Higher; smaller", "Lower; smaller"],
+    correct: [2],
+    why: "A monopolist sets MR=MC and, facing a downward-sloping demand curve, charges a markup over marginal cost — resulting in a higher price and smaller quantity than the competitive outcome (P=MC)." },
+
+  { tag: "Ex8 Q8.4 · 4. Semester", type: "mc", q: "The monopolist has no supply curve because:",
+    options: ["The quantity supplied at any particular price depends on the monopolist's demand curve.", "The monopolist's marginal cost curve changes considerably over time.", "There is a single seller in the market.", "Although there is only a single seller at the current price, it is impossible to know how many sellers would be in the market at higher prices."],
+    correct: [0],
+    why: "A supply curve shows quantity supplied as a function of price alone; but a monopolist (a price-setter) chooses its quantity based on where MR=MC, and MR itself depends on the whole demand curve it faces — not on price alone." },
+
+  { tag: "Ex8 Q8.5 · 4. Semester", type: "calc", q: "Demand for concert tickets is Q = 120,000 − 2,000P, with marginal revenue MR = 60 − 0.001Q. The stadium holds 60,000 people; marginal cost per attendee is essentially zero up to 60,000, infinite beyond. What are the profit-maximizing number of tickets sold and the ticket price?",
+    options: ["0, $60", "20,000, $50", "40,000, $40", "60,000, $30", "80,000, $20"],
+    correct: [3],
+    why: "Setting MC=0=MR=60−0.001Q gives Q*=60,000 — exactly the capacity limit — which also satisfies the capacity constraint. At Q=60,000, the price from the demand curve is P=$30." },
+
+  { tag: "Ex8 Q8.6 · 4. Semester", type: "mc", q: "The ___ elastic a firm's demand curve, the greater its ___.",
+    options: ["Less; monopoly power", "Less; output", "More; monopoly power", "More; costs"],
+    correct: [0],
+    why: "Monopoly pricing follows P = MC/(1+1/ED): the less elastic the demand (consumers react little to price), the larger the markup over marginal cost — i.e. the greater the monopoly power." },
+
+  { tag: "Ex8 Q8.7 · 4. Semester", type: "mc", q: "Suppose the competitive market for rice in Japan was suddenly monopolized. The effect of such a change would be:",
+    options: ["To decrease the price of rice to the Japanese people.", "To decrease the consumer surplus of Japanese rice consumers.", "To decrease the producer surplus of Japanese rice producers.", "A welfare gain for the Japanese people.", "To increase the consumption of rice by the Japanese people."],
+    correct: [1],
+    why: "Monopolization raises the price above marginal cost, shrinking the consumer surplus triangle below the demand curve; producer surplus actually rises, and overall welfare falls due to deadweight loss." },
+
+  { tag: "Ex8 Q8.8 · 4. Semester", type: "mc", q: "The monopolist that maximizes profit:",
+    options: ["Imposes a cost on society because the selling price is above marginal cost.", "Imposes a cost on society because the selling price is equal to marginal cost.", "Does not impose a cost on society because the selling price is above marginal cost.", "Does not impose a cost on society because price is equal to marginal cost."],
+    correct: [0],
+    why: "Because P > MC at the monopoly's profit-maximizing output, output is restricted below the efficient level, creating a deadweight loss for society." },
+
+  { tag: "Ex8 Q8.14 · 4. Semester", type: "mc", q: "A tennis pro charges $15/hour for lessons for children and $30/hour for lessons for adults. The tennis pro is practicing:",
+    options: ["First-degree price discrimination.", "Second-degree price discrimination.", "Third-degree price discrimination.", "Fourth-degree price discrimination.", "Fifth-degree price discrimination."],
+    correct: [2],
+    why: "Third-degree price discrimination divides consumers into separate groups (here, children vs. adults) with different demand curves and charges each group a different price." },
+
+  { tag: "Ex8 Q8.15 · 4. Semester", type: "tf", q: "Club Med offers vacation packages at a lower price in the winter ('off season') than in the summer. This practice is an example of: (select all that apply)",
+    options: ["Peak-load pricing.", "Intertemporal price discrimination.", "Two-part tariff.", "Bundling."],
+    correct: [0, 1],
+    why: "Charging different prices across time periods where marginal revenue differs by period (here, peak summer vs. off-peak winter) is both peak-load pricing and a form of intertemporal price discrimination." },
+
+  { tag: "Ex8 Q8.16 · 4. Semester", type: "mc", q: "Automobile manufacturers sell new models at full retail price for the first few years, then offer rebates afterward, with constant marginal cost across time. Which statement is true?",
+    options: ["The firms practice peak-load pricing by charging a higher price in the initial sales period.", "Early buyers have higher reservation prices, and manufacturers maximize profits by charging these buyers a higher price.", "The marginal revenue from buyers after the initial sales period must be lower than from early buyers.", "To maximize profits, the firms equate buyers' reservation prices across time."],
+    correct: [1],
+    why: "This is intertemporal price discrimination based on differing willingness to pay: early adopters have higher reservation prices and are charged more, while later buyers (with lower reservation prices) get discounts." },
+
+  { tag: "Ex8 Q8.17 · 4. Semester", type: "mc", q: "A firm has two customers with non-identical demands and constant marginal cost. At any positive price, consumer surplus satisfies CS2 ≥ CS1. What is the optimal two-part tariff?",
+    options: ["The firm sets price equal to MC and the optimal tariff equals CS2.", "The firm sets price equal to MC and the optimal tariff equals CS1.", "The firm sets price equal to MC and the optimal tariff equals zero.", "The optimal price is greater than MC and the optimal tariff equals CS1."],
+    correct: [3],
+    why: "With non-identical consumers, the firm's optimal per-unit price exceeds MC, and the entry fee (tariff) is set to the lower consumer's surplus (CS1), the maximum both customers are still willing to pay to join." },
+
+  { tag: "Ex8 Q8.18 · 4. Semester", type: "tf", q: "Bundling products makes sense for the seller when: (select all that apply)",
+    options: ["Consumers have heterogeneous demands.", "The products are complementary in nature.", "Firms cannot price discriminate."],
+    correct: [0, 2],
+    why: "Bundling is a substitute strategy for price discrimination when consumers value the bundled goods differently (heterogeneous demands) and the firm cannot directly price-discriminate between them; the goods being complements isn't the key driver." },
+
+  { tag: "Ex8 Q8.19 · 4. Semester", type: "tf", q: "Which statement(s) is (are) a condition for a natural monopoly? (select all that apply)",
+    options: ["High fixed costs and relatively low marginal costs.", "Increasing returns to scale.", "Decreasing average costs.", "Constant returns to scale without fixed costs.", "Low fixed costs and relatively high marginal costs."],
+    correct: [0, 1, 2],
+    why: "A natural monopoly arises from large fixed costs and low marginal costs, which together produce increasing returns to scale and average costs that keep falling as output grows — so one firm can supply the whole market most cheaply." },
+
+  { tag: "Ex9 Q9.1 · 4. Semester", type: "mc", q: "Which of the following is true for both perfect and monopolistic competition?",
+    options: ["Firms produce a differentiated product.", "Firms face a downward sloping demand curve.", "Firms produce a homogeneous product.", "There is freedom of entry and exit in the long run."],
+    correct: [3],
+    why: "Free entry and exit is common to both market structures; differentiated products and downward-sloping demand are specific to monopolistic competition, while a homogeneous product is specific to perfect competition." },
+
+  { tag: "Ex9 Q9.2 · 4. Semester", type: "mc", q: "Which of the following is true for both perfectly competitive and monopolistically competitive firms in the long run?",
+    options: ["P = MC.", "MC = ATC.", "P > MR.", "Profit equals zero."],
+    correct: [3],
+    why: "Free entry drives long-run economic profit to zero in both market structures, even though monopolistically competitive firms retain some market power (P>MC there, unlike in perfect competition)." },
+
+  { tag: "Ex9 Q9.3 · 4. Semester", type: "tf", q: "Although firms earn zero profits in the long run, why is the outcome from monopolistic competition considered inefficient? (select all that apply)",
+    options: ["Price exceeds marginal cost.", "Quantity is lower than the perfectly competitive outcome.", "Goods are not identical.", "High substitutability among products."],
+    correct: [0, 1],
+    why: "Monopolistically competitive firms face downward-sloping demand and set P above MC, producing less than the efficient (perfectly competitive) quantity — creating a deadweight loss." },
+
+  { tag: "Ex9 Q9.4 · 4. Semester", type: "mc", q: "What condition may provide for a relatively small degree of inefficiency under monopolistic competition?",
+    options: ["There is a single seller and no product differentiation.", "The marginal cost of production is less than the market price.", "The demand curve is relatively elastic, so price is near the long-run minimum average cost.", "There is only one buyer in the market."],
+    correct: [2],
+    why: "The more elastic the firm's demand curve, the closer its price sits to marginal cost (and to the minimum of long-run average cost), shrinking the inefficiency of monopolistic competition." },
+
+  { tag: "Ex9 Q9.5 · 4. Semester", type: "mc", q: "The market structure in which there is interdependence among firms is:",
+    options: ["Monopolistic competition.", "Oligopoly.", "Perfect competition.", "Monopoly."],
+    correct: [1],
+    why: "In an oligopoly, a small number of firms are large enough that each firm's actions directly affect its rivals, creating strategic interdependence — unlike monopoly (no rivals) or perfect/monopolistic competition (each firm too small to matter to others)." },
+
+  { tag: "Ex9 Q9.6 · 4. Semester", type: "mc", q: "In the Cournot duopoly model, each firm assumes that:",
+    options: ["Rivals will match price cuts but not match price increases.", "Rivals will match all reasonable price changes.", "The price of its rival is fixed.", "The output level of its rival is fixed."],
+    correct: [3],
+    why: "In Cournot competition, firms simultaneously choose quantities, each treating the other's chosen output level as fixed when deciding its own best response." },
+
+  { tag: "Ex9 Q9.7 · 4. Semester", type: "calc", q: "In a Cournot duopoly, Firm 1's reaction function is Q1 = 50 − 0.5Q2, and Firm 2's is Q2 = 75 − 0.75Q1. What is the Cournot equilibrium?",
+    options: ["Q1 = 20 and Q2 = 60", "Q1 = 20 and Q2 = 20", "Q1 = 60 and Q2 = 60", "Q1 = 60 and Q2 = 20"],
+    correct: [0],
+    why: "Rewriting Firm 1's reaction function as Q2 = 100−2Q1 and setting it equal to Firm 2's function: 100−2Q1 = 75−0.75Q1 ⇒ Q1 = 20, so Q2 = 75−0.75(20) = 60." },
+
+  { tag: "Ex9 Q9.8 · 4. Semester", type: "mc", q: "What is one difference between the Cournot and Stackelberg models?",
+    options: ["In Cournot, both firms make output decisions simultaneously; in Stackelberg, one firm sets its output level first.", "In Stackelberg, both firms make output decisions simultaneously, and in Cournot, one firm sets its output first.", "In Cournot, a firm has the opportunity to react to its rival.", "Profits are zero in Cournot and positive in Stackelberg."],
+    correct: [0],
+    why: "The defining difference is timing: Cournot firms choose quantities simultaneously, while in Stackelberg one firm (the leader) commits to its output first and the other (the follower) reacts." },
+
+  { tag: "Ex9 Q9.10 · 4. Semester", type: "tf", q: "Which statements are correct? (select all that apply)",
+    options: ["An equilibrium is a Nash equilibrium if one player can increase its profits by changing only its own strategy.", "An equilibrium is a Nash equilibrium if no player can increase their own profit without decreasing the profit of the others.", "An equilibrium is a Nash equilibrium if the price (or action) of a player is optimal given the offered price (or action) of the other players.", "In a Stackelberg duopoly, the profit of the leader is always at least as high as its profit in a Cournot duopoly.", "In a Cournot duopoly, firms sell their products according to P = MC."],
+    correct: [2, 3],
+    why: "A Nash equilibrium requires every player's strategy to be a best response to the others' (option C), and the Stackelberg leader can always replicate its Cournot quantity, so its Stackelberg profit is at least as high (option D). The first two mis-define Nash equilibrium, and Cournot firms set P above MC, not equal to it." },
+
+  { tag: "Ex9 Q9.11 · 4. Semester", type: "mc", q: "Which oligopoly model(s) have the same results as the competitive model?",
+    options: ["Cournot", "Bertrand", "Stackelberg", "Both Cournot and Stackelberg"],
+    correct: [1],
+    why: "In the Bertrand model with homogeneous products, firms undercut each other down to marginal cost, reproducing the perfectly competitive outcome and earning zero profit." },
+
+  { tag: "Ex9 Q9.12 · 4. Semester", type: "tf", q: "In the Bertrand model with homogeneous products: (select all that apply)",
+    options: ["The firm that sets the lower price will capture all of the market.", "The Nash equilibrium is the competitive outcome.", "Both firms set price equal to marginal cost.", "The outcome is inconclusive."],
+    correct: [0, 1, 2],
+    why: "With homogeneous goods, whichever firm prices lower wins the whole market, which drives both firms to undercut each other all the way down to marginal cost — exactly reproducing the competitive outcome." },
+
+  { tag: "Ex9 Q9.13 · 4. Semester", type: "mc", q: "Relative to the Nash equilibrium in the Cournot model, the Nash equilibrium in the Bertrand model with homogeneous products:",
+    options: ["Results in the same output but a higher price.", "Results in the same output but a lower price.", "Results in a larger output at a lower price.", "Results in a smaller output at a higher price."],
+    correct: [2],
+    why: "Bertrand competition drives price down to marginal cost (the competitive outcome), which involves a larger output sold at a lower price than the Cournot outcome, where firms retain some market power." },
+
+  { tag: "Ex9 Q9.15 · 4. Semester", type: "mc", q: "Why are many oligopolistic market outcomes conveniently described by a Prisoners' Dilemma?",
+    options: ["The firms can always achieve the outcome that maximizes joint outcomes.", "The firms could do better than the Nash equilibrium if they collude.", "The outcome of a Prisoners' Dilemma is always efficient.", "The outcome of a Prisoners' Dilemma is always identical to the perfectly competitive outcome."],
+    correct: [1],
+    why: "Just as in the Prisoners' Dilemma, each firm's individually rational (dominant) strategy leads to a Nash equilibrium that is worse for both than if they had cooperated (colluded) instead." },
+
+  { tag: "Ex9 Q9.16 · 4. Semester", type: "calc", q: "Two firms, A and B, choose to either 'cut' prices or 'collude' (keep the collusive price). Payoffs (profit in millions, A's payoff first): both cut = (6,6); A cuts & B colludes = (24,8); A colludes & B cuts = (8,24); both collude = (12,12). What is the Nash equilibrium for this game?",
+    options: ["Both firms cut prices.", "Both firms collude.", "There are two Nash equilibria: A cuts and B colludes, or A colludes and B cuts.", "There are no Nash equilibria in this game."],
+    correct: [2],
+    why: "If A cuts, B's best response is to collude (8>6); given that, A's best response is to cut (24>12) — consistent, a Nash equilibrium. By symmetry, 'A colludes, B cuts' is also a Nash equilibrium. Neither 'both cut' nor 'both collude' is stable, since either firm could unilaterally improve its payoff by switching." },
+
+  { tag: "Ex10 Q10.1 · 4. Semester", type: "mc", q: "A Nash equilibrium occurs when:",
+    options: ["Each firm is doing the best it can, given its opponents' actions.", "Each firm chooses the strategy that maximizes its minimum gain.", "A player can choose a strategy that is optimal regardless of its rivals' actions.", "There is no dominant firm in a market."],
+    correct: [0],
+    why: "A Nash equilibrium is a set of strategies where each player's choice is a best response to what the others are doing — no one wants to unilaterally deviate." },
+
+  { tag: "Ex10 Q10.2 · 4. Semester", type: "mc", q: "Nash equilibria are stable because:",
+    options: ["They involve dominant strategies.", "They involve constant-sum games.", "They occur in noncooperative games.", "Once the strategies are chosen, no players have an incentive to negotiate jointly to change them.", "Once the strategies are chosen, no player has an incentive to deviate unilaterally from them."],
+    correct: [4],
+    why: "Stability comes from the fact that, once at a Nash equilibrium, no individual player can improve its own payoff by unilaterally switching strategies." },
+
+  { tag: "Ex10 Q10.3 · 4. Semester", type: "calc", q: "Two political candidates choose low/medium/high ad spending; payoffs (share of popular vote, A's share first) are: (low,low)=(50,50), (low,med)=(40,60), (low,high)=(20,80), (med,low)=(60,40), (med,med)=(50,50), (med,high)=(35,65), (high,low)=(80,20), (high,med)=(65,35), (high,high)=(50,50). With simultaneous moves, what is the Nash equilibrium?",
+    options: ["Neither candidate has a dominant strategy, but the Nash equilibrium occurs where both candidates use medium spending.", "Candidate A's dominant strategy is high, Candidate B's dominant strategy is high, and this is the Nash equilibrium.", "Neither candidate has a dominant strategy, but the Nash equilibrium occurs where both candidates use high spending.", "There is no Nash equilibrium (in pure strategies) for this simultaneous game."],
+    correct: [1],
+    why: "Checking each candidate's best response to every possible choice of the other shows 'high' always gives the highest payoff regardless of what the rival does — high spending is a dominant strategy for both, and since both play it, it is also the Nash equilibrium." },
+
+  { tag: "Ex10 Q10.4 · 4. Semester", type: "calc", q: "Same game as before (ad-spending payoff matrix for two candidates), but now Candidate A moves first. What is the Nash equilibrium of this sequential game?",
+    options: ["The Nash equilibrium occurs where both candidates use medium spending.", "Candidate A's strategy is low, and Candidate B responds with a high ad campaign.", "The Nash equilibrium for the sequential and simultaneous versions of the game are identical.", "There is no Nash equilibrium (in pure strategies) for this sequential game."],
+    correct: [2],
+    why: "Since both players already have a dominant strategy (high) in the simultaneous game, moving first gives Candidate A no new advantage — the outcome is identical whether the game is played simultaneously or sequentially." },
+
+  { tag: "Ex10 Q10.5 · 4. Semester", type: "calc", q: "Two firms choose low/medium/high output; payoffs (Firm 1's first) are: (low,low)=(150,150), (low,med)=(100,160), (low,high)=(75,100), (med,low)=(160,100), (med,med)=(110,110), (med,high)=(50,75), (high,low)=(100,75), (high,med)=(75,50), (high,high)=(0,0). What is the outcome if both firms use maximin strategies?",
+    options: ["Both firms choose low output levels.", "Both firms choose medium output levels.", "There is no clear outcome under a maximin strategy for both firms.", "There are two possible maximin outcomes — Firm 1 medium/Firm 2 low, or Firm 1 low/Firm 2 medium."],
+    correct: [0],
+    why: "A maximin strategy maximizes the worst-case payoff. Choosing 'low' guarantees each firm at least 75 regardless of the rival's choice, which is better than the worst case under 'medium' (50) or 'high' (0), so both firms choose low output under maximin reasoning — even though the Nash equilibrium (both medium, 110 each) is actually better for both." },
+
+  { tag: "Ex10 Q10.6 · 4. Semester", type: "calc", q: "Same output-choice game as before (Firm 2's first-mover payoffs: low/med/high). What is Firm 2's first-mover advantage in a sequential game relative to the simultaneous (Cournot) game?",
+    options: ["Zero", "40", "50", "110"],
+    correct: [0],
+    why: "Even moving first, Firm 2 anticipates that choosing 'low' would prompt Firm 1 to respond with 'medium' (leaving Firm 2 with only 100), so Firm 2 still chooses 'medium' just as in the simultaneous game — getting the same payoff of 110 either way, i.e. zero first-mover advantage." },
+
+];
+
+const QUESTIONS_MGMT = [...QUESTIONS_MGMT_EXAM, ...QUESTIONS_MGMT_EXERCISES];
+
 /* ── Subjects ── */
 const SUBJECTS = [
   { id: 'mgmt', name: 'Managerial Economics', questions: QUESTIONS_MGMT },
@@ -2092,7 +2888,9 @@ const SEMESTERS = [
 ];
 const ALL_SUBJECTS = [...SUBJECTS, ...SEMESTERS.flatMap(s => s.subjects)];
 const TYPE_LABELS = { tf: 'True/False', mc: 'Multiple Choice', calc: 'Calculating', other: 'Other' };
-const EXAM_LABELS = { '23W': 'Winter 2023', '24W': 'Winter 2024', '25W': 'Winter 2025' };
+const EXAM_LABELS = { '23W': 'Winter 2023', '24W': 'Winter 2024', '25W': 'Winter 2025',
+  Ex1: 'Exercise 1', Ex2: 'Exercise 2', Ex3: 'Exercise 3', Ex4: 'Exercise 4', Ex5: 'Exercise 5',
+  Ex6: 'Exercise 6', Ex7: 'Exercise 7', Ex8: 'Exercise 8', Ex9: 'Exercise 9', Ex10: 'Exercise 10' };
 let QUESTIONS = [];
 let SUBJECT = null;
 
@@ -2105,7 +2903,7 @@ function poolRemove(qi) { const k = wrongPool.indexOf(qi); if (k > -1) { wrongPo
 
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const chapOf = i => QUESTIONS[i].tag.split(' · ')[1];
-const examOf = i => { const m = QUESTIONS[i].tag.match(/^(\d\dW)\b/); return m ? m[1] : null; };
+const examOf = i => { const m = QUESTIONS[i].tag.match(/^(\d\dW|Ex\d+)\b/); return m ? m[1] : null; };
 
 function startGame(m, chap) {
 mode = m;
@@ -2194,7 +2992,10 @@ typeSection.style.display = 'none';
 const examSection = document.getElementById('examsection');
 const examGrid = document.getElementById('examgrid');
 examGrid.innerHTML = '';
-const exams = [...new Set(QUESTIONS.map((_, i) => examOf(i)).filter(Boolean))].sort();
+const exams = [...new Set(QUESTIONS.map((_, i) => examOf(i)).filter(Boolean))].sort((a, b) => {
+  const n = s => s.startsWith('Ex') ? 1000 + parseInt(s.slice(2)) : parseInt(s);
+  return n(a) - n(b);
+});
 if (exams.length > 0) {
 for (const ex of exams) {
 const n = QUESTIONS.filter((_, i) => examOf(i) === ex).length;
