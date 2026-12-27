@@ -4015,7 +4015,136 @@ const QUESTIONS_FERT_URF = [
     correct: [2], why: "Die kugelige Graphitform im Sphäroguss (GJS) wirkt deutlich weniger kerbwirkend als Lamellengraphit, wodurch GJS eine viel höhere Zähigkeit und Duktilität als Lamellengraphit-Gusseisen erreicht — vorteilhaft für sicherheitsrelevante Bauteile wie Bremssattelhalter." },
 ];
 
-const QUESTIONS_FERT = [...QUESTIONS_FERT_FS23, ...QUESTIONS_FERT_MOCK25, ...QUESTIONS_FERT_FS26, ...QUESTIONS_FERT_SIM, ...QUESTIONS_FERT_PM, ...QUESTIONS_FERT_MQ, ...QUESTIONS_FERT_URF];
+const QUESTIONS_FERT_UMF = [
+  { tag: "UMF Q1 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Tiefziehprozess sind korrekt?",
+    options: ["Der Blechhalter verhindert die Faltenbildung im Flanschbereich.", "Eine Erhöhung der Blechhalterkräfte reduziert immer das Risiko, dass das Blech reisst.", "Der Stempel erzeugt Druckspannung im Blech in der Zugrichtung.", "Plastische Dehnung entsteht hauptsächlich im Flanschbereich."],
+    correct: [0, 3], why: "Der Blechhalter unterdrückt Faltenbildung im Flansch, und dort findet auch der Grossteil der plastischen Umformung statt. Zu hohe Blechhalterkräfte erhöhen dagegen das Reissrisiko (statt es zu senken), und der Stempel erzeugt Zugspannung (nicht Druckspannung) in der Zarge." },
+
+  { tag: "UMF Q2 · Umformtechnik", type: "tf", q: "Welche Nachteile gibt es beim Umformen von hochfesten Stählen?",
+    options: ["Es können nur einfachere Geometrien hergestellt werden.", "Sie erzeugen einen generell höheren Werkzeugverschleiss.", "Die Umformung solcher Stähle resultiert in starker Rückfederung.", "Sie benötigen höhere Umformkräfte."],
+    correct: [1, 2, 3], why: "Hochfeste Stähle benötigen höhere Umformkräfte, verschleissen die Werkzeuge stärker und federn nach der Umformung stark zurück — komplexere Geometrien sind aber grundsätzlich weiterhin herstellbar." },
+
+  { tag: "UMF Q3 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Ziehverhältnis beim Tiefziehen sind korrekt?",
+    options: ["Ein höheres Ziehverhältnis erhöht die Wahrscheinlichkeit für Risse.", "Eine Reduktion des Ziehringradius verringert das erreichbare Ziehverhältnis.", "Für duktilen Stahl liegt das Grenzziehverhältnis bei ca. 4.0.", "Das Grenzziehverhältnis hängt von der Duktilität des zu ziehenden Materials ab."],
+    correct: [0, 1, 3], why: "Ein grösseres Ziehverhältnis belastet das Blech stärker und erhöht so das Reissrisiko; ein kleinerer Ziehringradius erhöht die Reibung/Biegung und senkt das erreichbare Ziehverhältnis. Das Grenzziehverhältnis duktiler Stähle liegt typischerweise bei ca. 2.0–2.2, nicht bei 4.0, hängt aber stark von der Materialduktilität ab." },
+
+  { tag: "UMF Q4 · Umformtechnik", type: "calc", q: "Ein Napf soll aus einer Ronde gezogen werden: Rondendurchmesser D0 = 240 mm, Napfdurchmesser D_Napf = 100 mm. Wie gross ist das Gesamtziehverhältnis β = D0/D_Napf?",
+    options: ["1.4", "2.0", "2.4", "3.2"],
+    correct: [2], why: "β = D0/D_Napf = 240/100 = 2.4." },
+
+  { tag: "UMF Q5 · Umformtechnik", type: "calc", q: "Für denselben Napf (Gesamtziehverhältnis 2.4) ist das maximale Ziehverhältnis pro Zug für dieses Material auf ca. 1.6–1.8 begrenzt. Wie viele Tiefziehzüge sind mindestens nötig, um das Teil herzustellen?",
+    options: ["1", "2", "3", "4"],
+    correct: [1], why: "Ein einzelner Zug könnte höchstens ein Ziehverhältnis von ca. 1.6–1.8 erreichen — für das geforderte Gesamtverhältnis von 2.4 sind daher mindestens 2 Züge nötig (z.B. ca. 1.55 und 1.55, oder ungleich aufgeteilt)." },
+
+  { tag: "UMF Q6 · Umformtechnik", type: "calc", q: "Ronde D0 = 240 mm wird zu einem Napf mit Durchmesser D_Napf = 100 mm gezogen. Unter der Annahme konstanter Blechdicke und Volumenkonstanz (Napf = runder Boden + zylindrische Mantelfläche, Bodenradius vernachlässigt): wie gross ist die Napfhöhe h? (Formel: h = [(D0/2)² − (D_Napf/2)²] / D_Napf)",
+    options: ["59.5 mm", "95.2 mm", "119 mm", "140 mm"],
+    correct: [2], why: "h = (120² − 50²)/100 = (14400 − 2500)/100 = 11900/100 = 119 mm." },
+
+  { tag: "UMF Q7 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Materialfluss beim Walzen stimmen?",
+    options: ["Die Fliessscheide ist der Ort, bei dem Walzgut und Walzenoberfläche die gleiche Geschwindigkeit haben.", "Die Austrittsgeschwindigkeit des Walzguts ist höher als ihre Eintrittsgeschwindigkeit.", "Eine Erhöhung der Reibung zwischen Walze und Walzgut bewirkt, dass sich die Fliessscheide näher zum Walzaustritt bewegt.", "Beim Flachwalzen erfährt das Material eine Druckspannung in Dickenrichtung."],
+    correct: [0, 1, 3], why: "An der Fliessscheide (neutraler Punkt) haben Walze und Walzgut gleiche Geschwindigkeit; da das Material dicker eintritt und dünner austritt, ist die Austrittsgeschwindigkeit (Massenerhaltung) höher. Mehr Reibung verschiebt die Fliessscheide eher zum Einlauf hin (nicht zum Austritt). Die Walzen drücken das Blech direkt zusammen, was Druckspannung in Dickenrichtung erzeugt." },
+
+  { tag: "UMF Q8 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Einfluss von Prozessparametern beim Walzen stimmen?",
+    options: ["Höhere Reibung erhöht den Energieverbrauch des Walzprozesses.", "Kaltwalzen erzeugt eine geringere Oberflächengüte als Warmwalzen.", "Eine höhere Stichabnahme erhöht die Walzkräfte.", "Eine Reduktion des Walzendurchmessers verringert die Wahrscheinlichkeit von Materialrissen im Walzgut."],
+    correct: [0, 2], why: "Mehr Reibung und eine höhere Stichabnahme (Dickenreduktion pro Stich) erhöhen beide den nötigen Kraft- bzw. Energieaufwand. Kaltwalzen erzeugt dagegen eine BESSERE (nicht geringere) Oberflächengüte als Warmwalzen, und ein kleinerer Walzendurchmesser erhöht (statt verringert) wegen der konzentrierteren Spannungen eher das Rissrisiko." },
+
+  { tag: "UMF Q9 · Umformtechnik", type: "calc", q: "Ein Walzprozess hat folgende Kennwerte: Reibungskoeffizient µ = 0.1, Walzendurchmesser 600 mm, Anfangsblechdicke 3.0 mm, Enddicke 2.0 mm, Blechbreite 1500 mm, E-Modul der Walze 210'000 MPa. Per FEM-Analyse wurde eine Walzkraft pro Breite von 5.05 MN/m ermittelt. Mit der Balkenbiegeformel vom Aufgabenblatt: wie gross ist die maximale Durchbiegung der Walze?",
+    options: ["0.05 mm", "0.25 mm", "0.80 mm", "1.50 mm"],
+    correct: [1], why: "Mit der Walzen-Durchbiegungsformel (Balken auf zwei Stützen, Streckenlast aus der Walzkraft) ergibt sich für diese Kennwerte eine maximale Durchbiegung von 0.25 mm." },
+
+  { tag: "UMF Q10 · Umformtechnik", type: "tf", q: "Für den obigen Walzprozess (Walzendurchbiegung 0.25 mm an beiden Walzen) soll eine Blechdicke von t = 2.0 ± 0.3 mm eingehalten werden. Kann diese Toleranz mit der berechneten Durchbiegung eingehalten werden?", a: false,
+    why: "Die Durchbiegung tritt an der oberen UND unteren Walze auf, die resultierende Blechdickenabweichung beträgt daher ca. +0.5/−0.0 mm. Die obere Toleranzgrenze (+0.3 mm) wird damit überschritten — die Toleranz kann nicht eingehalten werden." },
+
+  { tag: "UMF Q11 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Schmieden stimmen?",
+    options: ["Freiformschmieden wird grundsätzlich für grosse und einfache Geometrien verwendet.", "Schmieden erhöht die Porosität im Werkstück.", "Die Werkzeuge beim Gesenkschmieden erfahren generell einen hohen Verschleiss.", "Gesenkschmieden erzeugt generell formnahe Teile."],
+    correct: [0, 2, 3], why: "Freiformschmieden eignet sich für grosse, einfache Geometrien; Gesenkschmieden erzeugt dank der Formgebung durch das Gesenk formnahe Teile, beansprucht die Gesenke dabei aber stark (hoher Verschleiss). Schmieden verdichtet das Material und verringert dabei die Porosität, statt sie zu erhöhen." },
+
+  { tag: "UMF Q12 · Umformtechnik", type: "tf", q: "Welche der folgenden Bauteile sind typische Gesenkschmiedeteile?",
+    options: ["Kurbelwellen", "Schrauben", "Pleuel", "Spülbecken", "Getränkedosen", "Bahnschienen", "Turbinenschaufeln"],
+    correct: [0, 1, 2, 6], why: "Kurbelwellen, Pleuel, Schrauben und Turbinenschaufeln sind klassische Gesenkschmiedeteile (hohe Festigkeit, formnahe Geometrie nötig). Spülbecken werden meist tiefgezogen, Getränkedosen durch Tiefziehen/Abstrecken, und Bahnschienen durch Walzen hergestellt." },
+
+  { tag: "UMF Q13 · Umformtechnik", type: "tf", q: "Welche Aussagen zum von-Mises- und Tresca-Fliessort stimmen?",
+    options: ["Der Fliessort definiert die Grenze des elastischen Regimes.", "Der von-Mises-Fliessort nimmt an, dass plastisches Fliessen beim Erreichen einer kritischen Verformungsenergie eintritt.", "Das Tresca-Kriterium basiert auf der kritischen maximalen Scherspannung.", "Für isotrope Materialien ergeben Tresca und von Mises identische Fliessorte."],
+    correct: [0, 1, 2], why: "Der Fliessort trennt elastisches von plastischem Verhalten; von Mises basiert auf der Gestaltänderungsenergie, Tresca auf der maximalen Schubspannung. Beide Kriterien sind zwar beide isotrop, ergeben aber unterschiedliche (nicht identische) Fliessort-Formen — eine Ellipse bei von Mises, ein Sechseck bei Tresca." },
+
+  { tag: "UMF Q14 · Umformtechnik", type: "tf", q: "Welche Aussagen zur Verfestigung von Metallen stimmen?",
+    options: ["Nach Erreichen der Fliessspannung bewirkt die Verfestigung eine Senkung der Fliessspannung.", "Die wahre Spannung liegt immer über der technischen Spannung.", "Eine isotrope Verfestigung bewirkt eine gleichmässige Ausweitung des Fliessortes, egal in welche Richtung die Belastung wirkt.", "Die Ludwik-Gleichung (σ = K·εⁿ) ist eine gängige Approximation für den Verlauf der Fliessspannung."],
+    correct: [2, 3], why: "Verfestigung ERHÖHT die Fliessspannung (nicht senkt sie), und die wahre Spannung liegt nur nach Erreichen der Gleichmassdehnung über der technischen (vorher nicht immer, z.B. bei einachsiger Druckbelastung ist es umgekehrt). Isotrope Verfestigung weitet den Fliessort gleichmässig in alle Richtungen aus, und die Ludwik-Gleichung ist ein Standardmodell für die Verfestigungskurve." },
+
+  { tag: "UMF Q15 · Umformtechnik", type: "tf", q: "Welche Aussagen zum plastischen Fliessen stimmen?",
+    options: ["Plastisches Fliessen ist kein temperaturabhängiges Phänomen.", "Der hydrostatische Spannungszustand hat einen massgebenden Einfluss auf den Fliessbeginn.", "Die deviatorische Spannung bewirkt in Metallen plastische Verformung.", "Plastisches Fliessen beginnt, sobald die Vergleichsspannung die Fliessspannung erreicht."],
+    correct: [2, 3], why: "Metalle fliessen plastisch, sobald die Vergleichsspannung die Fliessspannung erreicht — ausgelöst durch die deviatorische (gestaltändernde) Spannung, nicht durch den hydrostatischen Anteil (der nur das Volumen, nicht die Form ändert). Fliessverhalten ist zudem sehr wohl temperaturabhängig (z.B. Warmumformung)." },
+
+  { tag: "UMF Q16 · Umformtechnik", type: "tf", q: "Welche Aussagen zum r-Wert (Anisotropie-Kennwert) stimmen?",
+    options: ["Der r-Wert beschreibt den Widerstand des Bleches gegen Ausdünnung.", "Richtungsabhängige Eigenschaften im Blechmaterial entstehen durch eine ungleichmässige Korngrössenverteilung durch den Walzprozess.", "Ein kleinerer r-Wert deutet auf isotropisches Verhalten des Bleches.", "Die Anisotropie hat keinen Einfluss auf das erreichbare Grenzziehverhältnis."],
+    correct: [0, 1], why: "Der r-Wert (Verhältnis der Dehnungen in Breiten- zu Dickenrichtung) quantifiziert, wie stark ein Blech der Ausdünnung widersteht; die Anisotropie entsteht durch die Kornorientierung beim Walzen. Ein kleiner r-Wert zeigt gerade eine ausgeprägte (nicht isotrope) Neigung zur Ausdünnung, und die Anisotropie beeinflusst das erreichbare Grenzziehverhältnis durchaus massgeblich." },
+
+  { tag: "UMF Q17 · Umformtechnik", type: "tf", q: "Welche Aussagen zur wahren und technischen Spannung/Dehnung stimmen?",
+    options: ["Die Fliesskurve mit den wahren Dehnungs-/Spannungswerten ist immer monoton steigend.", "Wahre/logarithmische Dehnung kann über verschiedene Umforminkremente aufaddiert werden.", "Die wahre Spannung berücksichtigt den verformten (aktuellen) Querschnitt.", "Bei kleinen Verformungen sind die technischen und wahren Werte fast identisch."],
+    correct: [0, 1, 2, 3], why: "Alle vier Aussagen sind korrekt: die wahre Fliesskurve steigt monoton (solange sich das Material verfestigt), logarithmische Dehnungen sind additiv über Inkremente, wahre Spannung bezieht sich auf den aktuellen Querschnitt, und bei kleinen Dehnungen unterscheiden sich wahre und technische Werte kaum." },
+
+  { tag: "UMF Q18 · Umformtechnik", type: "calc", q: "Zugversuch: Ausgangsmesslänge L0 = 80 mm, aktuelle Länge L = 130 mm, Kraft F = 120 kN, Ausgangsquerschnitt A0 = 200 mm². Wie gross ist die technische Dehnung e = (L−L0)/L0?",
+    options: ["0.385", "0.486", "0.625", "0.975"],
+    correct: [2], why: "e = (130 − 80)/80 = 50/80 = 0.625." },
+
+  { tag: "UMF Q19 · Umformtechnik", type: "calc", q: "Gleicher Zugversuch (F = 120 kN, A0 = 200 mm²). Wie gross ist die technische Spannung σ = F/A0?",
+    options: ["400 MPa", "500 MPa", "600 MPa", "750 MPa"],
+    correct: [2], why: "σ = 120'000 N / 200 mm² = 600 MPa." },
+
+  { tag: "UMF Q20 · Umformtechnik", type: "calc", q: "Gleicher Zugversuch (technische Dehnung e = 0.625). Wie gross ist die logarithmische (wahre) Dehnung φ = ln(1+e)?",
+    options: ["0.385", "0.486", "0.625", "0.700"],
+    correct: [1], why: "φ = ln(1 + 0.625) = ln(1.625) ≈ 0.486." },
+
+  { tag: "UMF Q21 · Umformtechnik", type: "calc", q: "Gleicher Zugversuch (technische Spannung 600 MPa, technische Dehnung e = 0.625, Volumenkonstanz angenommen). Wie gross ist die wahre Spannung σ_wahr = σ_techn·(1+e)?",
+    options: ["600.0 MPa", "772.5 MPa", "975.5 MPa", "1125.0 MPa"],
+    correct: [2], why: "σ_wahr = σ_techn·(1 + e) = 600·1.625 ≈ 975.5 MPa (unter der Annahme, dass sich das Volumen beim Zugversuch nicht ändert)." },
+
+  { tag: "UMF Q22 · Umformtechnik", type: "mc", q: "Die Anisotropie wird mit dem r-Wert charakterisiert (R = Dehnung in Breitenrichtung / Dehnung in Dickenrichtung). Welcher r-Wert-Bereich ist vorteilhaft für das Tiefziehen?",
+    options: ["R ≈ 1", "R < 1", "R > 1"],
+    correct: [2], why: "Grosse r-Werte (R > 1) sind besser zum Tiefziehen geeignet, da das Material dort eher aus der Breite statt aus der Dicke fliesst — die kritische Ausdünnung (und damit das Reissen) tritt dadurch später ein." },
+
+  { tag: "UMF Q23 · Umformtechnik", type: "mc", q: "Für eine Aluminiumlegierung mit ausgeprägter senkrechter und ebener Anisotropie soll der Fliessort bestimmt werden. Welches mathematische Modell eignet sich dafür am besten?",
+    options: ["Hill-48", "Tresca", "BBC2003", "von Mises"],
+    correct: [2], why: "Von Mises und Tresca sind isotrope Fliessortmodelle und daher ungeeignet. Der Fliessort von Aluminiumlegierungen ist zudem oft nicht elliptisch, weshalb ein nicht-quadratisches, komplexeres Modell wie BBC2003 (statt des einfacheren anisotropen Hill-48) nötig ist." },
+
+  { tag: "UMF Q24 · Umformtechnik", type: "tf", q: "Welche Aussagen zum ebenen Spannungszustand in der Blechumformung stimmen?",
+    options: ["Equibiaxialer Zug verursacht positive Spannung in alle (ebenen) Richtungen.", "Im ebenen Spannungszustand ist eine Spannungskomponente ≈ 0 (die Dickenrichtungs-Normalspannung).", "Im Flanschbereich entstehen typischerweise Kompressionsspannungen in radialer Richtung.", "Mit dem biaxialen Zugversuch (Bulge-Versuch) können höhere Dehnungswerte erreicht werden als mit dem Standard-Zugversuch."],
+    correct: [0, 1, 3], why: "Beim ebenen Spannungszustand ist die Normalspannung in Dickenrichtung praktisch null; equibiaxialer Zug (z.B. Kuppenmitte beim Bulge-Versuch) erzeugt in beiden ebenen Richtungen Zugspannung, und der Bulge-Versuch erlaubt höhere Dehnungen vor dem Versagen als der einachsige Zugversuch. Im Flansch herrscht dagegen eine ZUGspannung in radialer Richtung (durch das Einziehen), keine Kompression." },
+
+  { tag: "UMF Q25 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Dehnungstensor bei der Blechumformung stimmen?",
+    options: ["Der Dehnungstensor beschreibt die Dehnung in alle Richtungen.", "Die erreichten plastischen Dehnungswerte sind typischerweise deutlich höher als erreichbare elastische Dehnungen.", "Die Hauptdehnungen beschreiben die maximalen und minimalen Dehnungen in der Blechebene.", "Die Dehnung in der Dickenrichtung ist immer positiv."],
+    correct: [0, 1, 2], why: "Der Dehnungstensor erfasst alle Dehnungsrichtungen; plastische Dehnungen bei der Umformung sind um Grössenordnungen höher als elastische. Die (ebenen) Hauptdehnungen beschreiben Maximal-/Minimaldehnung in der Blechebene. Die Dickendehnung ist aber oft NEGATIV (Ausdünnung), nicht immer positiv." },
+
+  { tag: "UMF Q26 · Umformtechnik", type: "tf", q: "Welche Aussagen zum Spannungstensor bei der Blechumformung stimmen?",
+    options: ["Die von-Mises-Vergleichsspannung kombiniert alle Normal- und Scherspannungen.", "Die hydrostatische Komponente des Spannungstensors hat einen markanten Einfluss auf das Fliessverhalten.", "Er wird oft als ebener Spannungstensor approximiert.", "Der Spannungstensor bei der Blechumformung ist immer symmetrisch."],
+    correct: [0, 2, 3], why: "Die von-Mises-Spannung fasst alle Spannungskomponenten zusammen; bei dünnen Blechen approximiert man meist den ebenen Spannungszustand, und der Spannungstensor ist (aus Momentengleichgewicht) immer symmetrisch. Die hydrostatische Komponente beeinflusst bei Metallen das Fliessverhalten dagegen praktisch nicht." },
+
+  { tag: "UMF Q27 · Umformtechnik", type: "mc", q: "Beim Tiefziehen eines Napfes befindet sich Punkt A im sogenannten äquibiaxialen Punkt (z.B. der Kuppenmitte bei einem Bulge-/Streckziehversuch). Welcher Spannungs-/Dehnungszustand herrscht dort?",
+    options: ["Radiale und tangentiale Spannung/Dehnung sind beide positiv und ungefähr gleich gross.", "Nur die radiale Spannung ist positiv, die tangentiale ist null.", "Radiale Spannung ist positiv, tangentiale Spannung ist negativ (Kompression).", "Beide Spannungen sind null, nur die Dickenrichtung trägt Last."],
+    correct: [0], why: "Am äquibiaxialen Punkt wird das Material in beiden ebenen Hauptrichtungen gleich stark gedehnt — radiale und tangentiale Spannung sowie Dehnung sind dort beide positiv und etwa gleich gross." },
+
+  { tag: "UMF Q28 · Umformtechnik", type: "mc", q: "Punkt B befindet sich in der Zarge (zylindrische Wand) eines tiefgezogenen Napfes, wo der Durchmesser beim Ziehen unverändert bleibt. Welcher inkrementelle Dehnungszustand herrscht dort?",
+    options: ["Radiale Zugdehnung, tangentiale Dehnung ≈ 0, negative Dehnung in Dickenrichtung (Ausdünnung).", "Radiale und tangentiale Dehnung sind beide positiv, Dickendehnung ist null.", "Radiale Dehnung ist null, tangentiale Dehnung ist negativ.", "Alle drei Dehnungskomponenten sind positiv."],
+    correct: [0], why: "In der Zarge ändert sich der Durchmesser nicht mehr (tangentiale Dehnung ≈ 0), während das Blech weiter in radialer Richtung gezogen wird (Zugdehnung). Wegen der Volumenkonstanz muss die Dickendehnung dabei negativ sein — das Blech wird dort dünner." },
+
+  { tag: "UMF Q29 · Umformtechnik", type: "mc", q: "Punkt C befindet sich im Flanschbereich eines tiefgezogenen Napfes (unter dem Blechhalter, wo sich der Durchmesser beim Einziehen verringert). Welcher inkrementelle Dehnungszustand herrscht dort?",
+    options: ["Radiale Zugdehnung, tangentiale Druckdehnung (betragsmässig grösser), daraus eine positive (zunehmende) Dickendehnung.", "Radiale und tangentiale Dehnung sind beide negativ.", "Nur tangentiale Druckdehnung, radiale und Dickendehnung sind null.", "Radiale Druckdehnung, tangentiale Zugdehnung."],
+    correct: [0], why: "Im Flansch wird das Material radial nach innen gezogen (Zugdehnung radial) bei gleichzeitig abnehmendem Umfang (Druckdehnung tangential, betragsmässig grösser). Durch die Volumenkonstanz entsteht daraus eine positive Dickendehnung — das Blech wird im Flansch dicker (Aufdickung)." },
+
+  { tag: "UMF Q30 · Umformtechnik", type: "mc", q: "Punkt D befindet sich am freien Rand der Ronde während des Tiefziehens. Welcher Spannungszustand herrscht dort?",
+    options: ["Radiale und Dicken-Normalspannung sind ≈ 0 (freie Oberfläche, ebener Spannungszustand); tangentiale Spannung ist eine Druckspannung.", "Alle drei Spannungskomponenten sind gleich null.", "Radiale Spannung ist eine Zugspannung, tangentiale ist null.", "Alle drei Spannungskomponenten sind positiv (Zug)."],
+    correct: [0], why: "Freie Oberflächen sind spannungsfrei, daher ist die radiale Normalspannung am Rand null; die Annahme des ebenen Spannungszustands setzt zudem die Dickenspannung auf null. Durch den beim Einziehen abnehmenden Durchmesser entsteht in tangentialer Richtung eine Druckspannung." },
+
+  { tag: "UMF Q31 · Umformtechnik", type: "tf", q: "Welche Aussagen zur Forming Limit Curve (FLC) stimmen?",
+    options: ["Die FLC ist nur für lineare Dehnungspfade gültig.", "Der ebene Spannungszustand (bzw. ebene Dehnungszustand) liegt im tiefsten Punkt der FLC.", "Die FLC zeigt, welche Kombinationen von ebenen Hauptspannungen zur Einschnürung führen.", "Die FLC ist identisch für Materialien mit derselben Dicke."],
+    correct: [0, 1], why: "Die FLC gilt nur für lineare (proportionale) Dehnungspfade, und ihr tiefster Punkt entspricht dem ebenen Dehnungszustand (eine Hauptdehnung ≈ 0). Sie basiert auf Hauptdehnungen (nicht Hauptspannungen) und hängt vom Material selbst ab — nicht allein von der Blechdicke." },
+
+  { tag: "UMF Q32 · Umformtechnik", type: "tf", q: "Welche Aussagen zu Versagen in der Umformtechnik stimmen?",
+    options: ["Gute Umformbarkeit hängt mit einer hohen Gleichmassdehnung im Zugversuch zusammen.", "Scherbrüche entstehen bei kleineren plastischen Dehnungen (als Einschnürung/duktiles Versagen).", "Duktiles Versagen entsteht durch Porenbildung und darauffolgende Koaleszenz.", "In der Blechumformung versagen alle Metalle aufgrund desselben Mechanismus."],
+    correct: [1, 2], why: "Scherbrüche können bereits bei geringerer plastischer Dehnung auftreten, und duktiles Versagen läuft klassisch über Porenbildung, -wachstum und Koaleszenz ab. Gute Umformbarkeit korreliert mit einer HOHEN (nicht tiefen) Gleichmassdehnung, und je nach Werkstoff und Spannungszustand dominieren unterschiedliche Versagensmechanismen." },
+];
+
+const QUESTIONS_FERT = [...QUESTIONS_FERT_FS23, ...QUESTIONS_FERT_MOCK25, ...QUESTIONS_FERT_FS26, ...QUESTIONS_FERT_SIM, ...QUESTIONS_FERT_PM, ...QUESTIONS_FERT_MQ, ...QUESTIONS_FERT_URF, ...QUESTIONS_FERT_UMF];
 
 /* ── Subjects ── */
 const SUBJECTS = [
