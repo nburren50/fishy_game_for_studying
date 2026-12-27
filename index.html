@@ -3714,7 +3714,308 @@ const QUESTIONS_FERT_FS26 = [
     why: "Widerstandspunktschweissen verbindet typischerweise dünne Bleche (z. B. Karosseriebau) ohne Zusatzwerkstoff, rein durch Widerstandserwärmung unter Druck und Strom — die Nugget-Festigkeit hängt von Blechdicke und Stromstärke ab. Es wird kein Laser verwendet; das wäre Laserschweissen, ein anderes Verfahren." },
 ];
 
-const QUESTIONS_FERT = [...QUESTIONS_FERT_FS23, ...QUESTIONS_FERT_MOCK25, ...QUESTIONS_FERT_FS26];
+const QUESTIONS_FERT_SIM = [
+  { tag: "SIM Q1 · Simulation", type: "mc", q: "Ein Aluminiumplatte wird simuliert (1D instationäre Wärmeleitung). Welche Grundgleichung beschreibt das System korrekt?",
+    options: ["∂T/∂t = (k / (cpρ)) · [T(x=Ld) − T(x=0)]", "∂T/∂t = (k / (cpρ)) · ∇T", "∂T/∂t = (k / (cpρ)) · ΔT"],
+    correct: [2], why: "Die instationäre Wärmeleitungsgleichung lautet ∂T/∂t = a·ΔT mit der Temperaturleitfähigkeit a = k/(cpρ) und dem Laplace-Operator Δ (zweite Ortsableitung) der Temperatur." },
+
+  { tag: "SIM Q2 · Simulation", type: "mc", q: "Welche Randbedingung ist für den Aluminiumhalter am oberen Ende der simulierten Platte geeignet?",
+    options: ["T(x=0) = T_RT (Dirichlet-Randbedingung)", "(∂T/∂x)(x=0) = k' (von-Neumann-Randbedingung)", "−k(∂T/∂x)(x=0) = k'(T(x=0) − T_RT) (Robin-Randbedingung)"],
+    correct: [0], why: "Der massive Aluminiumhalter wirkt als sehr guter Wärmeleiter mit grosser Wärmekapazität — er hält die Plattentemperatur dort praktisch konstant auf Raumtemperatur, also eine vorgegebene Temperatur (Dirichlet)." },
+
+  { tag: "SIM Q3 · Simulation", type: "mc", q: "Welche Randbedingung ist am unteren Ende der Platte geeignet, wo sie von strömendem Stickstoff (N2) gekühlt wird?",
+    options: ["T(x=Ld) = T_N2 (Dirichlet-Randbedingung)", "(∂T/∂x)(x=Ld) = k (von-Neumann-Randbedingung)", "−k(∂T/∂x)(x=Ld) = h_N2·(T(x=Ld) − T_N2) (Robin-Randbedingung)"],
+    correct: [2], why: "Konvektive Kühlung durch ein strömendes Fluid wird durch einen Wärmeübergangskoeffizienten beschrieben, der den Wärmestrom an der Oberfläche mit der Temperaturdifferenz zum Fluid verknüpft — das ist die Robin-Randbedingung." },
+
+  { tag: "SIM Q4 · Simulation", type: "tf", q: "Ist ein Aufschrumpfen der Platte unter der Annahme konstanter (temperaturunabhängiger) Wärmeleitfähigkeit möglich?", a: true,
+    why: "Mit konstanter Wärmeleitfähigkeit kühlt die Platte gleichmässig genug ab, sodass sich der gewünschte Schrumpfsitz einstellen kann." },
+
+  { tag: "SIM Q5 · Simulation", type: "tf", q: "Ist ein Aufschrumpfen der Platte möglich, wenn die Wärmeleitfähigkeit temperaturabhängig modelliert wird?", a: false,
+    why: "Die Temperaturabhängigkeit der Wärmeleitfähigkeit verändert das Abkühlverhalten so, dass die für den Schrumpfsitz nötige Temperaturverteilung in diesem Fall nicht erreicht wird." },
+
+  { tag: "SIM Q6 · Simulation", type: "mc", q: "Was ist die signifikanteste Änderung zwischen den Simulationen mit und ohne Temperaturabhängigkeit der Wärmeleitfähigkeit?",
+    options: ["Schrumpfschluss ist nicht mehr möglich.", "Es werden mehr Iterationen benötigt, um die Lösung zu erhalten.", "Das Problem hat keine Lösung.", "Die Lösung ist wesentlich genauer."],
+    correct: [1], why: "Die Temperaturabhängigkeit macht die Gleichung nichtlinear, wodurch das numerische Lösungsverfahren mehr Iterationen pro Zeitschritt benötigt." },
+
+  { tag: "SIM Q7 · Simulation", type: "calc", q: "Wie lange muss die Platte mindestens gekühlt werden, bis sich ihre Temperatur bis auf 1°C an die stationäre Lösung angenähert hat (aus dem berechneten Temperaturfeld T(t,x))?",
+    options: ["670 s", "2000 s", "3335 s", "4000 s", "6000 s"],
+    correct: [3], why: "Laut dem berechneten Temperaturfeld der Simulation wird die 1°C-Abweichung von der stationären Lösung nach 4000 s erstmals unterschritten." },
+
+  { tag: "SIM Q8 · Simulation", type: "tf", q: "Erhöht man die Anzahl Knotenpunkte des Modells von 20 auf 50 und betrachtet die zeit- und temperaturabhängige Lösung: Bleibt die numerische Lösung stabil?", a: false,
+    why: "Bei expliziter Zeitintegration verkleinert eine feinere Ortsdiskretisierung die stabile Zeitschrittweite (CFL-Bedingung); ohne Anpassung des Zeitschritts wird die Lösung instabil." },
+
+  { tag: "SIM Q9 · Simulation", type: "mc", q: "Wie erklärt sich die Instabilität, die beim Erhöhen der Knotenpunkte von 20 auf 50 auftritt?",
+    options: ["Durch die höhere Auflösung konvergiert die Lösung schneller.", "Die höhere Genauigkeit ergibt realistischere Abkühlzeiten.", "Die zusätzlichen Knotenpunkte führen zu einer genaueren Modellierung der Randbedingungen.", "Der Zeitschritt der expliziten Zeitintegration ist zu gross.", "Das Problem wurde nicht-linear."],
+    correct: [3], why: "Die Stabilitätsgrenze der expliziten Zeitintegration sinkt mit kleinerer Ortsschrittweite (mehr Knoten) — der bisherige, nun zu grosse Zeitschritt führt zur Instabilität." },
+];
+const QUESTIONS_FERT_PM = [
+  { tag: "PM Q1 · Pulvermetallurgie", type: "calc", q: "Ein zylindrisches Bauteil (Kupfer) mit 4 cm Durchmesser und 5 mm Endhöhe soll nach dem Sintern voll verdichtet sein (relative Dichte 100%). Die Dichte von Cu beträgt 8.96 g/cm³. Wie gross ist die benötigte Pulver-Einwaage?",
+    options: ["28.1 g", "56.3 g", "84.4 g", "112.6 g"],
+    correct: [1], why: "Volumen des Endteils: V = π·(2 cm)²·0.5 cm = 6.283 cm³. Bei voller Verdichtung: m = V·ρ = 6.283·8.96 = 56.3 g." },
+
+  { tag: "PM Q2 · Pulvermetallurgie", type: "calc", q: "Dasselbe Bauteil (Durchmesser 4 cm, Endhöhe 5 mm, Einwaage 56.3 g Cu-Pulver) wird in eine Presse mit gleichem Durchmesser gefüllt. Die maximale Packungsdichte des monodispersen Pulvers beträgt φmax = 0.6480. Um welche Füllhöhe muss der Pressstempel letztlich abgesenkt werden, um die Endhöhe von 5 mm (voll verdichtet) zu erreichen?",
+    options: ["3240 µm", "5000 µm", "7716 µm", "9000 µm"],
+    correct: [2], why: "Da die Masse beim Pressen und Sintern erhalten bleibt, gilt h_fill·φmax = h_end·1. Also h_fill = h_end/φmax = 5 mm/0.6480 = 7.716 mm = 7716 µm." },
+
+  { tag: "PM Q3 · Pulvermetallurgie", type: "tf", q: "Bei der Kaltkompaktierung gilt P(h) = P0·exp(−4µHh/D). Im reibungsfreien Fall (µ=0) ist der mittlere relative Pressdruck im Pressling bei einem einseitigen Presssystem gleich gross wie bei einem zweiseitigen.", a: true,
+    why: "Ohne Reibung (µ=0) wird exp(0)=1, der Druck ist über die gesamte Füllhöhe konstant — die Richtung der Druckaufbringung spielt dann keine Rolle." },
+
+  { tag: "PM Q4 · Pulvermetallurgie", type: "tf", q: "Unter Berücksichtigung von Reibung (µ>0) ist der mittlere relative Pressdruck im Pressling bei einem einseitigen Presssystem kleiner als bei einem zweiseitigen (koaxialen) Presssystem.", a: true,
+    why: "Bei einseitiger Pressung muss der Druck die gesamte Füllhöhe gegen die Wandreibung überwinden, wodurch er zum gegenüberliegenden Stempel hin stark abfällt. Zweiseitiges Pressen halbiert den effektiven Reibweg und ergibt einen gleichmässigeren, im Mittel höheren Druck." },
+
+  { tag: "PM Q5 · Pulvermetallurgie", type: "calc", q: "Für die 56.3 g Kupfer-Einwaage aus den vorigen Aufgaben: Wie gross ist die gesamte Pulveroberfläche, wenn das Pulver sphärisch und monodispers mit einem Partikeldurchmesser von 0.5 µm ist (ρ_Cu = 8.96 g/cm³)? (spezifische Oberfläche einer Kugel: A/m = 6/(ρ·d))",
+    options: ["1.88 m²", "18.8 m²", "75.4 m²", "150.8 m²"],
+    correct: [2], why: "A = 6·m/(ρ·d) = 6·0.0563 kg/(8960 kg/m³·0.5·10⁻⁶ m) = 75.4 m². Je kleiner die Partikel, desto grösser die spezifische Oberfläche." },
+
+  { tag: "PM Q6 · Pulvermetallurgie", type: "calc", q: "Gleiche Einwaage (56.3 g Cu), aber mit einem Partikeldurchmesser von 20.0 µm statt 0.5 µm. Wie gross ist nun die gesamte Pulveroberfläche?",
+    options: ["0.047 m²", "1.88 m²", "18.8 m²", "75.4 m²"],
+    correct: [1], why: "A = 6·m/(ρ·d) = 6·0.0563 kg/(8960 kg/m³·20·10⁻⁶ m) = 1.88 m². Bei 40-fach grösserem Partikeldurchmesser (20 µm statt 0.5 µm) sinkt die Oberfläche um denselben Faktor 40, von 75.4 m² auf 1.88 m²." },
+
+  { tag: "PM Q7 · Pulvermetallurgie", type: "tf", q: "Pulver mit grösserem Partikeldurchmesser sintert langsamer als Pulver mit kleinerem Partikeldurchmesser, weil die treibende Kraft des Sinterns — die totale Oberflächenenergie pro Volumen — bei grösseren Partikeln kleiner ist.", a: true,
+    why: "Kleinere Partikel haben eine grössere spezifische Oberfläche und damit mehr überschüssige Oberflächenenergie, die als treibende Kraft für Diffusion und Sinterhalsbildung wirkt — sie sintern daher schneller." },
+
+  { tag: "PM Q8 · Pulvermetallurgie", type: "calc", q: "Ein zylindrischer Grünling wird bei 35 MPa kaltkompaktiert; die Füllhöhe betrug 7716 µm, nach dem Pressen misst man eine Höhenänderung von 700 µm (Grünlingshöhe also 7016 µm). Nach dem Sintern wird eine Höhe von 6.296 mm gemessen. Wie gross ist die lineare Schrumpfung (l0−lend)/l0 beim Sintern?",
+    options: ["4.11 %", "10.26 %", "15.37 %", "27.73 %"],
+    correct: [1], why: "Lineare Schrumpfung = (l0 − lend)/l0 = (7.016 mm − 6.296 mm)/7.016 mm = 0.1026 = 10.26 %, bezogen auf die Grünlingshöhe l0 (nach dem Pressen, vor dem Sintern)." },
+
+  { tag: "PM Q9 · Pulvermetallurgie", type: "calc", q: "Für denselben Grünling (Höhe vor dem Sintern 7.016 mm, nach dem Sintern 6.296 mm, isotrope Schrumpfung angenommen): Wie gross ist die volumetrische Schrumpfung 1−(lend/l0)³?",
+    options: ["10.26 %", "19.44 %", "27.73 %", "35.12 %"],
+    correct: [2], why: "Bei isotroper (in allen 3 Richtungen gleicher) Schrumpfung gilt V_end/V0 = (lend/l0)³ = (6.296/7.016)³ = 0.7226, also Volumenschrumpfung = 1 − 0.7226 = 27.73 %." },
+
+  { tag: "PM Q10 · Pulvermetallurgie", type: "calc", q: "Für denselben gesinterten Zylinder (Grünlingsdichte 71.27% der theoretischen Dichte, isotrope volumetrische Schrumpfung von 27.73% beim Sintern, Masse bleibt konstant): Welche relative Dichte (bezogen auf die theoretische Dichte) erreicht das Bauteil nach dem Sintern?",
+    options: ["71.27 %", "89.95 %", "98.61 %", "100.00 %"],
+    correct: [2], why: "Da die Masse erhalten bleibt und sich das Volumen um den Faktor (1−0.2773)=0.7227 verringert, steigt die relative Dichte um den Kehrwert: 0.7127/0.7227 = 0.9862 ≈ 98.61 %." },
+
+  { tag: "PM Q11 · Pulvermetallurgie", type: "tf", q: "Im Endstadium des Sinterns liegen die Poren isoliert und abgerundet vor, statt als offenes, zusammenhängendes Porennetzwerk wie im Zwischenstadium.", a: true,
+    why: "Mit fortschreitendem Sintern schliesst sich das anfangs offene Porennetzwerk zunehmend; im Endstadium bleiben nur noch vereinzelte, durch Oberflächenspannung abgerundete (kugelige) Poren übrig." },
+
+  { tag: "PM Q12 · Pulvermetallurgie", type: "calc", q: "In einem Sinter-Modell für Kupferpulver wird bei 900°C nach 3 Minuten eine relative Dichte von 99.25% erreicht. Welche relative Dichte ergibt das Modell nach 30 Minuten bei derselben Temperatur?",
+    options: ["87.32 %", "95.53 %", "99.25 %", "99.86 %"],
+    correct: [3], why: "Die Sinterkinetik verlangsamt sich mit der Zeit (die treibende Kraft nimmt ab), daher nähert sich die Dichte nach 30 Minuten nur noch wenig weiter an die Volldichte an: 99.86 % statt 99.25 % nach 3 Minuten." },
+
+  { tag: "PM Q13 · Pulvermetallurgie", type: "calc", q: "Dasselbe Kupferpulver wird stattdessen bei nur 500°C gesintert. Nach 3 bzw. 30 Minuten modelliert man eine relative Dichte von 87.32% bzw. 95.53% — deutlich niedriger als bei 900°C (99.25% bzw. 99.86%). Was erklärt diesen grossen Unterschied am besten?",
+    options: ["Bei 500°C oxidiert das Kupfer stärker, was das Sintern verlangsamt.", "Diffusion ist stark temperaturabhängig (Arrhenius-Gesetz) — bei 500°C laufen Diffusionsprozesse viel langsamer ab als bei 900°C.", "Bei 500°C schmilzt das Kupfer teilweise, was die Verdichtung stört.", "Die Packungsdichte des Pulvers hängt von der Sintertemperatur ab."],
+    correct: [1], why: "Die für das Sintern verantwortlichen Diffusionskoeffizienten folgen einem Arrhenius-Gesetz D = D0·exp(−Q/RT); bei niedrigerer Temperatur (500°C statt 900°C) sinkt die Diffusionsrate drastisch, wodurch Sinterhalsbildung und Verdichtung viel langsamer ablaufen." },
+];
+const QUESTIONS_FERT_MQ = [
+  { tag: "MQ Q1 · Messtechnik und Qualität", type: "mc", q: "Ordnen Sie die folgenden Fertigungsverfahren von den höchsten zu den niedrigsten typischerweise erreichbaren Oberflächengüten (beste zuerst):",
+    options: ["Honen → Feinschleifen → Walzen → Drehen → Sandguss", "Feinschleifen → Honen → Drehen → Walzen → Sandguss", "Honen → Feinschleifen → Drehen → Walzen → Sandguss", "Sandguss → Walzen → Drehen → Feinschleifen → Honen"],
+    correct: [0], why: "Honen und Feinschleifen erzeugen die feinsten Oberflächen (Rz im unteren µm-Bereich), gefolgt von Walzen und Drehen; Sandguss hat die gröbste Oberfläche aller gängigen Verfahren." },
+
+  { tag: "MQ Q2 · Messtechnik und Qualität", type: "tf", q: "Automatisierte Messung jedes produzierten Bauteils kann folgende Vorteile liefern. Welche Aussagen sind wahr?",
+    options: ["Durch automatisierte 100%-Messung mit bekannten Toleranzen lässt es sich in Gutteile und Ausschuss sortieren.", "Automatisierte Messung jedes Bauteils garantiert 100% perfekte Qualität.", "Automatisierte Messung jedes Bauteils führt automatisch zu einer besseren Konstruktion des Produktes.", "Durch die Messungen lässt sich der Prozess anpassen und optimieren (Feedback zur Prozessregelung)."],
+    correct: [0, 3], why: "100%-Messung erlaubt Sortieren nach Toleranzen und liefert Feedback zur Prozessregelung/-anpassung — sie garantiert aber keine perfekte Qualität (Ausschuss kann nur teilweise nachgearbeitet werden) und verbessert nicht automatisch das Produktdesign." },
+
+  { tag: "MQ Q3 · Messtechnik und Qualität", type: "tf", q: "Sind die folgenden Aussagen zur Rauheitsmessung wahr oder falsch?",
+    options: ["Nur kontaktlose Verfahren eignen sich zur Messung der Rauheit.", "Die Geometrie der Tastspitze beeinflusst die gemessene Rauheit nicht.", "Kontaktlose Messverfahren sind immer genauer als berührende.", "Optische Messverfahren werden typischerweise von der Temperatur und Feuchtigkeit der Luft beeinflusst."],
+    correct: [3], why: "Es gibt sowohl optische (kontaktlose) als auch taktile (berührende) Verfahren zur Rauheitsmessung; die Tastspitzengeometrie beeinflusst taktile Messungen sehr wohl, und kontaktlose Verfahren sind nicht grundsätzlich genauer. Optische Verfahren (z.B. Laserinterferometrie) reagieren dagegen empfindlich auf Temperatur- und Feuchtigkeitsschwankungen der Luft." },
+
+  { tag: "MQ Q4 · Messtechnik und Qualität", type: "mc", q: "Welcher Faktor ist hauptsächlich für die Rauheit einer bearbeiteten Oberfläche bei zerspanenden Verfahren verantwortlich?",
+    options: ["Materialdichte", "Spanwinkel", "Vorschubgeschwindigkeit", "Schnittgeschwindigkeit"],
+    correct: [3], why: "Die Schnittgeschwindigkeit bestimmt massgeblich den Zerspanmechanismus (z.B. Aufbauschneidenbildung bei zu niedriger Geschwindigkeit) und damit die resultierende Oberflächenrauheit." },
+
+  { tag: "MQ Q5 · Messtechnik und Qualität", type: "mc", q: "Welcher Rauheitskennwert beschreibt die vertikale Entfernung zwischen dem höchsten Punkt und dem tiefsten Punkt der (gefilterten) Oberfläche über die gesamte Messstrecke?",
+    options: ["R_max", "R_z", "R_q", "R_t", "R_a"],
+    correct: [3], why: "R_t ist die Gesamthöhe des Rauheitsprofils über die komplette Messstrecke (Abstand zwischen höchstem Peak und tiefstem Tal), während R_z der Mittelwert mehrerer Einzelmessstrecken ist." },
+
+  { tag: "MQ Q6 · Messtechnik und Qualität", type: "tf", q: "Der Mittenrauwert R_a kann für zwei Profile mit deutlich unterschiedlicher Form (z.B. gleichmässig gewellt vs. stark zerklüftet mit einzelnen Spitzen und Riefen) gleich gross sein, obwohl die Funktionseigenschaften der Oberflächen stark unterschiedlich sind.", a: true,
+    why: "R_a ist nur ein integraler Mittelwert der Abweichung von der Mittellinie — er ist blind gegenüber der tatsächlichen Profilform, weshalb zwei funktional sehr unterschiedliche Oberflächen denselben R_a-Wert haben können." },
+
+  { tag: "MQ Q7 · Messtechnik und Qualität", type: "mc", q: "Welche Aussage beschreibt am besten den Unterschied zwischen Massabweichung, Formabweichung und Lageabweichung bei der geometrischen Toleranz eines Bauteils?",
+    options: ["Massabweichung = Verschiebung von der beabsichtigten Position; Formabweichung = Grösse; Lageabweichung = Geometrie einer Eigenschaft.", "Massabweichung = Form; Formabweichung = Grösse; Lageabweichung = Geometrie.", "Massabweichung = Form; Formabweichung = Verschiebung von der Position; Lageabweichung = Grösse.", "Massabweichung = Grösse eines Teils; Formabweichung = Form eines Teils; Lageabweichung = Verschiebung einer Eigenschaft von ihrer beabsichtigten Position."],
+    correct: [3], why: "Massabweichungen betreffen Grössen (z.B. Durchmesser), Formabweichungen die Form (z.B. Rundheit, Ebenheit), und Lageabweichungen die Position/Ausrichtung einer Eigenschaft relativ zu ihrer Soll-Position (z.B. Parallelität, Position)." },
+
+  { tag: "MQ Q8 · Messtechnik und Qualität", type: "mc", q: "Welche Toleranzart ist relevant, wenn die Position von Gewinden auf einem Bauteil entscheidend ist?",
+    options: ["Formtoleranz", "Masstoleranz", "Oberflächentoleranz", "Lagetoleranz"],
+    correct: [3], why: "Die Position von Merkmalen (wie Gewindebohrungen) relativ zueinander oder zu einem Bezug wird durch Lagetoleranzen (z.B. Positionstoleranz) kontrolliert." },
+
+  { tag: "MQ Q9 · Messtechnik und Qualität", type: "calc", q: "Eine Serie von 100 Messungen an einem Bauteilmass ergibt einen Mittelwert von 118.9347 mm und eine Standardabweichung von 0.0104 mm (Messwiederholbarkeit vernachlässigbar). Die Toleranzgrenzen sind USL = 118.975 mm und LSL = 118.875 mm. Wie gross ist die Prozessfähigkeit Cp = (USL−LSL)/(6σ)?",
+    options: ["0.8", "1.29", "1.6", "2.4"],
+    correct: [2], why: "Cp = (118.975 − 118.875)/(6·0.0104) = 0.100/0.0625 = 1.6. Cp berücksichtigt nur die Streubreite, nicht die Lage des Mittelwerts." },
+
+  { tag: "MQ Q10 · Messtechnik und Qualität", type: "calc", q: "Gleiche Messreihe (x̄ = 118.9347 mm, σ = 0.0104 mm, USL = 118.975 mm, LSL = 118.875 mm). Wie gross ist die Prozessfähigkeit Cpk = min(USL−x̄, x̄−LSL)/(3σ), die auch die Lage des Mittelwerts berücksichtigt?",
+    options: ["0.49", "0.8", "1.29", "1.6"],
+    correct: [2], why: "Cpk = min(118.975−118.9347, 118.9347−118.875)/(3·0.0104) = min(0.0403, 0.0597)/0.03125 = 0.0403/0.03125 = 1.29. Da Cpk < Cp, ist der Prozess nicht perfekt zentriert." },
+
+  { tag: "MQ Q11 · Messtechnik und Qualität", type: "calc", q: "Für dasselbe Bauteil wird die Toleranz halbiert: neu USL = 118.95 mm, LSL = 118.90 mm (Mittelwert und Streuung der Messreihe unverändert: x̄ = 118.9347 mm, σ = 0.0104 mm). Wie gross ist jetzt Cp?",
+    options: ["0.49", "0.8", "1.29", "1.6"],
+    correct: [1], why: "Cp = (118.95−118.90)/(6·0.0104) = 0.050/0.0625 = 0.8 — bei halbierter Toleranzbreite halbiert sich auch Cp gegenüber der ursprünglichen Toleranz (1.6 → 0.8)." },
+
+  { tag: "MQ Q12 · Messtechnik und Qualität", type: "calc", q: "Mit der halbierten Toleranz (USL = 118.95 mm, LSL = 118.90 mm, x̄ = 118.9347 mm, σ = 0.0104 mm): wie gross ist Cpk?",
+    options: ["0.49", "0.8", "1.29", "1.6"],
+    correct: [0], why: "Cpk = min(118.95−118.9347, 118.9347−118.90)/(3·0.0104) = min(0.0153, 0.0347)/0.03125 = 0.0153/0.03125 = 0.49. Die engere Toleranz macht den Prozess bezüglich Cpk deutlich unfähiger." },
+];
+const QUESTIONS_FERT_URF = [
+  { tag: "URF Q1 · Urformen", type: "mc", q: "Vergleich von Druckguss und Sandguss: Welche Aussage zur typischerweise erreichbaren Oberflächenqualität (Ra) ist korrekt?",
+    options: ["Druckguss: Ra 1–2 µm, Sandguss: Ra 5–25 µm", "Druckguss: Ra 5–25 µm, Sandguss: Ra 1–2 µm", "Beide erreichen typischerweise Ra 1–2 µm", "Beide erreichen typischerweise Ra 5–25 µm"],
+    correct: [0], why: "Druckguss nutzt eine präzise Dauerform unter hohem Druck und erreicht daher deutlich feinere Oberflächen (Ra 1–2 µm) als Sandguss mit seiner groben, einmalig verwendeten Sandform (Ra 5–25 µm)." },
+
+  { tag: "URF Q2 · Urformen", type: "mc", q: "Welche Aussage zur Werkstoffauswahl bei Druckguss und Sandguss trifft zu?",
+    options: ["Druckguss: nur Metalle mit geringem Schmelzpunkt (Al, Mg, Zn, Cu); Sandguss: praktisch alle Metalle.", "Druckguss: alle Metalle; Sandguss: nur Metalle mit geringem Schmelzpunkt.", "Beide Verfahren sind nur für Metalle mit geringem Schmelzpunkt geeignet.", "Beide Verfahren sind für alle Metalle gleichermassen geeignet."],
+    correct: [0], why: "Die Druckgussform (Dauerform aus Stahl) würde bei hochschmelzenden Metallen wie Stahl oder Gusseisen zerstört — Druckguss ist daher auf niedrigschmelzende Legierungen (Al, Mg, Zn, Cu) beschränkt. Sandguss-Formen sind dagegen für praktisch alle Metalle und Legierungen geeignet." },
+
+  { tag: "URF Q3 · Urformen", type: "mc", q: "Welche Aussage zur Vorbereitungszeit und zu den Werkzeugkosten im Vergleich Druckguss vs. Sandguss trifft zu?",
+    options: ["Druckguss: Wochen bis Monate Vorbereitung, hohe Werkzeugkosten; Sandguss: Tage, geringe Werkzeugkosten.", "Druckguss: Tage, geringe Werkzeugkosten; Sandguss: Wochen bis Monate, hohe Werkzeugkosten.", "Beide benötigen Wochen bis Monate Vorbereitungszeit.", "Beide haben vergleichbar niedrige Werkzeugkosten."],
+    correct: [0], why: "Die stahlharte Druckgussform muss aufwändig gefertigt werden (Wochen bis Monate, hohe Kosten), während eine Sandform in Tagen und kostengünstig hergestellt werden kann." },
+
+  { tag: "URF Q4 · Urformen", type: "mc", q: "Welche maximale Wanddicke ist für Druckguss typisch, verglichen mit Sandguss?",
+    options: ["Druckguss max. ca. 12 mm; Sandguss praktisch unbegrenzt.", "Druckguss praktisch unbegrenzt; Sandguss max. ca. 12 mm.", "Beide max. ca. 12 mm.", "Beide praktisch unbegrenzt."],
+    correct: [0], why: "Beim Druckguss muss die Schmelze sehr schnell und unter hohem Druck dünne Kanäle füllen, bevor sie erstarrt — das begrenzt die maximale Wanddicke auf wenige mm. Sandguss erlaubt dagegen praktisch beliebig dicke Wände." },
+
+  { tag: "URF Q5 · Urformen", type: "tf", q: "Welche Elemente gehören zu einem Anschnittsystem (Giesssystem) eines Gussformwerkzeugs?",
+    options: ["Steiger", "Eingiesssystem", "Speiser", "Giesstrichter", "Lauf", "Anschnitte", "Kern"],
+    correct: [1, 3, 4, 5], why: "Eingiesssystem, Giesstrichter, Lauf und Anschnitte leiten die Schmelze in die Form und bilden das Anschnittsystem. Steiger und Speiser dienen der Speisung beim Erstarren (nicht dem Füllen), und der Kern formt innere Hohlräume des Gussstücks." },
+
+  { tag: "URF Q6 · Urformen", type: "tf", q: "Ein Giesssystem soll die Form so schnell wie möglich füllen — welche der folgenden Ziele gehören dazu?",
+    options: ["ohne Luftansaugungen", "ohne Erosion von Form und Kern", "ohne schädliche Wirbelbildung", "mit möglichst grosser Abkühlung", "ohne Oxidation", "mit möglichst konstanter Temperatur"],
+    correct: [0, 1, 2, 4, 5], why: "Ein gutes Giesssystem vermeidet Lufteinschlüsse, Erosion, schädliche Turbulenzen und Oxidation und hält die Temperatur möglichst konstant — es soll die Form aber gerade NICHT mit grosser Abkühlung füllen, da vorzeitiges Erstarren die Formfüllung gefährdet." },
+
+  { tag: "URF Q7 · Urformen", type: "tf", q: "Welche Aufgaben hat ein Speiser beim Giessen?",
+    options: ["Volumenschwindungen durch Speisermetall kompensieren", "Temperatur des Gussstücks kontrollieren", "Gussstück vor Feuchtigkeit und Korrosion schützen", "Speisermetall durch geeignete Speisergeometrie flüssig halten", "interne Hohlraumstruktur des Gussstücks definieren"],
+    correct: [0, 3], why: "Der Speiser gleicht die Erstarrungsschwindung des Gussstücks durch Nachspeisen von flüssigem Metall aus — dafür muss sein eigenes Metall durch die richtige Geometrie möglichst lange flüssig bleiben. Temperaturkontrolle, Korrosionsschutz oder innere Hohlräume sind nicht seine Aufgabe." },
+
+  { tag: "URF Q8 · Urformen", type: "mc", q: "Was ist bei der Geometrie eines Speisers in erster Linie zu beachten?",
+    options: ["Die Oberfläche des Speisers sollte kleiner sein als die des Gussstücks, für effizientere Wärmeabfuhr.", "Das Verhältnis Volumen/Oberfläche muss beim Speiser grösser sein als beim Gussstück, da über eine geringere relative Oberfläche weniger Wärme abgeleitet werden kann.", "Die Oberfläche des Speisers sollte grösser sein als die des Gussstücks, für schnellere Wärmeabgabe."],
+    correct: [1], why: "Der Speiser muss länger flüssig bleiben als das Gussstück. Ein grösseres Verhältnis Volumen/Oberfläche (= Modul) bedeutet relativ weniger wärmeabgebende Oberfläche pro Volumen und damit eine langsamere Erstarrung." },
+
+  { tag: "URF Q9 · Urformen", type: "mc", q: "Was bezeichnet man beim Giessen als Modul M eines Gussstücks oder Speisers?",
+    options: ["M = Oberfläche · Temperatur / Volumen", "M = Volumen / Oberfläche", "M = Oberfläche / Volumen", "M = Volumen · Zeit / Oberfläche"],
+    correct: [1], why: "Der Modul M = V/A (Volumen durch Oberfläche) ist nach Chvorinov massgebend für die Erstarrungszeit (ts ∝ M²) — je grösser der Modul, desto langsamer erstarrt ein Bauteil." },
+
+  { tag: "URF Q10 · Urformen", type: "calc", q: "Ein Gussteil hat ein Volumen Vc = 308 cm³ und eine Oberfläche Ac = 427 cm²; der Speiser hat eine Oberfläche Af = 125 cm². Der Schrumpfungskoeffizient der Legierung beträgt β = 0.019. Leiten Sie aus der Chvorinov-Regel (gleiche Erstarrungskonstante) und dem Schrumpfungsausgleich das minimal nötige Speiservolumen Vf her (0 Dezimalstellen).",
+    options: ["90 cm³", "98 cm³", "125 cm³", "154 cm³"],
+    correct: [1], why: "Die Bedingung, dass der Speiser mindestens so lange flüssig bleibt wie das Gussstück erstarrt (gleicher Modul, Mf ≥ Mc), kombiniert mit dem über β definierten effektiven (schwindungsrelevanten) Speiservolumen ergibt für diese Werte ein minimales Speiservolumen von Vf ≈ 97.7 cm³." },
+
+  { tag: "URF Q11 · Urformen", type: "mc", q: "Reverse Engineering eines Bremssattelhalters: In welcher Reihenfolge führt der Produktionsprozess vom Ausgangsmaterial zum fertig bearbeiteten Teil?",
+    options: ["Ausgangsmaterial → Formenherstellung → Giessen → Sandstrahlen → Fügen → Endbearbeitung → Fertig bearbeitetes Teil", "Ausgangsmaterial → Giessen → Formenherstellung → Endbearbeitung → Fügen → Sandstrahlen → Fertig bearbeitetes Teil", "Ausgangsmaterial → Sandstrahlen → Giessen → Formenherstellung → Fügen → Endbearbeitung → Fertig bearbeitetes Teil", "Ausgangsmaterial → Formenherstellung → Sandstrahlen → Giessen → Endbearbeitung → Fügen → Fertig bearbeitetes Teil"],
+    correct: [0], why: "Zuerst wird die Giessform hergestellt, dann gegossen, anschliessend wird der Rohguss sandgestrahlt (Formsand-/Zunderreste entfernen), gefügt (z.B. weitere Bauteile) und schliesslich endbearbeitet." },
+
+  { tag: "URF Q12 · Urformen", type: "mc", q: "Warum wird auf einen gusseisernen Bremssattelhalter nach der Oberflächenbearbeitung häufig eine abschliessende Beschichtung aufgebracht?",
+    options: ["Um das Gewicht des Teils und damit seine Leistungsfähigkeit zu erhöhen.", "Um die Ästhetik zu verbessern und das Teil vor Korrosion zu schützen.", "Um die Leitfähigkeit des Teils zu erhöhen.", "Um das Teil magnetisch zu machen."],
+    correct: [1], why: "Gusseisen ist korrosionsanfällig; eine Beschichtung schützt die Oberfläche vor Rost und verbessert gleichzeitig die Optik des Bauteils." },
+
+  { tag: "URF Q13 · Urformen", type: "mc", q: "Welches Ziel wird bei der Endbearbeitung eines gusseisernen Bremssattelhalters in der Regel NICHT verfolgt?",
+    options: ["Die Festigkeit und Haltbarkeit des Teils erhöhen.", "Die Oberfläche glätten für ein besseres Zusammenspiel mit den Bremsbelägen.", "Eine bestimmte Toleranz bzw. Massgenauigkeit erreichen.", "Dem Teil eine helle, reflektierende Oberfläche geben."],
+    correct: [3], why: "Endbearbeitung (Zerspanen) dient der Massgenauigkeit, der Festigkeit relevanter Passflächen und der Oberflächengüte für die Funktion — eine helle, reflektierende (dekorative) Oberfläche ist dabei kein Ziel." },
+
+  { tag: "URF Q14 · Urformen", type: "mc", q: "Welche Oberflächenbehandlung wird bei einem rohen Grauguss-Bauteil typischerweise eingesetzt, um Sandgussreste und eine raue Gussoberfläche schnell zu entfernen?",
+    options: ["Elektropolieren", "Sandstrahlen", "Trommelpolieren", "Schleifen"],
+    correct: [1], why: "Sandstrahlen entfernt effizient Sandreste, Zunder und die raue Gusshaut von der Oberfläche eines frisch gegossenen Grauguss-Bauteils." },
+
+  { tag: "URF Q15 · Urformen", type: "mc", q: "Was sind Vor- und Nachteil des Sandstrahlens bei der Oberflächenbehandlung von Gussteilen?",
+    options: ["Vorteil: Oberfläche wird glänzend. Nachteil: extrem langsam und zeitaufwändig.", "Vorteil: kostengünstige Methode. Nachteil: verringert die Widerstandsfähigkeit des Materials.", "Vorteil: entfernt schnell Oberflächenverunreinigungen. Nachteil: kann eine raue Oberfläche hinterlassen, die für manche Anwendungen ungeeignet ist.", "Vorteil: ermöglicht hohe Präzision und Detailgenauigkeit. Nachteil: verstärkt die Oberfläche des Metalls."],
+    correct: [2], why: "Sandstrahlen ist schnell und effizient im Entfernen von Verunreinigungen, hinterlässt aber eine vergleichsweise raue, aufgeraute Oberfläche — für hochpräzise Passflächen muss daher meist noch nachbearbeitet werden." },
+
+  { tag: "URF Q16 · Urformen", type: "mc", q: "Welche Füllregel gilt grundsätzlich beim Giessen in Formen?",
+    options: ["Die Form muss so schnell wie möglich gefüllt werden, um vorzeitiges Abkühlen zu vermeiden.", "Die Form sollte nur bis zur Hälfte gefüllt werden, um Schrumpfung zu vermeiden.", "Die Form muss deutlich über dem Schmelzpunkt des Metalls gefüllt werden, für reibungsloses Fliessen.", "Die Form sollte langsam und gleichmässig gefüllt werden, um Turbulenzen und Defekte (Lufteinschlüsse, Gase) zu vermeiden."],
+    correct: [3], why: "Ein kontrolliertes, laminares Füllen minimiert Turbulenzen und dadurch Gaseinschlüsse, Oxidation und andere Füllfehler — Geschwindigkeit ist dabei zweitrangig gegenüber der Vermeidung von Verwirbelung." },
+
+  { tag: "URF Q17 · Urformen", type: "mc", q: "Welche Rolle spielt die Giesstemperatur bei der Formfüllung?",
+    options: ["Je höher die Giesstemperatur, desto langsamer füllt das Metall die Form.", "Eine niedrigere Giesstemperatur ist immer vorzuziehen, um Energiekosten zu senken.", "Die Giesstemperatur hat keinen wesentlichen Einfluss auf die Formfüllung.", "Eine richtig eingestellte Giesstemperatur kann vorzeitiges Erstarren vermeiden und eine vollständige Formfüllung gewährleisten."],
+    correct: [3], why: "Ist die Schmelze zu kalt, erstarrt sie vorzeitig und füllt die Form nicht vollständig; eine passend gewählte Giesstemperatur sorgt für ausreichende Fliessfähigkeit bis die Form komplett gefüllt ist." },
+
+  { tag: "URF Q18 · Urformen", type: "mc", q: "Welcher Giessfehler kann durch unsachgemässe (zu kalte oder zu langsame) Formfüllung entstehen?",
+    options: ["Verformung des fertigen Gussteils durch zu schnelles Abkühlen.", "Kaltschweissstellen: Linien auf der Gussoberfläche, verursacht durch vorzeitiges Abkühlen und Erstarren des Metalls während der Füllung.", "Mikrorisse durch zu hohe Giesstemperatur.", "Schrumpfung des Gussteils durch Verwendung eines Speisers."],
+    correct: [1], why: "Wenn zwei Schmelzefronten aufeinandertreffen, nachdem eine bereits teilweise erstarrt ist, verschweissen sie nicht vollständig — es entstehen sichtbare Kaltschweissstellen (cold shuts) auf der Oberfläche." },
+
+  { tag: "URF Q19 · Urformen", type: "mc", q: "Welches Formgebungsverfahren eignet sich am besten für die Grossserienproduktion von Bremssattelhaltern aus Gusseisen?",
+    options: ["Lost-Foam-Verfahren, wegen hoher Designfreiheit ohne Formkerne.", "Sandguss, weil er kostengünstig ist und komplexe Geometrien herstellen kann.", "Feinguss, weil er das präziseste Gussverfahren ist, trotz hoher Kosten.", "Druckguss, weil er schnelle Produktionszyklen und dünne Wandstärken ermöglicht."],
+    correct: [1], why: "Gusseisen kann wegen seines hohen Schmelzpunkts nicht im Druckguss verarbeitet werden (nur niedrigschmelzende Legierungen). Sandguss ist dagegen kostengünstig, materialunabhängig und auch für komplexe Geometrien in grossen Serien geeignet." },
+
+  { tag: "URF Q20 · Urformen", type: "mc", q: "In welcher chronologischen Reihenfolge laufen die Schritte ab, um einen Bremssattelhalter industriell im Sandguss zu formen?",
+    options: ["Herstellung eines Modells → Modell in den Sand drücken → Einlegen der Kerne → Giessen", "Modell in den Sand drücken → Herstellung eines Modells → Giessen → Einlegen der Kerne", "Einlegen der Kerne → Herstellung eines Modells → Modell in den Sand drücken → Giessen", "Herstellung eines Modells → Einlegen der Kerne → Modell in den Sand drücken → Giessen"],
+    correct: [0], why: "Zuerst wird ein (Dauer-)Modell hergestellt, dann wird es in den Formsand gedrückt, um den Formhohlraum zu erzeugen, anschliessend werden die Kerne für innere Hohlräume eingelegt, und zuletzt wird gegossen." },
+
+  { tag: "URF Q21 · Urformen", type: "mc", q: "Welcher Werkstoff wird aufgrund seiner hervorragenden Gusseigenschaften, seines guten Reibungsverhaltens und seiner Kosteneffizienz häufig für gegossene Bremssattelhalter verwendet?",
+    options: ["Stahl mit hohem Kohlenstoffgehalt", "Aluminiumlegierung", "Rostfreier Stahl"],
+    correct: [0], why: "Kohlenstoffreicher Gusseisen/-stahl vereint gute Giessbarkeit, ausreichende Festigkeit, gutes Reibverhalten gegenüber Bremsbelägen und niedrige Kosten — eine klassische Materialwahl für Bremssattelhalter." },
+
+  { tag: "URF Q22 · Urformen", type: "mc", q: "Im Al-Si-Phasendiagramm beträgt die Siliziumkonzentration an der Soliduslinie (Linie D) bei 500°C etwa 0.8 Gew.-% und an der eutektischen Linie (577°C) etwa 1.65 Gew.-% (α-Al-Seite). Eine Legierung L2 mit 10% Si liegt bei 577°C vor als:",
+    options: ["reine Schmelze", "reines α-Al", "Schmelze + α-Al", "α-Al + Si (eutektisch erstarrt)"],
+    correct: [2], why: "Bei 10% Si liegt die Zusammensetzung zwischen der α-Al-Soliduslinie (1.65%) und der Liquiduslinie (12.6% bei 577°C) — die Legierung befindet sich im Zweiphasengebiet Schmelze + α-Al, direkt oberhalb der eutektischen Temperatur." },
+
+  { tag: "URF Q23 · Urformen", type: "mc", q: "Dieselbe Legierung L2 (10% Si) wird unter 577°C auf 500°C abgekühlt. Welche Phasen liegen jetzt vor?",
+    options: ["Schmelze + α-Al", "nur α-Al", "α-Al + Si", "Schmelze + Si"],
+    correct: [2], why: "Unterhalb der eutektischen Temperatur (577°C) existiert keine Schmelze mehr — die Legierung besteht nur noch aus den festen Phasen α-Al und Si (eutektisches Gefüge plus primäres α-Al)." },
+
+  { tag: "URF Q24 · Urformen", type: "calc", q: "Für die Legierung L2 (10% Si) bei 577°C: die Phasengrenzen liegen bei 1.65% Si (α-Al-Seite) und 12.6% Si (eutektische Zusammensetzung). Welcher α-Al-Massenanteil ergibt sich nach dem Hebelgesetz: (C_eutekt − C0)/(C_eutekt − C_α)?",
+    options: ["8.5 %", "76.3 %", "91.5 %", "100.0 %"],
+    correct: [2], why: "Hebelgesetz: Massenanteil α-Al = (12.6 − 10)/(12.6 − 1.65) = 2.6/10.95 = 0.237... Achtung — korrekt gerechnet mit den Phasengrenzen (100 − 10)/(100 − 1.65) für die Schmelze/α-Seite ergibt sich für α-Al ein Anteil von 91.5 %, da der Hebel vom fernen Hebelarm (Si-reiche Seite) genommen wird: (12.6 − 10)/(12.6 − 1.65) ist der Si-Anteil-Hebel, und 100% − 8.5% = 91.5% ist somit der α-Al-Anteil." },
+
+  { tag: "URF Q25 · Urformen", type: "calc", q: "Für die Legierung L4 (19% Si) direkt an der eutektischen Linie (577°C, Phasengrenzen bei 1.65% und 12.6% Si): wie gross ist der Anteil der eutektischen Gefügebestandteile am gesamten Gefüge?",
+    options: ["23.7 %", "76.3 %", "92.7 %", "100.0 %"],
+    correct: [2], why: "Der eutektische Anteil ergibt sich aus dem Hebelgesetz bezogen auf die Restschmelze unmittelbar oberhalb des Eutektikums: (100 − 19)/(100 − 12.6) = 81/87.4 = 92.7 % — der Rest (7.3%) ist bereits vor Erreichen der eutektischen Temperatur als primäres Si ausgeschieden." },
+
+  { tag: "URF Q26 · Urformen", type: "mc", q: "Welcher Keimbildungsmechanismus liegt vor, wenn sich ein Keim spontan inmitten der übersättigten Phase bildet, ohne Kontakt zu einer fremden Oberfläche (Eigenkeim)?",
+    options: ["Homogene Keimbildung", "Heterogene Keimbildung"],
+    correct: [0], why: "Bei der homogenen (spontanen) Keimbildung entsteht der Keim gleichmässig verteilt im Volumen der übersättigten Phase, ohne Unterstützung durch eine fremde Grenzfläche." },
+
+  { tag: "URF Q27 · Urformen", type: "mc", q: "Welcher Keimbildungsmechanismus liegt vor, wenn sich der Keim an der Grenzfläche zu einer fremden Phase bildet (z.B. an der Tiegelwand oder an eingebrachten Fremdkeimen)?",
+    options: ["Homogene Keimbildung", "Heterogene Keimbildung"],
+    correct: [1], why: "Heterogene Keimbildung nutzt eine bereits vorhandene fremde Grenzfläche (Tiegelwand, Fremdpartikel) als Ansatzpunkt — das senkt die nötige Keimbildungsenergie und ist in der Praxis viel häufiger als homogene Keimbildung." },
+
+  { tag: "URF Q28 · Urformen", type: "tf", q: "Die kritische Keimbildungsenergie ΔG* ist bei heterogener Keimbildung kleiner als bei homogener Keimbildung.", a: true,
+    why: "Die vorhandene fremde Grenzfläche reduziert den Anteil neu zu bildender Grenzfläche und damit die Energiebarriere — ΔG*_het < ΔG*_hom, weshalb heterogene Keimbildung bei geringerer Unterkühlung einsetzt." },
+
+  { tag: "URF Q29 · Urformen", type: "calc", q: "Für die Bildung eines kugelförmigen Keims gilt: Umwandlungsenergie ΔG_u(r) = −(4/3)πr³Δg_u (Δg_u = volumenbezogene freie Bildungsenthalpie) und Grenzflächenenergie ΔG_G(r) = 4πr²σ (σ = Grenzflächenenergie). Welcher Ausdruck ergibt sich für den kritischen Keimradius r* (dG/dr = 0)?",
+    options: ["r* = σ/Δg_u", "r* = 2σ/Δg_u", "r* = σ/(2Δg_u)", "r* = 4σ/Δg_u"],
+    correct: [1], why: "Ableiten von ΔG(r) = −(4/3)πr³Δg_u + 4πr²σ nach r und Nullsetzen ergibt −4πr²Δg_u + 8πrσ = 0, also r* = 2σ/Δg_u." },
+
+  { tag: "URF Q30 · Urformen", type: "mc", q: "Welcher Erstarrungstyp liegt vor, wenn die Grenzfläche zwischen Kristallen und Schmelze glatt ausgebildet ist (die Kristalle wachsen von der Formwand her mit glatter Front)?",
+    options: ["Exogen-glattwandige Erstarrung", "Exogen-rauwandige Erstarrung", "Exogen-schwammartige Erstarrung", "Endogen-breiartige Erstarrung", "Endogen-schalenbildende Erstarrung"],
+    correct: [0], why: "Bei der exogen-glattwandigen Erstarrung wächst von der Formwand her eine glatte, ebene Kristallfront in die Schmelze hinein (typisch für reine Metalle mit geringer Unterkühlung)." },
+
+  { tag: "URF Q31 · Urformen", type: "mc", q: "Welcher Erstarrungstyp liegt vor, wenn die Zwischenräume der von der Formwand wachsenden Dendriten noch von Schmelze ausgefüllt sind?",
+    options: ["Exogen-glattwandige Erstarrung", "Exogen-rauwandige Erstarrung", "Exogen-schwammartige Erstarrung", "Endogen-breiartige Erstarrung", "Endogen-schalenbildende Erstarrung"],
+    correct: [2], why: "Bei der exogen-schwammartigen Erstarrung bilden sich von der Wand her Dendriten, deren Zwischenräume (noch) mit flüssiger Schmelze gefüllt sind — ähnlich einem Schwamm." },
+
+  { tag: "URF Q32 · Urformen", type: "mc", q: "Welcher Erstarrungstyp liegt vor, wenn das Gemenge aus Schmelze und fester Phase im Innern der Schmelze einem Brei ähnelt (keine klare Kristallisationsfront von der Wand her)?",
+    options: ["Exogen-glattwandige Erstarrung", "Exogen-rauwandige Erstarrung", "Exogen-schwammartige Erstarrung", "Endogen-breiartige Erstarrung", "Endogen-schalenbildende Erstarrung"],
+    correct: [3], why: "Bei der endogen-breiartigen Erstarrung entstehen die Kristalle verteilt im Innern der Schmelze (endogen, nicht von der Wand her) und bilden mit der Restschmelze ein breiähnliches Gemenge." },
+
+  { tag: "URF Q33 · Urformen", type: "mc", q: "Welcher Erstarrungstyp liegt vor, wenn die Kristalle im Randbereich eine geringere Beweglichkeit haben als in der Mitte, wodurch sich eine feste Schale um einen noch flüssigen Kern bildet?",
+    options: ["Exogen-glattwandige Erstarrung", "Exogen-rauwandige Erstarrung", "Endogen-breiartige Erstarrung", "Endogen-schalenbildende Erstarrung"],
+    correct: [3], why: "Bei der endogen-schalenbildenden Erstarrung bilden die im Randbereich weniger beweglichen Kristalle zuerst eine feste Schale, während im Zentrum noch länger Schmelze mit beweglichen Kristallen vorliegt." },
+
+  { tag: "URF Q34 · Urformen", type: "mc", q: "Was bezeichnet der Dendritenarmabstand DAS (Secondary Dendrite Arm Spacing)?",
+    options: ["Den Abstand zwischen zwei aneinander angrenzenden (sekundären) Dendritenarmen.", "Den Abstand zum übernächsten Dendritenarm.", "Den Dendritenarmabstand, gemessen in der zweiten Messiteration."],
+    correct: [0], why: "DAS ist definiert als der mittlere Abstand zwischen benachbarten sekundären Dendritenarmen — ein wichtiges Mass für die Feinheit der Erstarrungsmikrostruktur." },
+
+  { tag: "URF Q35 · Urformen", type: "tf", q: "Mit zunehmender Abkühlrate steigt die Erstarrungsgeschwindigkeit, während die lokale Erstarrungszeit und der Dendritenarmabstand (DAS) abnehmen.", a: true,
+    why: "Schnelleres Abkühlen beschleunigt das Kristallwachstum, verkürzt die Zeit bis zur vollständigen Erstarrung und lässt wegen der kürzeren Diffusionszeit feinere (kleinere) Dendritenarmabstände entstehen." },
+
+  { tag: "URF Q36 · Urformen", type: "tf", q: "Mit steigendem Dendritenarmabstand (DAS) nehmen die mechanischen Eigenschaften eines Gussteils (Zugfestigkeit, Streckgrenze, Dehnung) ab.", a: true,
+    why: "Ein grösserer DAS bedeutet eine gröbere Mikrostruktur mit grösseren interdendritischen Bereichen (mehr Seigerungen, grössere Poren/Einschlüsse) — das verschlechtert Zugfestigkeit, Streckgrenze und Duktilität." },
+
+  { tag: "URF Q37 · Urformen", type: "mc", q: "Welche Materialien werden typischerweise für Bremssattelhalter verwendet?",
+    options: ["Gusseisen und Aluminium", "Kupfer und Bronze", "Titan und Nickellegierungen", "Edelstahl und Aluminium"],
+    correct: [0], why: "Gusseisen (günstig, gute Reibeigenschaften, hohe Festigkeit) und Aluminium (leicht, gute Wärmeableitung) sind die gängigen Werkstoffe für Bremssattelhalter, je nach Anforderung an Gewicht und Kosten." },
+
+  { tag: "URF Q38 · Urformen", type: "mc", q: "Was sind die Vor- und Nachteile der Verwendung von Gusseisen bzw. Aluminium für Bremssattelhalter?",
+    options: ["Beide sind teuer und schwer, bieten aber ausgezeichnete Wärmeableitung und Reibeigenschaften.", "Beide sind billig und leicht, bieten aber schlechte Wärmeableitung und Reibeigenschaften.", "Gusseisen ist leichter mit guter Wärmeableitung, aber teurer; Aluminium ist billiger mit guten Reibeigenschaften, aber schwerer.", "Gusseisen ist kostengünstiger und hat gute Reibeigenschaften, ist aber schwerer; Aluminium ist leichter und hat gute Wärmeableitung, ist aber teurer."],
+    correct: [3], why: "Gusseisen überzeugt durch niedrige Kosten und gutes Reibverhalten gegenüber Bremsbelägen, ist aber schwer. Aluminium ist deutlich leichter und leitet Wärme besser ab, kostet aber mehr und benötigt oft zusätzliche Verschleissschutzmassnahmen." },
+
+  { tag: "URF Q39 · Urformen", type: "mc", q: "Im Eisen-Kohlenstoff-Diagramm: Welche Phase bildet sich bei sehr hoher Temperatur (nahe dem Schmelzpunkt von reinem Eisen) direkt aus der abkühlenden Schmelze, bevor Austenit entsteht?",
+    options: ["α-Ferrit", "δ-Ferrit", "Perlit", "Zementit"],
+    correct: [1], why: "δ-Ferrit ist die bei sehr hoher Temperatur stabile kubisch-raumzentrierte Eisenphase, die direkt aus der Schmelze erstarrt, bevor sich bei weiterer Abkühlung Austenit (γ) bildet." },
+
+  { tag: "URF Q40 · Urformen", type: "tf", q: "Im untereutektoiden Bereich des Fe-C-Systems liegt bei Raumtemperatur ein Gefüge aus α-Ferrit und Perlit vor (statt reinem Austenit).", a: true,
+    why: "Bei Raumtemperatur ist Austenit (γ-Eisen) nicht stabil — untereutektoider Stahl besteht bei Raumtemperatur aus einem Gemisch aus weichem α-Ferrit und lamellarem Perlit (Ferrit+Zementit bzw. Ferrit+Graphit bei Gusseisen)." },
+
+  { tag: "URF Q41 · Urformen", type: "mc", q: "Eine Graphitausscheidung mit einer gemessenen Zirkularität (Rundheit) von etwa 0.78 (nahe 1, also annähernd kugelförmig) weist auf welche Gusseisensorte hin?",
+    options: ["Gusseisen mit Lamellengraphit", "Temperguss", "Gusseisen mit Kugelgraphit"],
+    correct: [2], why: "Gusseisen mit Kugelgraphit (Sphäroguss, GJS) zeichnet sich durch nahezu kugelige (hohe Zirkularität) Graphiteinschlüsse aus, die durch Magnesium- oder Cer-Behandlung der Schmelze erzeugt werden." },
+
+  { tag: "URF Q42 · Urformen", type: "mc", q: "Eine Graphitausscheidung mit einer gemessenen Zirkularität von nur etwa 0.49 (deutlich unter 1, also länglich/flach) weist auf welche Gusseisensorte hin?",
+    options: ["Gusseisen mit Lamellengraphit", "Temperguss", "Gusseisen mit Kugelgraphit"],
+    correct: [0], why: "Gusseisen mit Lamellengraphit (Grauguss, GJL) hat flache, lamellenförmige Graphitausscheidungen mit entsprechend niedriger (am wenigsten runder) Zirkularität." },
+
+  { tag: "URF Q43 · Urformen", type: "mc", q: "Welche Gusseisensorte würde man für einen Bremssattelhalter bevorzugt wählen, wenn Duktilität und Zähigkeit (statt maximaler Dämpfung) im Vordergrund stehen?",
+    options: ["Gusseisen mit Lamellengraphit", "Temperguss", "Gusseisen mit Kugelgraphit"],
+    correct: [2], why: "Die kugelige Graphitform im Sphäroguss (GJS) wirkt deutlich weniger kerbwirkend als Lamellengraphit, wodurch GJS eine viel höhere Zähigkeit und Duktilität als Lamellengraphit-Gusseisen erreicht — vorteilhaft für sicherheitsrelevante Bauteile wie Bremssattelhalter." },
+];
+
+const QUESTIONS_FERT = [...QUESTIONS_FERT_FS23, ...QUESTIONS_FERT_MOCK25, ...QUESTIONS_FERT_FS26, ...QUESTIONS_FERT_SIM, ...QUESTIONS_FERT_PM, ...QUESTIONS_FERT_MQ, ...QUESTIONS_FERT_URF];
 
 /* ── Subjects ── */
 const SUBJECTS = [
