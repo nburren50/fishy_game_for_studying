@@ -4292,18 +4292,27 @@ document.getElementById('startscreen').style.display = 'block';
 
 /* ── Tank engine ────────────────────────── */
 const tank = document.getElementById('tank');
-const FISH_EMOJI = ['🐟', '🐠', '🐡', '🪼', '🐙', '🐟', '🐠']; // no 🦈 — the shark is the villain
+const FISH_EMOJI = ['🐟', '🐠', '🐡', '🪼', '🐙']; // no 🦈 — the shark is the villain
 const FISH_NAMES = ['bob 🫶', 'blub', 'diva ✨', 'shrimpy 🦐', 'herr fischi', 'nooot nooot', 'kleine fotze', 'kevin', 'glubschi', 'paul'];
 let fishes = [], foods = [], nameIdx = 0;
+let lastFishEmoji = null, fishEmojiStreak = 0;
 
 function tankSize() { return { w: tank.clientWidth, h: tank.clientHeight }; }
 function rand(a, b) { return a + Math.random() * (b - a); }
+
+function pickFishEmoji() {
+// avoid the same emoji spawning more than 2 times in a row, for variety
+const pool = fishEmojiStreak >= 2 ? FISH_EMOJI.filter(e => e !== lastFishEmoji) : FISH_EMOJI;
+const choice = pool[Math.floor(Math.random() * pool.length)];
+if (choice === lastFishEmoji) fishEmojiStreak++; else { lastFishEmoji = choice; fishEmojiStreak = 1; }
+return choice;
+}
 
 function addFish(silent) {
 const { w, h } = tankSize();
 const el = document.createElement('div');
 el.className = 'fish' + (silent ? '' : ' spawn');
-el.innerHTML = `<span class="tag"></span><span class="body">${FISH_EMOJI[Math.floor(Math.random() * FISH_EMOJI.length)]}</span>`;
+el.innerHTML = `<span class="tag"></span><span class="body">${pickFishEmoji()}</span>`;
 el.style.fontSize = rand(24, 34) + 'px';
 tank.appendChild(el);
 const f = { el, body: el.querySelector('.body'), tag: el.querySelector('.tag'),
