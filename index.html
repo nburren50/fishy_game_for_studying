@@ -159,6 +159,9 @@ transition: all .15s;
 .mcopt.iswrong { border-color: #a4404f; background: #47202a; color: #fecdd3; }
 .mcopt.iswrong .mcbox { background: #a4404f; border-color: #a4404f; color: #fecdd3; }
 .mcopt.iswrong .mcbox::after { content: '✗'; }
+.mcopt.missed { border-color: #1d7a58; border-style: dashed; background: #16261f; color: #a7f3d0; }
+.mcopt.missed .mcbox { background: transparent; border-color: #1d7a58; color: #1d7a58; }
+.mcopt.missed .mcbox::after { content: '+'; }
 .mcopt.selected.iscorrect, .mcopt.selected.iswrong { border-width: 3px; }
 .mc-actions { display: flex; gap: 12px; margin-top: 4px; }
 .mc-actions .opt.skip { flex: 1; }
@@ -2991,7 +2994,7 @@ const QUESTIONS_FERT_FS23 = [
     correct: [1],
     why: "Scharfkantige Graphitlamellen wirken als Kerben und Rissinitiatoren, während kugelförmiger (sphärolithischer) Graphit Spannungen gleichmässiger verteilt und Risswachstum behindert — daher hat Kugelgraphit-Gusseisen eine deutlich höhere Zugfestigkeit und Duktilität als Grauguss mit Lamellengraphit." },
 
-  { tag: "FS23 Q24 · Fertigungstechnik", type: "calc", q: "Bestimmen Sie alle Phasen und ihre Zusammensetzung (in at.-% Sr) in einer Ag-Sr-Legierung mit 90 at.-% Sr bei 600 °C, anhand des Ag-Sr-Phasendiagramms.",
+  { tag: "FS23 Q24 · Fertigungstechnik", type: "calc", q: "Im Ag-Sr-Phasendiagramm liegt bei 600 °C die Liquiduslinie bei 83 at.-% Sr, und reines Sr erstarrt bei 100 at.-% Sr. Bestimmen Sie alle Phasen und ihre Zusammensetzung (in at.-% Sr) in einer Ag-Sr-Legierung mit 90 at.-% Sr bei 600 °C.",
     options: ["Phase 1: L (83 at.-% Sr), Phase 2: Sr (100 at.-% Sr)", "Phase 1: L (90 at.-% Sr), Phase 2: Ag₂Sr (33 at.-% Sr)", "Phase 1: Sr (100 at.-% Sr) allein, keine zweite Phase", "Phase 1: AgSr (50 at.-% Sr), Phase 2: Sr (100 at.-% Sr)"],
     correct: [0],
     why: "Bei 90 at.-% Sr und 600 °C liegt die Legierung im Zweiphasengebiet zwischen der Liquiduslinie (L, hier bei 83 at.-% Sr) und dem reinen Sr (100 at.-% Sr) gemäss dem binären Phasendiagramm — die Hebelregel-Endpunkte definieren diese beiden Phasenzusammensetzungen." },
@@ -3934,9 +3937,9 @@ const QUESTIONS_FERT_URF = [
     options: ["reine Schmelze", "reines α-Al", "Schmelze + α-Al", "α-Al + Si (eutektisch erstarrt)"],
     correct: [2], why: "Bei 10% Si liegt die Zusammensetzung zwischen der α-Al-Soliduslinie (1.65%) und der Liquiduslinie (12.6% bei 577°C) — die Legierung befindet sich im Zweiphasengebiet Schmelze + α-Al, direkt oberhalb der eutektischen Temperatur." },
 
-  { tag: "URF Q23 · Urformen", type: "mc", q: "Dieselbe Legierung L2 (10% Si) wird unter 577°C auf 500°C abgekühlt. Welche Phasen liegen jetzt vor?",
+  { tag: "URF Q23 · Urformen", type: "mc", q: "Die Legierung L2 (10% Si) wird von 577°C auf 500°C abgekühlt. Bei 500°C beträgt die maximale Si-Löslichkeit in α-Al (Soliduslinie) nur noch ca. 0.8%, deutlich weniger als die 10% Si der Legierung. Welche Phasen liegen jetzt vor?",
     options: ["Schmelze + α-Al", "nur α-Al", "α-Al + Si", "Schmelze + Si"],
-    correct: [2], why: "Unterhalb der eutektischen Temperatur (577°C) existiert keine Schmelze mehr — die Legierung besteht nur noch aus den festen Phasen α-Al und Si (eutektisches Gefüge plus primäres α-Al)." },
+    correct: [2], why: "Unterhalb der eutektischen Temperatur (577°C) existiert keine Schmelze mehr. Da die 10% Si der Legierung weit über der Löslichkeitsgrenze von α-Al bei 500°C (0.8%) liegen, muss der Rest als zweite feste Phase (Si) vorliegen — die Legierung besteht also aus α-Al + Si." },
 
   { tag: "URF Q24 · Urformen", type: "calc", q: "Für die Legierung L2 (10% Si) bei 577°C: die Phasengrenzen liegen bei 1.65% Si (α-Al-Seite) und 12.6% Si (eutektische Zusammensetzung). Welcher α-Al-Massenanteil ergibt sich nach dem Hebelgesetz: (C_eutekt − C0)/(C_eutekt − C_α)?",
     options: ["8.5 %", "76.3 %", "91.5 %", "100.0 %"],
@@ -4341,8 +4344,8 @@ toast(`A shark is coming for ${victim.name}! 🦈`);
 function step() {
 if (!ate) {
 const dx = victim.x - sx, dy = victim.y - sy, d = Math.hypot(dx, dy);
-sx += (dx / d) * 4.2;
-sy += (dy / d) * 4.2;
+sx += (dx / d) * 9;
+sy += (dy / d) * 9;
 if (d < 20) {
 ate = true;
 victim.el.remove();
@@ -4350,7 +4353,7 @@ burst(victim.x, victim.y, '😵');
 toast(`${victim.name} died because you didn't know ${reason} 💀`);
       }
     } else {
-sx += fromLeft ? 5 : -5; // swim off with a full belly
+sx += fromLeft ? 11 : -11; // swim off with a full belly
     }
 shark.style.transform = `translate(${sx}px, ${sy}px) scaleX(${flip})`;
 if (sx > w + 90 || sx < -110) { shark.remove(); return; }
@@ -4550,12 +4553,16 @@ const list = document.getElementById('mcoptlist');
 const correctSet = new Set(Q.correct);
 const chosen = skipped ? new Set() : new Set(mcSelected);
 const isCorrect = !skipped && chosen.size === correctSet.size && [...chosen].every(i => correctSet.has(i));
+const correctChosenCount = [...chosen].filter(i => correctSet.has(i)).length;
+const isPartial = !skipped && !isCorrect && correctSet.size > 0 && correctChosenCount >= correctSet.size / 2;
 [...list.children].forEach((b, i) => {
 b.classList.add('disabled');
 b.onclick = null;
-if (correctSet.has(i)) b.classList.add('iscorrect');
+if (correctSet.has(i) && chosen.has(i)) b.classList.add('iscorrect');
+else if (correctSet.has(i)) b.classList.add('missed');
 else if (chosen.has(i)) b.classList.add('iswrong');
 });
+if (correctSet.size > 1) document.getElementById('mchint').textContent = '✓ = your correct pick · ✗ = your wrong pick · + (dashed) = correct, but you missed it';
 const verdict = document.getElementById('verdict');
 if (skipped) {
 streak = 0;
@@ -4571,6 +4578,10 @@ dropFood(3);
 if (mode === 'wrong' && wrongPool.includes(qi)) toast('Nice — back into the all-pool ✨');
 poolRemove(qi);
 if (streak % 3 === 0) setTimeout(addFish, 900);
+  } else if (isPartial) {
+verdict.className = 'verdict meh';
+verdict.textContent = '➗ Partially correct — not counted as a mistake';
+poolAdd(qi);
   } else {
 streak = 0; wrongs++;
 verdict.className = 'verdict bad';
