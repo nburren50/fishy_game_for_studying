@@ -4511,7 +4511,7 @@ document.querySelector('#mcoptions .mc-actions').style.display = 'flex';
 document.getElementById('kbdhint').style.display = 'none';
 const n = Q.correct.length;
 document.getElementById('mchint').textContent = n > 1
-? `Select all that apply (${n} correct), then submit.`
+? 'Select all that apply, then submit.'
 : 'Select the correct answer, then submit.';
 const list = document.getElementById('mcoptlist');
 list.innerHTML = '';
